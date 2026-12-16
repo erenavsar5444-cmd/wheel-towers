@@ -704,8 +704,69 @@ var OLCEK = 1;
     if ($('bHazir')) $('bHazir').onclick = dukkanBitir;
   }
   let sonYet = '';
+  // ---- bilgisayar: 1-5 alan büyüsü çubuğu (oyuncu dizer) + A S D F güçlendirmeler + büyü kitabı ----
+  const ALAN_YET = () => Object.keys(CK.YETENEK).filter(a => CK.YETENEK[a].hedef);
+  const BUFF_YET = () => Object.keys(CK.YETENEK).filter(a => !CK.YETENEK[a].hedef);
+  const BUFF_TUS = ['A', 'S', 'D', 'F'];
+  let bar = (() => { try { const b = JSON.parse(localStorage.getItem('ck_bar')); if (Array.isArray(b) && b.length === 5) return b; } catch (e) {} return ['meteor', 'okyagmuru', 'zehir', 'karadelik', 'yildirim']; })();
+  const barKaydet = () => { try { localStorage.setItem('ck_bar', JSON.stringify(bar)); } catch (e) {} };
+  let kitapAcik = false, kitapSec = null;
+  function barYerlestir(ad, yuva) {
+    const eski = bar.indexOf(ad);
+    if (eski >= 0) bar[eski] = bar[yuva];   // zaten çubuktaysa yer değiştir
+    bar[yuva] = ad; barKaydet(); kitapSec = null; sonYet = ''; yetCiz();
+  }
+  function yetDurum(ad) {
+    const st = o.st, sn = t => Math.ceil(t) + ' sn';
+    return ad === 'kilit' && st.kilit > 0 ? st.kilit + ' hak'
+      : ad === 'cifte' && st.cifteT > 0 ? sn(st.cifteT)
+      : ad === 'firtina' && st.firtinaT > 0 ? sn(st.firtinaT)
+      : ad === 'barikat' && st.barikat ? sn(st.barikat.t)
+      : ad === 'meteor' && st.yagmur && st.yagmur.length ? st.yagmur.length + ' meteor'
+      : hedefYet === ad ? 'hedef seç' : '';
+  }
+  function yetTus(ad, tus, sinif) {
+    const Y = CK.YETENEK[ad];
+    if (!CK.yetenekAcik(o, ad)) return `<button class="yet ${sinif} kilitli" data-surukle="${ad}" title="${Y.ad}: ${Y.acik} (${Y.acilis}. dalgada açılır)"><img src="img/y_${ad}.png?v=${SURUM}" alt=""><kbd>${tus}</kbd><small>D${Y.acilis}</small></button>`;
+    const durum = yetDurum(ad), aktif = !!durum;
+    return `<button class="yet ${sinif}${aktif ? ' aktif' : ''}${o.guc < Y.guc && !aktif ? ' yetmez' : ''}" data-yet="${ad}" data-surukle="${ad}" title="${Y.ad} (${Y.guc} güç): ${Y.acik}"><img src="img/y_${ad}.png?v=${SURUM}" alt=""><kbd>${tus}</kbd><small>${aktif ? durum : Y.guc}</small></button>`;
+  }
+  function yetCizHD(el) {
+    let h = '<div class="yetBar">';
+    bar.forEach((ad, i) => {
+      h += `<div class="barYuva${kitapSec ? ' bekle' : ''}" data-yuva="${i}">` + (ad && CK.YETENEK[ad] ? yetTus(ad, i + 1, 'slot') : `<button class="yet slot bos"><kbd>${i + 1}</kbd><small>boş</small></button>`) + '</div>';
+    });
+    h += `<button class="kitapTus${kitapAcik ? ' acik' : ''}" title="Büyü kitabı: alan büyülerini 1-5 yuvalarına diz">📖<small>KİTAP</small></button></div>`;
+    h += '<div class="buffSatir">' + BUFF_YET().map((ad, i) => yetTus(ad, BUFF_TUS[i] || '', 'buff')).join('') + '</div>';
+    if (kitapAcik) {
+      h += `<div class="kitap"><div class="kitapBaslik">BÜYÜ KİTABI <span>${kitapSec ? CK.YETENEK[kitapSec].ad + ' → bir yuvaya tıkla' : 'büyüyü seç ya da 1-5 yuvasına sürükle'}</span></div><div class="kitapIc">`;
+      ALAN_YET().forEach(ad => {
+        const Y = CK.YETENEK[ad], ac = CK.yetenekAcik(o, ad), yer = bar.indexOf(ad);
+        h += `<button class="kitapYet${kitapSec === ad ? ' sec' : ''}${ac ? '' : ' kilitli'}" draggable="true" data-kitap="${ad}" title="${Y.ad} (${Y.guc} güç): ${Y.acik}"><img src="img/y_${ad}.png?v=${SURUM}" alt="" draggable="false"><b>${Y.ad}</b><small>${ac ? Y.guc + ' güç' : Y.acilis + '. dalga'}${yer >= 0 ? ' · [' + (yer + 1) + ']' : ''}</small></button>`;
+      });
+      h += '</div></div>';
+    }
+    let kap = el.querySelector('.yetIc');
+    if (!kap) { el.innerHTML = '<div class="gucBar"><i></i><span></span></div><div class="yetIc"></div>'; kap = el.querySelector('.yetIc'); }
+    el.querySelector('.gucBar i').style.width = o.guc + '%'; el.querySelector('.gucBar span').textContent = 'GÜÇ ' + Math.floor(o.guc);
+    if (h === sonYet) return; sonYet = h; kap.innerHTML = h;
+    kap.querySelectorAll('[data-yet]').forEach(b => b.onclick = () => { if (kitapSec) return; if (b.classList.contains('yetmez')) return; yetenekTik(b.dataset.yet); });
+    kap.querySelector('.kitapTus').onclick = () => { kitapAcik = !kitapAcik; kitapSec = null; sonYet = ''; yetCiz(); };
+    kap.querySelectorAll('[data-kitap]').forEach(b => {
+      b.onclick = () => { kitapSec = kitapSec === b.dataset.kitap ? null : b.dataset.kitap; sonYet = ''; yetCiz(); };
+      b.ondragstart = ev => { ev.dataTransfer.setData('text/plain', b.dataset.kitap); ev.dataTransfer.effectAllowed = 'move'; };
+    });
+    kap.querySelectorAll('.barYuva .slot[data-surukle]').forEach(b => { b.draggable = true; b.ondragstart = ev => ev.dataTransfer.setData('text/plain', b.dataset.surukle); });
+    kap.querySelectorAll('.barYuva').forEach(y => {
+      y.addEventListener('click', ev => { if (kitapSec) { ev.stopPropagation(); barYerlestir(kitapSec, +y.dataset.yuva); } }, true);
+      y.ondragover = ev => { ev.preventDefault(); y.classList.add('ust'); };
+      y.ondragleave = () => y.classList.remove('ust');
+      y.ondrop = ev => { ev.preventDefault(); y.classList.remove('ust'); const ad = ev.dataTransfer.getData('text/plain'); if (ad && CK.YETENEK[ad] && CK.YETENEK[ad].hedef) barYerlestir(ad, +y.dataset.yuva); };
+    });
+  }
   function yetCiz() {
     const el = $('yetler'); if (!el || o.faz !== 'savas') return;
+    if (window.HD) return yetCizHD(el);
     let h = `<div class="gucBar"><i style="width:${o.guc}%"></i><span>GÜÇ ${Math.floor(o.guc)}</span></div><div class="yetSatir">`;
     Object.keys(CK.YETENEK).forEach((ad, i) => {
       const Y = CK.YETENEK[ad], ac = CK.yetenekAcik(o, ad);
@@ -890,7 +951,10 @@ var OLCEK = 1;
     if (ev.code === 'Escape' || ev.code === 'KeyP') { if (!baslikAcik && !ogretici && o.faz !== 'bitti' && o.faz !== 'kazandi' && o.faz !== 'emanet') { durdu = !durdu; ciz(); } return; }
     if (durdu) return;
     if (ev.code === 'Space') { ev.preventDefault(); bas(); }
-    else if (YET_TUS.includes(ev.code)) yetenekTik(Object.keys(CK.YETENEK)[YET_TUS.indexOf(ev.code)]);
+    else if (window.HD && /^Digit[1-5]$/.test(ev.code)) { if (o.faz === 'savas') { const ad = bar[+ev.code[5] - 1]; if (ad && CK.YETENEK[ad]) yetenekTik(ad); } }
+    else if (window.HD && ['KeyA', 'KeyS', 'KeyD', 'KeyF'].includes(ev.code)) { const ad = BUFF_YET()[['KeyA', 'KeyS', 'KeyD', 'KeyF'].indexOf(ev.code)]; if (ad && o.faz === 'savas') yetenekTik(ad); }
+    else if (window.HD && ev.code === 'KeyB') { kitapAcik = !kitapAcik; kitapSec = null; sonYet = ''; yetCiz(); }
+    else if (!window.HD && YET_TUS.includes(ev.code)) yetenekTik(Object.keys(CK.YETENEK)[YET_TUS.indexOf(ev.code)]);
     else if (ev.code === 'Enter') { ev.preventDefault(); if (o.faz === 'hazir') dalgaBaslat(); else if (o.faz === 'dukkan') dukkanBitir(); }
   });
   document.addEventListener('keyup', ev => { if (ev.code === 'Space') { ev.preventDefault(); birak(); } });
