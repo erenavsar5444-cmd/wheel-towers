@@ -86,7 +86,7 @@ var OLCEK = 1;
   }
   function afisCiz(e, k) {
     const boss = e.renk === '#ff5a4a', yesil = e.renk === '#57c785';
-    const isik = boss ? ['#fff0f0', '#ff7a6a', '#ff2a2a'] : ['#ffffff', '#9ff6ff', '#3fd0e0'];
+    const isik = boss ? ['#fff0f0', '#ff7a6a', '#ff2a2a'] : window.HD ? ['#fff6e0', '#ffd27a', '#ff8a2a'] : ['#ffffff', '#9ff6ff', '#3fd0e0'];
     g.save();
     // 1) çift flaş
     const fl = Math.max(0, 1 - Math.abs(k - 0.02) / 0.04) * 0.75 + Math.max(0, 1 - Math.abs(k - 0.12) / 0.05) * 0.45;
@@ -227,7 +227,7 @@ var OLCEK = 1;
       if (o.dalga === CK.SON_DALGA + 1) { afis('ENDLESS MODE', '', '#f2c14e', 2800); konfetiAt(30); }
       else if (B) { afis('BOSS IS COMING', '', '#ff5a4a', 2600); ses('boss'); sarsinti = Math.max(sarsinti, 5); }
       else if (dr.length) afis(dr.map(t => DIRENC_EN[t]).join(' + ') + ' PROOF', '', '#f2c14e', 2400);
-      else afis('WAVE IS COMING', '', '#f2c14e'); }
+      else afis('DALGA GELİYOR', '', '#f2c14e'); }
     if (o.st && o.st.direnc.length) yaz(`<span style="color:#b48ef0">Bu dalga dirençli: ${direncYazi(o.st.direnc)} kuleleri az hasar verir.</span>`);
     yaz(`— Dalga ${o.dalga} başladı —`); savasta = true;
     ciz();
@@ -826,7 +826,7 @@ var OLCEK = 1;
       $('kGeri').onclick = () => { kayitEkran = false; ciz(); };
     } else if (baslikAcik) {
       el.className = 'acik baslikOrtu';
-      el.innerHTML = `<div class="baslik"><img class="logoImg" src="img/logo.png?v=${SURUM}" alt="Wheel Towers"><div class="altLogo">ÇARKI ÇEVİR · KULELERİ ATEŞLE · KALEYİ KORU</div>
+      el.innerHTML = `<div class="baslik"><img class="logoImg" src="${window.HD ? 'img/hd/logo.png' : 'img/logo.png'}?v=${SURUM}" alt="Wheel Towers"><div class="altLogo">ÇARKI ÇEVİR · KULELERİ ATEŞLE · KALEYİ KORU</div>
         <button class="ana dev nabiz" id="bOyna">▶ YENİ OYUN</button>${kayitListe().length ? `<button id="bDevamK" class="ikinci devamK">⟲ DEVAM ET <small>Dalga ${kayitListe()[0].dalga}</small></button><button id="bKayitlar" class="ikinci">Kayıtlar (${kayitListe().length})</button>` : ""}<button id="bNasil" class="ikinci">Nasıl oynanır?</button>
         <div class="ipucu rekor">${enIyi ? 'EN İYİ: ' + enIyiYazi('DALGA ') : 'İlk oyunun! 20 dalga seni bekliyor.'}</div></div>`;
       $('bOyna').onclick = () => { gecis(() => { baslikAcik = false; ciz(); }); ses('kur'); };

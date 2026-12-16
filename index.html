@@ -370,6 +370,34 @@
   html.hd #carkKutu > * { position:relative; z-index:1; }
   @keyframes mumTitre { 0%{opacity:.75} 23%{opacity:1} 41%{opacity:.82} 67%{opacity:.97} 100%{opacity:.7} }
   @keyframes sisKay { from{background-position:0 0} to{background-position:100% 0} }
+  /* ===== bilgisayar: profesyonel gotik arayüz ===== */
+  html.hd { --pan:#140b0e; --pan2:#3a1418; --cizgi:#8a6a3a; --mor:#ffcf6a; --soluk:#b9a48a; --yazi:#f1e6d2; --altin:#f5c451; }
+  html.hd button { background:linear-gradient(#3a1a1c,#22100f); border-color:#6e5130; box-shadow:inset 0 1px 0 #ffd88a33, inset 0 -2px 0 #0009, 0 3px 0 #000; letter-spacing:.04em; }
+  html.hd button:hover:not(:disabled) { border-color:#f5c451; box-shadow:inset 0 1px 0 #ffd88a55, inset 0 -2px 0 #0009, 0 3px 0 #000, 0 0 12px #ff9a3a55; }
+  html.hd button.ana { background:linear-gradient(#b02a2a,#6e1414 55%,#3e0a0c); border-color:#f5c451; color:#ffeccb; text-shadow:0 2px 0 #000, 0 0 10px #ff6a3a88; }
+  html.hd button.dev { font-size:24px; letter-spacing:.12em; }
+  html.hd .baslik { text-shadow:0 2px 0 #000; }
+  html.hd .baslik p, html.hd .baslik .alt { color:#d9c39a; letter-spacing:.25em; }
+  html.hd .menu button:not(.ana) { background:linear-gradient(#2a1214cc,#160a0bcc); }
+  html.hd .logoImg { filter:drop-shadow(0 0 18px #ff3a2a66) drop-shadow(0 6px 0 #000); }
+  html.hd #panel h3 { color:#f5c451; text-shadow:0 2px 0 #000, 0 0 8px #ff8a3a55; letter-spacing:.14em; }
+  /* yetenek tablosu: büyük, parlak, okunaklı */
+  html.hd .yetSatir { gap:3px; }
+  html.hd button.yuvTus { margin-bottom:0 !important; margin-top:0 !important; }
+  html.hd .yet { background:radial-gradient(circle at 50% 35%, #4a1c1e, #1a0b0c 75%) !important; border:2px solid #7a5a32 !important; padding:3px 2px 2px !important; line-height:1.05 !important; }
+  html.hd .yet kbd { display:none; }
+  html.hd .yet img { width:34px !important; height:34px !important; margin:2px 0 4px !important; border:2px solid #000 !important; box-shadow:0 0 0 2px #c99a4a, 0 0 0 4px #000, 0 0 14px #ffb04a66 !important; filter:saturate(1.35) brightness(1.15) contrast(1.1); }
+  html.hd button.yet:not(:disabled):hover img { box-shadow:0 0 0 2px #ffe08a, 0 0 0 4px #000, 0 0 22px #ffcf6acc !important; transform:scale(1.06); }
+  html.hd button.yet:not(:disabled) img { animation:yetParla 2.4s ease-in-out infinite; }
+  @keyframes yetParla { 50% { box-shadow:0 0 0 2px #ffe08a, 0 0 0 4px #000, 0 0 20px #ffcf6aaa; } }
+  html.hd .yet small { font-size:11px !important; color:#ffe2a0 !important; font-weight:bold; text-shadow:0 1px 0 #000; }
+  html.hd .yet kbd { background:#000; color:#f5c451; border-color:#7a5a32; }
+  html.hd .yet.aktif { background:radial-gradient(circle, #a8402a, #3a1210 75%) !important; box-shadow:0 0 0 2px #ffcf6a, 0 0 18px #ff7a3a !important; }
+  html.hd button.yet:disabled:not(.kilitli) img { filter:saturate(.8) brightness(.8) !important; }
+  html.hd button.yet.kilitli img { filter:saturate(.5) brightness(.55) !important; opacity:1 !important; box-shadow:0 0 0 2px #4a3a2a, 0 0 0 4px #000 !important; }
+  html.hd button.yet.kilitli small::before { content:"🔒 "; font-size:9px; }
+  html.hd .gucBar { border-color:#7a5a32 !important; }
+  html.hd .gucBar i { background:linear-gradient(90deg,#7a1a8a,#d0407a,#ffb04a) !important; box-shadow:0 0 10px #ff6a8a99; }
 </style>
 </head>
 <body>
@@ -402,7 +430,7 @@
 <script src="js/cekirdek.js?v=28"></script>
 <script src="js/hd.js?v=3"></script>
 <script src="js/yetenek_efekt.js?v=3"></script>
-<script src="js/arayuz.js?v=68"></script>
+<script src="js/arayuz.js?v=69"></script>
 <script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
