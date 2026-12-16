@@ -140,6 +140,12 @@
     firtina: { ad: 'Buz Fırtınası', guc: 35, acilis: 4,  acik: '6 sn kar fırtınası: haritadaki (sonradan gelen dahil) herkes yarı hız, %25 fazla hasar alır ve üşür.' },
     barikat: { ad: 'Dikenli Barikat', guc: 30, hedef: true, acilis: 7, acik: 'Yola 6 sn dikenli barikat: düşmanlar takılır ve takılan her düşman diken hasarı alır.' },
     onarim:  { ad: 'Sur Onarımı',   guc: 100, acilis: 11, acik: 'Kale +1 can kazanır (dalga başına bir kez).' },
+    okyagmuru: { ad: 'Ok Yağmuru',   guc: 40, hedef: true, alan: 60, acilis: 2,  acik: 'Dokunduğun bölgeye 3 sn boyunca 36 ok yağar; bölgedeki herkes delik deşik olur.' },
+    zehir:     { ad: 'Zehir Bulutu', guc: 45, hedef: true, alan: 55, acilis: 3,  acik: '6 sn yeşil zehir bulutu: içindeki herkes zırhı yok sayan zehir hasarı alır, çıkınca da 2 sn zehirli kalır.' },
+    karadelik: { ad: 'Kara Delik',   guc: 55, hedef: true, alan: 50, acilis: 5,  acik: '3.5 sn kara delik: çevresindeki düşmanları geri çeker, yavaşlatır ve ezer. Boss yarı etkilenir.' },
+    yildirim:  { ad: 'Yıldırım Fırtınası', guc: 55, hedef: true, alan: 65, acilis: 6, acik: 'Bölgeye 6 yıldırım düşer; her biri bir düşmana çarpar ve yakındaki 2 düşmana sıçrar.' },
+    cehennem:  { ad: 'Cehennem Halkası', guc: 60, hedef: true, alan: 48, acilis: 9, acik: '5 sn alev halkası: içindeki herkes yanar ve tutuşur.' },
+    donma:     { ad: 'Buzul Patlaması', guc: 50, hedef: true, alan: 55, acilis: 13, acik: 'Anında buz patlaması: bölgedeki herkes 2.5 sn donar (boss 1 sn), hasar alır ve kırılganlaşır.' },
   };
   const yetenekAcik = (o, ad) => YETENEK[ad] && YETENEK[ad].acilis <= o.dalga;
   const gucEkle = (o, n) => { o.guc = Math.min(GUC_MAX, o.guc + n); };
@@ -159,6 +165,12 @@
       st.yagmur = st.yagmur || [];
       for (let i = 0; i < 7; i++) { const a = o.rng() * Math.PI * 2, rr = o.rng() * 40; st.yagmur.push({ x, y, mx: x + Math.cos(a) * rr, my: y + Math.sin(a) * rr, t: 0.6 + i * 0.32 }); }   // hedef bölgeye sırayla düşer
       st.olaylar.push({ tip: 'yagmurBasla', x, y, r: 55 });
+    } else if (Y.alan) {
+      st.alan = st.alan || [];
+      const A = { ad, x, y, r: Y.alan, sure: { okyagmuru: 3, zehir: 6, karadelik: 3.5, yildirim: 1.8, cehennem: 5, donma: 0.6 }[ad], cd: 0 };
+      A.t = A.sure; st.alan.push(A);
+      if (ad === 'donma') st.dusman.forEach(e => { if (e.hp > 0 && Math.hypot(e.x - x, e.y - y) <= A.r) { e.donuk = Math.max(e.donuk || 0, DUSMAN[e.tur].boss ? 1 : 2.5); e.kirilgan = Math.max(e.kirilgan || 0, 3); hasarVer(o, st, e, 8 * HK * Math.pow(AYAR.hpC, o.dalga - 1), true); st.olaylar.push({ tip: 'alanVur', ad, x: e.x, y: e.y }); } });
+      st.olaylar.push({ tip: 'alanBasla', ad, x, y, r: A.r });
     } else if (ad === 'barikat') {
       const yy = yolaEnYakin(x, y); if (yy.d > 40) return false;
       st.barikat = { s: yy.s, t: 6 }; const [bx, by] = yolNokta(yy.s);
@@ -361,6 +373,27 @@
       }
       st.yagmur = st.yagmur.filter(m => !m.vurdu);
     }
+    if (st.alan && st.alan.length) {
+      for (const A of st.alan) {
+        A.t -= dt; const ic = e => e.hp > 0 && e.s > 0 && Math.hypot(e.x - A.x, e.y - A.y) <= A.r;
+        if (A.ad === 'okyagmuru') {
+          A.cd -= dt; while (A.cd <= 0 && A.t > 0) { A.cd += 3 / 36; const a = o.rng() * Math.PI * 2, rr = Math.sqrt(o.rng()) * A.r, px = A.x + Math.cos(a) * rr, py = A.y + Math.sin(a) * rr;
+            st.dusman.forEach(e => { if (e.hp > 0 && Math.hypot(e.x - px, e.y - py) <= 14) hasarVer(o, st, e, 4.5 * gK, false); }); st.olaylar.push({ tip: 'alanVur', ad: A.ad, x: px, y: py }); }
+        } else if (A.ad === 'zehir') {
+          st.dusman.forEach(e => { if (ic(e)) { e.zehir = 2; } });
+        } else if (A.ad === 'karadelik') {
+          st.dusman.forEach(e => { if (!ic(e)) return; const B = DUSMAN[e.tur].boss ? 0.5 : 1; e.s = Math.max(0, e.s - 26 * B * dt); e.yavas = Math.max(e.yavas, 0.2); hasarVer(o, st, e, 3.6 * gK * dt, true); });
+        } else if (A.ad === 'yildirim') {
+          A.cd -= dt; if (A.cd <= 0 && A.t > 0) { A.cd += 0.22; const c = st.dusman.filter(ic); if (c.length) { const h = c[Math.floor(o.rng() * c.length)];
+            hasarVer(o, st, h, 17 * gK, false); st.olaylar.push({ tip: 'alanVur', ad: A.ad, x: h.x, y: h.y });
+            st.dusman.filter(e => e !== h && e.hp > 0 && e.s > 0 && Math.hypot(e.x - h.x, e.y - h.y) <= 45).sort((p, q) => Math.hypot(p.x - h.x, p.y - h.y) - Math.hypot(q.x - h.x, q.y - h.y)).slice(0, 2)
+              .forEach(e => { hasarVer(o, st, e, 7 * gK, false); st.olaylar.push({ tip: 'zincir', x1: h.x, y1: h.y, x2: e.x, y2: e.y }); }); } }
+        } else if (A.ad === 'cehennem') {
+          st.dusman.forEach(e => { if (!ic(e)) return; hasarVer(o, st, e, 3 * gK * dt, true); e.yanma = Math.max(e.yanma, 2); e.yanmaH = Math.max(e.yanmaH, 1.2 * gK); });
+        }
+      }
+      st.alan = st.alan.filter(A => A.t > 0);
+    }
     if (st.cifteT > 0) st.cifteT -= dt;
     if (st.firtinaT > 0) {
       st.firtinaT -= dt;
@@ -371,9 +404,11 @@
       if (e.hp <= 0) continue;
       const D = DUSMAN[e.tur];
       if (e.yanma > 0) { e.yanma -= dt; hasarVer(o, st, e, e.yanmaH * dt, true); if (e.hp <= 0) continue; }
+      if (e.zehir > 0) { e.zehir -= dt; hasarVer(o, st, e, 1.7 * gK * dt, true); if (e.hp <= 0) continue; }
       if (e.yavas > 0) e.yavas -= dt;
       if (e.kirilgan > 0) e.kirilgan -= dt;
-      const ileri = D.hiz * st.kat.hiz * (e.yavas > 0 ? 0.5 : 1) * dt;
+      if (e.donuk > 0) e.donuk -= dt;
+      const ileri = e.donuk > 0 ? 0 : D.hiz * st.kat.hiz * (e.yavas > 0 ? 0.5 : 1) * dt;
       if (st.barikat && e.s <= st.barikat.s && e.s + ileri > st.barikat.s - 6) {
         e.s = Math.max(e.s, Math.min(e.s + ileri, st.barikat.s - 6));
         if (e.s >= st.barikat.s - 14) { hasarVer(o, st, e, 1.2 * gK * dt, true); if (e.hp <= 0) continue; }   // dikenler

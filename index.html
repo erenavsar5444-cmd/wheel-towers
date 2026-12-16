@@ -352,6 +352,8 @@
   @keyframes dukNabiz { 0%,100% { filter:none; } 50% { filter:brightness(1.4) drop-shadow(0 0 6px #f2c14e); } }
   /* bilgisayar HD: harita altta büyük kale için daha uzun */
   html.hd #harita { aspect-ratio:384/654 !important; }
+  /* 12 yetenek: yatay telefonda 4 sütun küçük simge */
+  @media (orientation: landscape) and (max-height: 520px) { .yetSatir, body.savasta .yetSatir { grid-template-columns:repeat(4, 31px) !important; gap:2px !important; } .yet img { width:20px !important; height:20px !important; } .yet small { display:none; } }
 </style>
 </head>
 <body>
@@ -381,9 +383,10 @@
 <div id="dondur"><div class="tel"></div><b>Telefonu yatay çevir</b><button id="bDikey">Dikey devam et</button></div><div id="tt"></div><div id="gecis"></div>
 <div id="yukle"><img class="yLogoImg" src="img/logo.png?v=3" alt="Wheel Towers"><div class="yBar"><i></i></div><span>YÜKLENİYOR</span></div>
 <script src="js/ses.js?v=23"></script>
-<script src="js/cekirdek.js?v=27"></script>
+<script src="js/cekirdek.js?v=28"></script>
 <script src="js/hd.js?v=1"></script>
-<script src="js/arayuz.js?v=65"></script>
+<script src="js/yetenek_efekt.js?v=2"></script>
+<script src="js/arayuz.js?v=66"></script>
 <script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

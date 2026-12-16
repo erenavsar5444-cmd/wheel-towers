@@ -285,6 +285,7 @@ var OLCEK = 1;
         for (let i = 0; i < 46; i++) { const a = -Math.PI * Math.random(), v = 40 + Math.random() * 120; atesEkle(ev.x + rs() * 10, ev.y + rs() * 6, Math.cos(a) * v, Math.sin(a) * v * 0.8, 0.4 + Math.random() * 0.5, 3 + Math.random() * 5); }
         ef({ tip: 'atesAlan', x: ev.x, y: ev.y, r: ev.r * 0.7, sure: 2400 });
       }
+      else if (ev.tip === 'alanBasla' || ev.tip === 'alanVur' || ev.tip === 'zincir') { if (window.YEF) YEF.olay(ev, { ses, sars: n => { sarsinti = Math.max(sarsinti, n); } }); if (ev.tip === 'alanBasla') ef({ tip: 'halka', x: ev.x, y: ev.y, r: ev.r, renk: '255,255,255', sure: 500 }); }
       else if (ev.tip === 'yagmurBasla') ses('dusus', ev.x), ef({ tip: 'halka', x: ev.x, y: ev.y, r: ev.r, renk: '255,140,60', sure: 2600 });
       else if (ev.tip === 'barikat') { ef({ tip: 'yazi', x: ev.x, y: ev.y - 24, m: 'BARİKAT!', renk: '#e9c27a', sure: 900, buyuk: true }); patlat(ev.x, ev.y, 30, PAL_TOZ, 90, 0.7, 4, true); patlat(ev.x, ev.y, 14, PAL_ALTIN, 70, 0.5, 3, true); sarsinti = Math.max(sarsinti, 4); }
       else if (ev.tip === 'firtina') { ef({ tip: 'firtina', sure: 900 }); if (o.st) o.st.dusman.forEach(e => { if (e.hp > 0) patlat(e.x, e.y - 10, 10, PAL_BUZ, 60, 0.5, 3); }); }
@@ -407,6 +408,7 @@ var OLCEK = 1;
       if (canIz.size > 400) canIz.clear();
       for (const e of L) dusmanCiz(e, simdi);
     }
+    if (window.YEF && o.st) YEF.ciz(g, o.st, simdi);
     // HD: kale ön yüzü düşmanların üstünde (kalenin arkasından girer gibi)
     if (window.HD && hazir(RES.kale_on)) g.drawImage(RES.kale_on, 0, HH - 177, 384, 177);
     if (window.HD) window.hdEfekt(g, simdi);
@@ -429,7 +431,7 @@ var OLCEK = 1;
     // hedefli yetenek nişangâhı
     ortamCiz(simdi);
     if (fareH && !hedefYet && o.kuleler) o.kuleler.forEach((k, yi) => { if (!k || yi === secYuva) return; const [x, y] = CK.YUVA[yi]; if (Math.hypot(fareH[0] - x, fareH[1] - (y - 18)) < 24) { const M = CK.KULE[k.tur].menzil; g.strokeStyle = 'rgba(242,193,78,.7)'; g.lineWidth = 2; g.setLineDash([4, 4]); g.lineDashOffset = -simdi / 60; g.beginPath(); g.arc(x, y, M, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); g.fillStyle = 'rgba(242,193,78,.06)'; g.fill(); g.font = 'bold 10px "Pixelify Sans", monospace'; g.textAlign = 'center'; g.fillStyle = '#000'; g.fillText(CK.KULE[k.tur].ad + ' ' + '★'.repeat(k.sev), x + 1, y - 66 + 1); g.fillStyle = '#f2c14e'; g.fillText(CK.KULE[k.tur].ad + ' ' + '★'.repeat(k.sev), x, y - 66); } });
-    if (hedefYet && fareH) { g.strokeStyle = hedefYet === 'meteor' ? '#ffb347' : '#e9c27a'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.arc(fareH[0], fareH[1], hedefYet === 'meteor' ? 55 : 16, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); }
+    if (hedefYet && fareH) { g.strokeStyle = (window.YEF_RENK && YEF_RENK[hedefYet]) || '#e9c27a'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.arc(fareH[0], fareH[1], hedefYet === 'meteor' ? 55 : (CK.YETENEK[hedefYet].alan || 16), 0, Math.PI * 2); g.stroke(); g.setLineDash([]); }
     // efektler
     efekt = efekt.filter(e => simdi - e.t0 < (e.sure + (e.gec || 0)));
     for (const e of efekt) {
@@ -881,7 +883,7 @@ var OLCEK = 1;
 
   // ---------- tuşlar ----------
   // yetenek kısayolları: üst sıra 1 2 3, alt sıra Q W E
-  const YET_TUS = ['Digit1', 'Digit2', 'Digit3', 'KeyQ', 'KeyW', 'KeyE'], YET_AD = ['1', '2', '3', 'Q', 'W', 'E'];
+  const YET_TUS = ['Digit1', 'Digit2', 'Digit3', 'KeyQ', 'KeyW', 'KeyE', 'Digit4', 'Digit5', 'Digit6', 'KeyA', 'KeyS', 'KeyD'], YET_AD = ['1', '2', '3', 'Q', 'W', 'E', '4', '5', '6', 'A', 'S', 'D'];
   document.addEventListener('keydown', ev => {
     if (ev.repeat || (ev.target && ev.target.tagName === 'INPUT' && ev.target.type !== 'range')) return;
     if (ev.code === 'Escape' || ev.code === 'KeyP') { if (!baslikAcik && !ogretici && o.faz !== 'bitti' && o.faz !== 'kazandi' && o.faz !== 'emanet') { durdu = !durdu; ciz(); } return; }
