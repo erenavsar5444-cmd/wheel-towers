@@ -178,8 +178,8 @@ var OLCEK = 1;
   // ---------- oyun akışı ----------
   // ölünce bir dalga geri dön; 3. ölümde oyun baştan başlar
   // Türkçe ekler: 5'e, 6'ya, 10'da
-  const ekE = n => n % 10 ? { 1: 'e', 2: 'ye', 3: 'e', 4: 'e', 5: 'e', 6: 'ya', 7: 'ye', 8: 'e', 9: 'a' }[n % 10] : ({ 10: 'a', 20: 'ye' }[n] || 'e');
-  const ekDe = n => n % 10 ? { 1: 'de', 2: 'de', 3: 'te', 4: 'te', 5: 'te', 6: 'da', 7: 'de', 8: 'de', 9: 'da' }[n % 10] : ({ 10: 'da', 20: 'de' }[n] || 'de');
+  const ekE = n => n % 10 ? { 1: 'e', 2: 'ye', 3: 'e', 4: 'e', 5: 'e', 6: 'ya', 7: 'ye', 8: 'e', 9: 'a' }[n % 10] : ({ 10: 'a', 20: 'ye', 30: 'a', 40: 'a', 50: 'ye', 60: 'a', 70: 'e', 80: 'e', 90: 'a' }[n % 100] || 'e');
+  const ekDe = n => n % 10 ? { 1: 'de', 2: 'de', 3: 'te', 4: 'te', 5: 'te', 6: 'da', 7: 'de', 8: 'de', 9: 'da' }[n % 10] : ({ 10: 'da', 20: 'de', 30: 'da', 40: 'ta', 50: 'de', 60: 'ta', 70: 'te', 80: 'de', 90: 'da' }[n % 100] || 'de');
   const HAK = 3; let olum = 0, kayitlar = {};
   function kayitAl() { const k = Object.assign({}, o, { rng: null, st: null, sonuc: null }); kayitlar[o.dalga] = JSON.stringify(k); }
   function geriDon() {
@@ -220,7 +220,12 @@ var OLCEK = 1;
     if (o.faz !== 'hazir') return;
     secTeklif = null; silModu = false; secYuva = null; hedefYet = null; sonYet = '';
     kayitAl(); kayitYaz('Otomatik kayıt', true); CK.dalgaBasla(o);
-    { const B = CK.BOSS[o.dalga], n = o.st ? o.st.sira.length : 0; if (B) { afis('BOSS IS COMING', '', '#ff5a4a', 2600); ses('boss'); sarsinti = Math.max(sarsinti, 5); } else afis('WAVE IS COMING', '', '#f2c14e'); }
+    { const B = CK.bossTur(o.dalga), dr = o.st ? o.st.direnc : [];
+      if (o.dalga === CK.SON_DALGA + 1) { afis('ENDLESS MODE', '', '#f2c14e', 2800); konfetiAt(30); }
+      else if (B) { afis('BOSS IS COMING', '', '#ff5a4a', 2600); ses('boss'); sarsinti = Math.max(sarsinti, 5); }
+      else if (dr.length) afis(dr.map(t => DIRENC_EN[t]).join(' + ') + ' PROOF', '', '#f2c14e', 2400);
+      else afis('WAVE IS COMING', '', '#f2c14e'); }
+    if (o.st && o.st.direnc.length) yaz(`<span style="color:#b48ef0">Bu dalga dirençli: ${direncYazi(o.st.direnc)} kuleleri az hasar verir.</span>`);
     yaz(`— Dalga ${o.dalga} başladı —`); savasta = true;
     ciz();
   }
@@ -306,7 +311,7 @@ var OLCEK = 1;
       }
     }
     if (savasta && o.faz !== 'savas') { savasta = false; olaylariIsle(); dalgaSonu(); }
-    if (window.SES && o) { SES.parca(baslikAcik ? 'menu' : o.faz === 'savas' ? (CK.BOSS[o.dalga] ? 'boss' : 'savas') : (o.faz === 'bitti' || o.faz === 'kazandi') ? null : 'dukkan'); SES.tehlike(o.faz === 'savas' && o.can <= 3 && !durdu); SES.duraklat(durdu); }
+    if (window.SES && o) { SES.parca(baslikAcik ? 'menu' : o.faz === 'savas' ? (CK.bossTur(o.dalga) ? 'boss' : 'savas') : (o.faz === 'bitti' || o.faz === 'kazandi') ? null : 'dukkan'); SES.tehlike(o.faz === 'savas' && o.can <= 3 && !durdu); SES.duraklat(durdu); }
     haritaCiz(simdi); carkCiz(simdi); if (o && gosAltin !== o.altin) altinGoster();
     requestAnimationFrame(dongu);
   }
@@ -315,7 +320,7 @@ var OLCEK = 1;
     const s = o.sonuc;
     ses(o.faz === 'bitti' ? 'yenilgi' : o.faz === 'kazandi' ? 'zafer' : 'dalga');
     if (o.faz === 'bitti') {
-      olum++; yaz(`<span style="color:#ff6a5a">Kale düştü! Dalga ${s.dalga}.</span>`);
+      olum++; yaz(`<span style="color:#ff6a5a">Kale düştü! Dalga ${s.dalga}${o.sonsuz ? ' (sonsuz mod)' : ''}.</span>`);
       kaydet(s.dalga);
     } else if (o.faz === 'kazandi') { yaz('<b style="color:#f2c14e">20 DALGA GEÇİLDİ! ZAFER!</b>'); kaydet(21); }
     else { afis(s.kacan ? 'WAVE CLEARED' : 'PERFECT WAVE', '', s.kacan ? '#f2c14e' : '#57c785', 1900); if (!s.kacan) konfetiAt(40); }
@@ -323,6 +328,11 @@ var OLCEK = 1;
     $('carkYazi').textContent = ''; ciz();
   }
   function kaydet(d) { if (d > enIyi) { enIyi = d; localStorage.setItem('ck_enIyi', d); } }
+  // ck_enIyi: ulaşılan en yüksek dalga. 21 = 20 dalga kazanıldı (ZAFER); sonsuzda ölünen dalga yazılır (22, 23 …)
+  const enIyiYazi = on => (!enIyi ? '' : enIyi > CK.SON_DALGA + 1 ? on + enIyi + ' ∞' : enIyi > CK.SON_DALGA ? 'ZAFER' : on + enIyi);
+  const DIRENC_EN = { ok: 'ARROW', alev: 'FIRE', buz: 'ICE', top: 'CANNON', simsek: 'LIGHTNING' };
+  const direncYazi = l => l.map(t => DIL_AD[t]).join(', ');
+  const direncSatir = l => (l && l.length ? `<div class="ipucu direncS" style="color:#b48ef0;margin:2px 0 4px">◈ Dirençli: <b>${direncYazi(l)}</b> — bu kuleler %${Math.round(CK.SONSUZ.direnc * 100)} hasar verir. Sürü en çok kurduğun kuleye uyum sağlar.</div>` : '');
 
   // ---------- harita çizimi ----------
   function haritaCiz(simdi) {
@@ -362,6 +372,7 @@ var OLCEK = 1;
       if (ak && ak.t > 0) { const q = Math.min(1, ak.t / ak.top); g.strokeStyle = RENK[k.tur]; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y + 6, 22, 10, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * q); g.stroke(); }
       g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x, y + 6, 18, 8, 0, 0, Math.PI * 2); g.fill();
       if (k.kurT == null) k.kurT = simdi;
+      else if (k.kurT > simdi) { k.kurT = simdi - 1e4; k.indi = true; }   // kayıttan gelen eski oturum zamanı: kule hemen yerinde dursun
       const dq = Math.min(1, (simdi - k.kurT) / 380), dus = dq < 1 ? -Math.pow(1 - dq, 2) * 90 : 0;
       if (dq >= 1 && !k.indi) { k.indi = true; if (simdi - k.kurT < 1200) { parcaSac(x, y + 6, 10, ['#6b6f80', '#4a4e5e', '#8a8ea0'], 50); sarsinti = Math.max(sarsinti, 2); } }
       const tq = ates ? 1 - (simdi - k.atesT) / 180 : 0;
@@ -666,8 +677,8 @@ var OLCEK = 1;
     $('uAltin').textContent = gosAltin;
   }
   function ustCiz() {
-    $('uDalga').textContent = o.dalga; $('uCan').textContent = o.can; altinGoster();
-    $('uEnIyi').textContent = enIyi ? (enIyi > 20 ? 'ZAFER' : 'Dalga ' + enIyi) : '-';
+    $('uDalga').textContent = o.dalga; $('uDalgaSon').textContent = o.sonsuz ? ' ∞' : '/' + CK.SON_DALGA; $('uCan').textContent = o.can; altinGoster();
+    $('uEnIyi').textContent = enIyiYazi('Dalga ') || '-';
     $('uHak').textContent = '♥'.repeat(Math.max(0, HAK - olum)) + '♡'.repeat(Math.min(HAK, olum));
   }
   let sonTus = '';
@@ -720,14 +731,14 @@ var OLCEK = 1;
   function panelCiz() {
     const p = $('panel'); let h = '';
     if (o.faz === 'savas') {
-      h = `<div class="bas"><h3>DALGA ${o.dalga}${CK.BOSS[o.dalga] ? ' <span class="boss">BOSS</span>' : ''}</h3><span id="pKalan" class="ipucu"></span></div>
+      h = `<div class="bas"><h3>DALGA ${o.dalga}${o.sonsuz ? ' ∞' : ''}${CK.bossTur(o.dalga) ? ' <span class="boss">BOSS</span>' : ''}</h3><span id="pKalan" class="ipucu"></span></div>${direncSatir(o.st.direnc)}
         <div class="ilerle"><i id="pIlerle"></i></div>
         <div id="pAktif" class="aktifler"></div>`;
       p.innerHTML = h; savasPanel(true); return;
     } else if (o.faz === 'hazir' || o.faz === 'dukkan') {
       const l = CK.dalgaListe(o), say = {}; l.forEach(t => { say[t] = (say[t] || 0) + 1; });
-      h += `<div class="bas"><h3>SIRADAKİ: DALGA ${o.dalga}${CK.BOSS[o.dalga] ? ' <span class="boss">BOSS</span>' : ''}</h3></div><div class="dalgaOn">` +
-        Object.entries(say).map(([t, n]) => `<span class="${CK.DUSMAN[t].boss ? 'boss' : ''}" title="${CK.DUSMAN[t].ad}">${dusmanIkon(t)}×${n}</span>`).join('') + '</div>';
+      h += `<div class="bas"><h3>SIRADAKİ: DALGA ${o.dalga}${o.sonsuz ? ' ∞' : ''}${CK.bossTur(o.dalga) ? ' <span class="boss">BOSS</span>' : ''}</h3></div><div class="dalgaOn">` +
+        Object.entries(say).map(([t, n]) => `<span class="${CK.DUSMAN[t].boss ? 'boss' : ''}" title="${CK.DUSMAN[t].ad}">${dusmanIkon(t)}×${n}</span>`).join('') + '</div>' + direncSatir(CK.dalgaDirenc(o));
       if (secYuva != null) {
         const k = o.kuleler[secYuva];
         if (!k) {
@@ -735,7 +746,7 @@ var OLCEK = 1;
             const f = CK.kurFiyati(o, t); return `<div class="kart mini${o.altin < f ? ' pahali' : ''}" data-kur="${t}" data-ac="${CK.KULE[t].ad}: ${CK.KULE[t].acik}"><div class="yuvarlak kucukY"><img src="img/kule_${t}.png?v=${SURUM}" alt=""></div><div class="fiyat">${f}</div></div>`;
           }).join('') + `</div><div class="ipucu detay" id="pDetay"></div>`;
         } else {
-          const f = CK.yukseltFiyati(k), K = CK.KULE[k.tur];
+          const f = CK.yukseltFiyati(k, o), K = CK.KULE[k.tur];
           h += `<div class="bas"><h3>${K.ad} <span class="yildiz">${'★'.repeat(k.sev)}</span></h3><button class="kucuk" id="bKapat">✕</button></div>
             <div class="ipucu detay">Hasar <b>${Math.round(K.hasar * CK.HK * CK.KULE_SEV[k.sev - 1])}</b> · Menzil <b>${K.menzil}</b> · Atış ${K.hiz} sn — ${K.acik}</div>
             <div class="satir"><button id="bYuk" class="ana" ${!f || o.altin < f ? 'disabled' : ''}>${f ? `Güçlendir ★${k.sev + 1} · ${f}` : 'En üst seviye'}</button><button id="bSat">Sat</button></div>`;
@@ -771,13 +782,16 @@ var OLCEK = 1;
     } else if (o.faz === 'bitti' || o.faz === 'kazandi') {
       el.className = 'acik';
       const z = o.faz === 'kazandi', kalan = HAK - olum, geri = !z && kalan > 0, hedef = kayitlar[o.dalga - 1] ? o.dalga - 1 : o.dalga;
-      el.innerHTML = `<div class="pencere"><h2>${z ? 'ZAFER!' : 'KALE DÜŞTÜ'}</h2><div>${z ? '20 dalgayı da durdurdun!' : `Dalga ${o.dalga}'${ekDe(o.dalga)} düştün.`}</div>` +
+      el.innerHTML = `<div class="pencere"><h2>${z ? 'ZAFER!' : 'KALE DÜŞTÜ'}</h2><div>${z ? '20 dalgayı da durdurdun!' : `${o.sonsuz ? 'Sonsuz modda ' : ''}Dalga ${o.dalga}'${ekDe(o.dalga)} düştün.`}</div>` +
+        (!z && o.sonsuz ? `<div class="ipucu" style="margin:4px 0">EN İYİ: ${enIyiYazi('DALGA ')}</div>` : '') +
         (z ? '' : `<div class="hakSatir">${'<span class="dolu">♥</span>'.repeat(Math.max(0, kalan))}${'<span class="bos">♥</span>'.repeat(Math.min(HAK, olum))}</div>`) +
         (z ? `<div class="yildizlar">${[1, 2, 3].map(i => `<span class="${HAK - olum >= i ? 'dolu' : ''}" style="animation-delay:${i * 0.25}s">★</span>`).join('')}</div>` : '') +
         `<div class="istat"><div><b>${z ? 20 : o.dalga}</b><span>DALGA</span></div><div><b>${o.istatistik.olen}</b><span>ÖLDÜRÜLEN</span></div><div><b>${o.istatistik.cevirme}</b><span>ÇEVİRME</span></div><div><b>×${o.istatistik.enZincir || 1}</b><span>EN UZUN ZİNCİR</span></div></div>` +
         (geri ? `<div style="margin-bottom:8px">Kalan hak: <b>${kalan}</b> — kuleler, çark ve altının Dalga ${hedef} başındaki hâline döner.</div><button class="ana dev" id="bGeri">DALGA ${hedef}'${ekE(hedef).toLocaleUpperCase('tr')} GERİ DÖN</button><button id="bTekrar" style="margin-top:8px;width:100%">Baştan başla</button>`
-              : `${z ? '' : '<div style="margin-bottom:8px;color:#ff6a5a">3 hakkın da bitti. Oyun baştan başlıyor.</div>'}<button class="ana dev" id="bTekrar">YENİDEN OYNA</button>`) + '</div>';
+              : z ? `<div style="margin-bottom:8px">Dalgalar bitmiyor: her dalga daha güçlü, her 5 dalgada bir boss. Ne kadar dayanabilirsin?</div><button class="ana dev" id="bSonsuz">DEVAM ET (SONSUZ) ∞</button><button id="bTekrar" style="margin-top:8px;width:100%">Yeniden oyna</button>`
+              : `<div style="margin-bottom:8px;color:#ff6a5a">3 hakkın da bitti. Oyun baştan başlıyor.</div><button class="ana dev" id="bTekrar">YENİDEN OYNA</button>`) + '</div>';
       $('bTekrar').onclick = yeniOyun; if ($('bGeri')) $('bGeri').onclick = geriDon;
+      if ($('bSonsuz')) $('bSonsuz').onclick = () => { if (CK.sonsuzaDevam(o)) { ses('kur'); yaz('<b style="color:#f2c14e">SONSUZ MOD başladı! Dalgalar artık bitmiyor.</b>'); ciz(); } };
     } else if (durdu) {
       el.className = 'acik';
       el.innerHTML = `<div class="pencere menu"><h2>DURAKLATILDI</h2>
@@ -806,7 +820,7 @@ var OLCEK = 1;
       el.className = 'acik baslikOrtu';
       el.innerHTML = `<div class="baslik"><img class="logoImg" src="img/logo.png?v=${SURUM}" alt="Wheel Towers"><div class="altLogo">ÇARKI ÇEVİR · KULELERİ ATEŞLE · KALEYİ KORU</div>
         <button class="ana dev nabiz" id="bOyna">▶ YENİ OYUN</button>${kayitListe().length ? `<button id="bDevamK" class="ikinci devamK">⟲ DEVAM ET <small>Dalga ${kayitListe()[0].dalga}</small></button><button id="bKayitlar" class="ikinci">Kayıtlar (${kayitListe().length})</button>` : ""}<button id="bNasil" class="ikinci">Nasıl oynanır?</button>
-        <div class="ipucu rekor">${enIyi ? 'EN İYİ: ' + (enIyi > 20 ? 'ZAFER' : 'DALGA ' + enIyi) : 'İlk oyunun! 20 dalga seni bekliyor.'}</div></div>`;
+        <div class="ipucu rekor">${enIyi ? 'EN İYİ: ' + enIyiYazi('DALGA ') : 'İlk oyunun! 20 dalga seni bekliyor.'}</div></div>`;
       $('bOyna').onclick = () => { gecis(() => { baslikAcik = false; ciz(); }); ses('kur'); };
       $('bNasil').onclick = () => { baslikAcik = false; ogretici = true; ciz(); };
       if ($('bDevamK')) $('bDevamK').onclick = () => { ses('kur'); kayitYukle(kayitListe()[0]); };
@@ -818,7 +832,7 @@ var OLCEK = 1;
         `<p><b>2.</b> Çarkı <b>basılı tut ve bırak</b> (Boşluk ya da dokun). Basılıyken güç halkası dolar-boşalır, <b>beyaz ok</b> çarkın nerede duracağını gösterir. Doğru anda doğru kuleyi ateşle!</p>` +
         `<p><b>GÜÇ ve YETENEKLER:</b> isabetli atış ve zincir güç doldurur. Meteor, Kilit, Çifte Tur ile başlarsın; Buz Fırtınası, Barikat ve Sur Onarımı ilerledikçe açılır. Kısayollar: <b>1 2 3</b> ve <b>Q W E</b>.</p>` +
         `<p><b>3.</b> Yan yana aynı dilimler <b>ZİNCİR</b> yapar, hasar artar. Dalga arasında kule kur, güçlendir, çarkına dilim ekle ve boş dilimleri sil.</p>` +
-        `<p><b>4.</b> Kaçan her düşman can götürür. 20 dalga dayan; 5, 10, 15 ve 20. dalgada BOSS var.</p></div><button class="ana dev" id="bOgr">ANLADIM, BAŞLA</button></div>`;
+        `<p><b>4.</b> Kaçan her düşman can götürür. 20 dalga dayan; 5, 10, 15 ve 20. dalgada BOSS var. Kazanınca <b>SONSUZ MOD</b> açılır: dalgalar bitmez, düşmanlar bazı kulelere dirençli gelir, kuleler ★5'e kadar güçlenir.</p></div><button class="ana dev" id="bOgr">ANLADIM, BAŞLA</button></div>`;
       $('bOgr').onclick = () => { ogretici = false; localStorage.setItem('ck_ogr', 1); ciz(); };
     } else { el.className = ''; el.innerHTML = ''; }
   }
@@ -845,7 +859,7 @@ var OLCEK = 1;
       L.forEach((t, i) => { const a = -Math.PI / 2 + i * Math.PI * 2 / L.length, f = CK.kurFiyati(o, t);
         h += `<button class="yBtn${o.altin < f ? ' pahali' : ''}" data-ykur="${t}" style="${yer(a, R)}" title="${CK.KULE[t].ad}: ${CK.KULE[t].acik}"><img src="img/kule_${t}.png?v=${SURUM}" alt=""><span class="yF">${f}</span></button>`; });
     } else {
-      const f = CK.yukseltFiyati(k);
+      const f = CK.yukseltFiyati(k, o);
       h += `<button class="yBtn yYuk${!f || o.altin < f ? ' pahali' : ''}" data-yis="yuk" style="${yer(-Math.PI / 2, R)}" title="Güçlendir"><b>${f ? '★' + (k.sev + 1) : 'MAX'}</b>${f ? `<span class="yF">${f}</span>` : ''}</button>`;
       h += `<button class="yBtn ySat" data-yis="sat" style="${yer(Math.PI / 2, R)}" title="Sat"><b>SAT</b><span class="yF yArti">+${CK.satFiyati(k)}</span></button>`;
     }

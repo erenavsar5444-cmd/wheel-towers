@@ -37,11 +37,12 @@
     top:  { ad: 'Top Kulesi',   dilim: 'TOP',  hasar: 13, hiz: 1.5, menzil: 160, alan: 38, renk: '#b9a07a', acik: 'Uzağa gülle atar; çarptığı yerdeki herkese vurur. Zırhı deler.' },
     simsek: { ad: 'Şimşek Kulesi', dilim: 'ŞİMŞEK', hasar: 4.5, hiz: 1.2, menzil: 115, sicrama: 8, renk: '#8fa8ff', acik: 'Zincir şimşek: en öndekine çarpar, sonra yakındaki 8 düşmana sıçrar.' },
   };
-  const KULE_SEV = [1, 1.9, 3.2];
+  const KULE_SEV = [1, 1.9, 3.2, 4.4, 5.7];   // ★4 ve ★5 yalnız sonsuz modda
   const HK = sayi('CK_HK', 2);   // kule hasar çarpanı (denge)
   const KULE_FIYAT = { ok: 10, alev: 12, buz: 10, top: 16, simsek: 15 };
   const kurFiyati = (o, tur) => KULE_FIYAT[tur] + 4 * o.kuleler.filter(Boolean).length;
-  const yukseltFiyati = k => (k.sev >= 3 ? 0 : k.sev === 1 ? 14 : 30);
+  const SEV_FIYAT = [14, 30, sayi('CK_SF4', 90), sayi('CK_SF5', 160)];
+  const yukseltFiyati = (k, o) => (k.sev >= (o && o.sonsuz ? 5 : 3) ? 0 : SEV_FIYAT[k.sev - 1]);
 
   // ---------- çark dilimleri ----------
   const DILIM = {
@@ -72,6 +73,40 @@
   const DALGA_KAT = (_env.CK_DK || '1.8,2.5,4.5,8.0,7.23,10.5,18,24,28,6.8,27.48,26.46,23.05,25.98,6.6,21.56,17.29,18.57,13.34,3.3').split(',').filter(Boolean).map(Number);   // dalga başına zorluk çarpanı (simle kalibre)
   const dk = w => DALGA_KAT[w - 1] || 1;
   const BOSS = { 5: 'trol', 10: 'lich', 15: 'trol', 20: 'ejder' };
+  // ---------- SONSUZ MOD (20. dalgadan sonra) ----------
+  // zorluk her dalga düzenli artar; can/sayı/hız ölçeklenir, her 5 dalgada boss gelir;
+  // her dalga 1 (31+: 2) kule türüne DİRENÇLİ gelir ve zırh kalınlaşır: tek build bir yerde zorlanır, karışık build ve büyüler değer kazanır
+  const SONSUZ = {
+    k0: sayi('CK_SK0', 15), kArt: sayi('CK_SKA', 1.06),   // dalga zorluk çarpanı: k0 · kArt^(w-20) (k0=15 → 19. dalgayla aynı yoğunluk)
+    sayMax: sayi('CK_SSM', 4.2),                           // sayı çarpanı tavanı (gerisi cana gider; ekran boğulmasın)
+    hiz: sayi('CK_SHZ', 0.008), hizMax: 1.4,              // hız: dalga başına +%0.8, en çok ×1.4
+    zirh: sayi('CK_SZR', 6),                               // her 6 dalgada +1 zırh (top, kaya, meteor deler)
+    direnc: sayi('CK_SDR', 0.25),                          // dirençli düşman o kulenin hasarının %25'ini alır (tek tür build'i zorlar)
+    boss0: sayi('CK_SB0', 3),                              // boss canı: boss0 · kArt^(w-20) (20. dalga ejderi 3.3)
+    bossDon: ['lich', 'ejder', 'trol'],
+  };
+  const sonsuzMu = w => w > SON_DALGA;
+  const bossTur = w => BOSS[w] || (sonsuzMu(w) && w % 5 === 0 ? SONSUZ.bossDon[(w / 5 - 5) % SONSUZ.bossDon.length] : null);
+  // dalganın zorluğu: say = düşman sayısı çarpanı, hp = normal düşman canı çarpanı, boss = boss canı çarpanı
+  function dalgaKat(w) {
+    if (!sonsuzMu(w)) { const k = dk(w); return { say: Math.sqrt(k), hp: Math.sqrt(k), boss: k, hiz: 1, zirh: 0 }; }
+    const n = w - SON_DALGA, k = SONSUZ.k0 * Math.pow(SONSUZ.kArt, n), say = Math.min(Math.sqrt(k), SONSUZ.sayMax);
+    return { say, hp: k / say, boss: SONSUZ.boss0 * Math.pow(SONSUZ.kArt, n), hiz: Math.min(SONSUZ.hizMax, 1 + SONSUZ.hiz * n), zirh: Math.floor(n / SONSUZ.zirh) };
+  }
+  const DIRENC_TUR = ['ok', 'alev', 'buz', 'top', 'simsek'];
+  // bu dalganın direnç gösterdiği kule türleri. Sürü UYUM SAĞLAR: en çok kurduğun kule türüne dirençli gelme olasılığı daha yüksek
+  // (ağırlık = o türdeki kule sayısı + 0.6). Dükkânda önceden gösterilir; dalga başlarken kesinleşir.
+  function dalgaDirenc(o, w) {
+    w = w || o.dalga; if (!sonsuzMu(w)) return [];
+    const r = rngYap(o.tohum * 17 + w * 131), n = w > SON_DALGA + 10 ? 2 : 1, s = [];
+    const l = DIRENC_TUR.map(t => ({ t, a: o.kuleler.filter(k => k && k.tur === t).length + 0.6 }));
+    while (s.length < n) {
+      let x = r() * l.reduce((a, b) => a + b.a, 0), i = 0;
+      while (i < l.length - 1 && (x -= l[i].a) > 0) i++;
+      s.push(l.splice(i, 1)[0].t);
+    }
+    return s;
+  }
   const AYAR = {
     butce0: sayi('CK_B0', 7), butceW: sayi('CK_BW', 2.6), hpC: sayi('CK_HC', 1.09), sure0: sayi('CK_S0', 15), sureW: sayi('CK_SW', 0.65),
     can: 15, basAltin: 38,
@@ -154,29 +189,30 @@
   // dalganın düşman listesi (hepsi aynı rng ile: önceden gösterilebilir)
   function dalgaListe(o) {
     const w = o.dalga, r = rngYap(o.tohum * 31 + w * 977);
-    let butce = (AYAR.butce0 + AYAR.butceW * (w - 1)) * Math.sqrt(dk(w));   // zorluğun yarısı sayıya, yarısı cana
+    const B = bossTur(w), bs = sonsuzMu(w) ? 1 + Math.floor((w - SON_DALGA) / 20) : 1;   // 40+. dalgadan sonra boss sayısı artar
+    let butce = (AYAR.butce0 + AYAR.butceW * (w - 1)) * dalgaKat(w).say;   // zorluğun yarısı sayıya, yarısı cana
     const turler = ['goblin']; if (w >= 3) turler.push('kurt'); if (w >= 4) turler.push('ork');
     const l = [];
-    if (BOSS[w]) butce *= 0.55;
+    if (B) butce *= 0.55;
     while (butce > 0.5) {
       let t = sec(r, turler); if (t === 'ork' && r() < 0.35) t = 'goblin';
       l.push(t); butce -= DUSMAN[t].mal;
     }
     // gruplar: aynı türden kümeler (kurt sürüsü vb.)
     l.sort((a, b) => (DUSMAN[a].mal - DUSMAN[b].mal) * (r() < 0.5 ? 1 : -1));
-    if (BOSS[w]) l.splice(Math.floor(l.length * 0.6), 0, BOSS[w]);
+    if (B) for (let i = 0; i < bs; i++) l.splice(Math.floor(l.length * (0.6 - 0.25 * i)), 0, B);
     return l;
   }
 
   function dalgaBasla(o) {
     if (o.faz !== 'hazir') return null;
-    const hpK = Math.pow(AYAR.hpC, o.dalga - 1);
+    const hpK = Math.pow(AYAR.hpC, Math.min(o.dalga, SON_DALGA) - 1);   // sonsuzda büyüme dalgaKat'tan gelir
     const liste = dalgaListe(o);
     let id = 0;
     const st = {
       // dalga belli bir sürede gelir: büyük dalga = sıkışık kalabalık (yoğunluk artar, sadece uzamaz)
       t: 0, sira: liste.map((tur, i) => ({ tur, zaman: i * Math.max(0.16, Math.min(1.1, (AYAR.sure0 + AYAR.sureW * o.dalga) / liste.length)) })),
-      dusman: [], hpK, olen: 0, kacan: 0, canKaybi: 0, altin: 0, bitti: false,
+      dusman: [], hpK, kat: dalgaKat(o.dalga), direnc: dalgaDirenc(o), olen: 0, kacan: 0, canKaybi: 0, altin: 0, bitti: false,
       // çark durumu: aci = tur cinsinden [0,1); 'don' dönüyor, 'fren' duruyor, 'bekle' sonuç gösteriliyor
       cark: { aci: o.carkAci != null ? o.carkAci : o.rng(), durum: 'hazir', sure: 0, hedef: 0, bas: 0, t: 0, sureTop: 1, sonuc: null },
       olaylar: [],   // ekran için: atış, ölüm, kaçış
@@ -212,9 +248,12 @@
   // bu güçle bırakılırsa nereye durur (titremesiz)
   const cevirTahmin = (o, p) => (((o.st ? o.st.cark.aci : o.carkAci || 0) + gucMesafe(p)) % 1 + 1) % 1;
 
-  function hasarVer(o, st, e, d, zirhDel) {
+  // kaynak: hasarı veren kule türü (sonsuz modda direnç için)
+  const direncK = (st, kaynak) => (kaynak && st.direnc && st.direnc.includes(kaynak) ? SONSUZ.direnc : 1);
+  function hasarVer(o, st, e, d, zirhDel, kaynak) {
     if (e.hp <= 0) return 0;
-    const z = zirhDel ? 0 : DUSMAN[e.tur].zirh;
+    if (kaynak) d *= direncK(st, kaynak);
+    const z = zirhDel ? 0 : DUSMAN[e.tur].zirh + (st.kat ? st.kat.zirh : 0);
     const h = Math.max(d * 0.25, d - z) * (e.kirilgan > 0 ? 1.25 : 1);
     e.hp -= h;
     if (e.hp <= 0) olum(o, st, e);
@@ -262,29 +301,31 @@
     if (!hed.length) return false;
     if (k.tur === 'ok') {
       const e = hed.reduce((a, b) => (b.s > a.s ? b : a));
-      hasarVer(o, st, e, d);
+      hasarVer(o, st, e, d, false, 'ok');
       if (E(o, 'dondurucu')) { e.yavas = Math.max(e.yavas || 0, 1.2); }
       st.olaylar.push({ tip: 'ok', yuva: yi, id: e.id, x: e.x, y: e.y });
     } else if (k.tur === 'alev') {
-      hed.forEach(e => { hasarVer(o, st, e, d); e.yanma = K.yanmaSure; e.yanmaH = Math.max(e.yanmaH || 0, HK * K.yanma * KULE_SEV[k.sev - 1] * zk); });
+      const dr = direncK(st, 'alev');
+      hed.forEach(e => { hasarVer(o, st, e, d, false, 'alev'); e.yanma = K.yanmaSure; e.yanmaH = Math.max(e.yanmaH || 0, HK * K.yanma * KULE_SEV[k.sev - 1] * zk * dr); });
       st.olaylar.push({ tip: 'alev', yuva: yi, menzil: K.menzil, hed: hed.map(e => [e.x, e.y]) });
     } else if (k.tur === 'buz') {
-      hed.forEach(e => { hasarVer(o, st, e, d); e.yavas = Math.max(e.yavas || 0, K.yavasSure * (0.8 + 0.2 * k.sev)); });
+      const dr = direncK(st, 'buz') < 1;   // buza dirençli düşman buz kulesiyle yavaşlamaz
+      hed.forEach(e => { hasarVer(o, st, e, d, false, 'buz'); if (!dr) e.yavas = Math.max(e.yavas || 0, K.yavasSure * (0.8 + 0.2 * k.sev)); });
       st.olaylar.push({ tip: 'buz', yuva: yi, menzil: K.menzil, hed: hed.map(e => [e.x, e.y]) });
     } else if (k.tur === 'simsek') {
       let e = hed.reduce((a, b) => (b.s > a.s ? b : a)), dd = d; const vur = [e], yol = [[yer[0], yer[1] - 30], [e.x, e.y - 10]];
-      hasarVer(o, st, e, dd);
+      hasarVer(o, st, e, dd, false, 'simsek');
       for (let j = 0; j < K.sicrama; j++) {
         const s = st.dusman.filter(b => b.hp > 0 && !vur.includes(b) && Math.hypot(b.x - e.x, b.y - e.y) <= 95);
         if (!s.length) break;
         e = s.reduce((a, b) => (Math.hypot(b.x - e.x, b.y - e.y) < Math.hypot(a.x - e.x, a.y - e.y) ? b : a));
-        dd *= 0.9; vur.push(e); yol.push([e.x, e.y - 10]); hasarVer(o, st, e, dd);
+        dd *= 0.9; vur.push(e); yol.push([e.x, e.y - 10]); hasarVer(o, st, e, dd, false, 'simsek');
       }
       st.olaylar.push({ tip: 'simsek', yuva: yi, yol });
     } else if (k.tur === 'top') {
       const e = hed.reduce((a, b) => (b.s > a.s ? b : a));
       const x = e.x, y = e.y;
-      st.dusman.forEach(b => { if (b.hp > 0 && Math.hypot(b.x - x, b.y - y) <= K.alan) hasarVer(o, st, b, d, true); });
+      st.dusman.forEach(b => { if (b.hp > 0 && Math.hypot(b.x - x, b.y - y) <= K.alan) hasarVer(o, st, b, d, true, 'top'); });
       st.olaylar.push({ tip: 'top', yuva: yi, x, y, alan: K.alan });
     }
     return true;
@@ -297,7 +338,7 @@
     // doğma
     while (st.sira.length && st.sira[0].zaman <= st.t) {
       const { tur } = st.sira.shift(), D = DUSMAN[tur];
-      const hp = D.hp * st.hpK * (D.boss ? dk(o.dalga) : Math.sqrt(dk(o.dalga)));
+      const hp = D.hp * st.hpK * (D.boss ? st.kat.boss : st.kat.hp);
       const [x, y] = yolNokta(0);
       st.dusman.push({ id: st.yeni(), tur, hp, hpMax: hp, s: 0, x, y, yavas: 0, yanma: 0, yanmaH: 0, yon: 0 });
     }
@@ -332,7 +373,7 @@
       if (e.yanma > 0) { e.yanma -= dt; hasarVer(o, st, e, e.yanmaH * dt, true); if (e.hp <= 0) continue; }
       if (e.yavas > 0) e.yavas -= dt;
       if (e.kirilgan > 0) e.kirilgan -= dt;
-      const ileri = D.hiz * (e.yavas > 0 ? 0.5 : 1) * dt;
+      const ileri = D.hiz * st.kat.hiz * (e.yavas > 0 ? 0.5 : 1) * dt;
       if (st.barikat && e.s <= st.barikat.s && e.s + ileri > st.barikat.s - 6) {
         e.s = Math.max(e.s, Math.min(e.s + ileri, st.barikat.s - 6));
         if (e.s >= st.barikat.s - 14) { hasarVer(o, st, e, 1.2 * gK * dt, true); if (e.hp <= 0) continue; }   // dikenler
@@ -401,14 +442,24 @@
     const gelir = 5 + Math.floor(w / 2) + (st.kacan === 0 ? 3 : 0);
     o.altin += gelir; st.gelir = gelir;
     o.sonuc = { dalga: w, olen: st.olen, kacan: st.kacan, canKaybi: st.canKaybi, gelir, kusursuz: st.kacan === 0 };
-    if (w >= SON_DALGA) { o.faz = 'kazandi'; return; }
+    if (w >= SON_DALGA && !o.sonsuz) { o.faz = 'kazandi'; return; }
     o.dalga++;
-    if (BOSS[w] || w === 2) {   // boss sonrası (ve 2. dalga sonrası ilk emanet) emanet seçimi
-      const havuz = Object.keys(EMANET).filter(k => !o.emanet.includes(k));
+    sonrakiFaz(o, bossTur(w) || w === 2);
+  }
+  function sonrakiFaz(o, emanetVar) {   // boss sonrası (ve 2. dalga sonrası ilk emanet) emanet seçimi; havuz bittiyse doğrudan dükkân
+    const havuz = emanetVar ? Object.keys(EMANET).filter(k => !o.emanet.includes(k)) : [];
+    if (havuz.length) {
       const t = []; while (t.length < 3 && havuz.length) t.push(havuz.splice(Math.floor(o.rng() * havuz.length), 1)[0]);
       o.emanetTeklif = t; o.faz = 'emanet';
     } else o.faz = 'dukkan';
     dukkanYap(o);
+  }
+  // ZAFER ekranından sonsuz moda geç: 21. dalgadan devam (20. dalga bossunun emaneti de gelir)
+  function sonsuzaDevam(o) {
+    if (o.faz !== 'kazandi') return false;
+    o.sonsuz = true; o.dalga = SON_DALGA + 1;
+    sonrakiFaz(o, true);
+    return true;
   }
   function emanetSec(o, k) {
     if (o.faz !== 'emanet' || !o.emanetTeklif.includes(k)) return false;
@@ -457,10 +508,10 @@
   }
   function kuleYukselt(o, yi) {
     const k = o.kuleler[yi]; if (!alisverisFaz(o) || !k) return false;
-    const f = yukseltFiyati(k); if (!f || o.altin < f) return false;
+    const f = yukseltFiyati(k, o); if (!f || o.altin < f) return false;
     o.altin -= f; k.sev++; return true;
   }
-  const satFiyati = k => Math.floor((KULE_FIYAT[k.tur] + (k.sev > 1 ? 14 : 0) + (k.sev > 2 ? 30 : 0)) * 0.5);
+  const satFiyati = k => Math.floor((KULE_FIYAT[k.tur] + SEV_FIYAT.slice(0, k.sev - 1).reduce((a, b) => a + b, 0)) * 0.5);
   function kuleSat(o, yi) {
     const k = o.kuleler[yi]; if (!alisverisFaz(o) || !k) return false;
     o.altin += satFiyati(k); o.kuleler[yi] = null; return true;
@@ -468,7 +519,7 @@
   function dukkanBitir(o) { if (o.faz !== 'dukkan') return false; o.faz = 'hazir'; o.st = null; return true; }
 
   const API = {
-    rngYap, yeniOyun, dalgaListe, dalgaBasla, adim, cevir, cevirTahmin, gucMesafe, yetenekKullan, yetenekAcik, yolaEnYakin, YETENEK, GUC_MAX, aciDilim, zincirBoyu, emanetSec,
+    rngYap, yeniOyun, dalgaListe, dalgaKat, dalgaDirenc, bossTur, sonsuzMu, sonsuzaDevam, SONSUZ, dalgaBasla, adim, cevir, cevirTahmin, gucMesafe, yetenekKullan, yetenekAcik, yolaEnYakin, YETENEK, GUC_MAX, aciDilim, zincirBoyu, emanetSec,
     dilimAl, dilimDegistir, dilimSil, dukkanYenile, kuleKur, kuleYukselt, kuleSat, dukkanBitir, kurFiyati, yukseltFiyati, silFiyati, satFiyati,
     yolNokta, YOL, YOL_HAM, YOL_TOP, YUVA, KULE, KULE_SEV, HK, KULE_FIYAT, DILIM, DILIM_FIYAT, DILIM_MAX, DUSMAN, BOSS, SON_DALGA, AYAR, EMANET, menzilde,
   };
