@@ -362,6 +362,14 @@
   html.hd .kutu { background-color:#140c0e; }
   html.hd button.yuvTus::before { background-image:url(img/hd/cark_bant.png?v=1); }
   html.hd button.yuvTus::after { background-image:url(img/hd/cark_sabit.png?v=1); }
+  /* bilgisayar: canlı renkler + hareketli mum ışığı */
+  html.hd #tuval { filter:saturate(1.35) contrast(1.12) brightness(1.04); }
+  html.hd #carkKutu { position:relative; }
+  html.hd #carkKutu::before { content:""; position:absolute; inset:0; pointer-events:none; z-index:0; background:radial-gradient(ellipse 30% 22% at 14% 78%, #ff8a2a55, transparent 70%), radial-gradient(ellipse 30% 22% at 86% 78%, #ff8a2a55, transparent 70%), radial-gradient(ellipse 40% 30% at 50% 18%, #ff2a4a33, transparent 70%); mix-blend-mode:screen; animation:mumTitre 2.3s ease-in-out infinite alternate; }
+  html.hd #carkKutu::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:0; background:radial-gradient(ellipse 60% 45% at 30% 60%, #8090b01c, transparent 70%), radial-gradient(ellipse 55% 40% at 75% 40%, #8090b018, transparent 70%); background-size:200% 100%; animation:sisKay 18s linear infinite alternate; }
+  html.hd #carkKutu > * { position:relative; z-index:1; }
+  @keyframes mumTitre { 0%{opacity:.75} 23%{opacity:1} 41%{opacity:.82} 67%{opacity:.97} 100%{opacity:.7} }
+  @keyframes sisKay { from{background-position:0 0} to{background-position:100% 0} }
 </style>
 </head>
 <body>
@@ -392,9 +400,9 @@
 <div id="yukle"><img class="yLogoImg" src="img/logo.png?v=3" alt="Wheel Towers"><div class="yBar"><i></i></div><span>YÜKLENİYOR</span></div>
 <script src="js/ses.js?v=23"></script>
 <script src="js/cekirdek.js?v=28"></script>
-<script src="js/hd.js?v=1"></script>
+<script src="js/hd.js?v=3"></script>
 <script src="js/yetenek_efekt.js?v=3"></script>
-<script src="js/arayuz.js?v=67"></script>
+<script src="js/arayuz.js?v=68"></script>
 <script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

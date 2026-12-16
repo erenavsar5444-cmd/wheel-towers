@@ -409,10 +409,10 @@ var OLCEK = 1;
       if (canIz.size > 400) canIz.clear();
       for (const e of L) dusmanCiz(e, simdi);
     }
-    if (window.YEF && o.st) YEF.ciz(g, o.st, simdi);
     // HD: kale ön yüzü düşmanların üstünde (kalenin arkasından girer gibi)
     if (window.HD && hazir(RES.kale_on)) g.drawImage(RES.kale_on, 0, HH - 177, 384, 177);
-    if (window.HD) window.hdEfekt(g, simdi);
+    if (window.HD) window.hdEfekt(g, simdi, o);   // gece karanlığı + ışıklar + sis
+    if (window.YEF && o.st) YEF.ciz(g, o.st, simdi);
     // barikat
     if (o.st && o.st.barikat) { const [bx, by] = CK.yolNokta(o.st.barikat.s); g.fillStyle = '#6b4a24'; g.strokeStyle = '#2a1d10'; g.lineWidth = 2; for (let i = -1; i <= 1; i++) { g.save(); g.translate(bx + i * 10, by); g.rotate(i * 0.4); g.fillRect(-4, -18, 8, 30); g.strokeRect(-4, -18, 8, 30); g.restore(); } g.fillStyle = '#f2c14e'; g.font = 'bold 9px "Pixelify Sans", monospace'; g.textAlign = 'center'; g.fillText(o.st.barikat.t.toFixed(1), bx, by - 22); }
     // buz fırtınası: süre boyunca kar

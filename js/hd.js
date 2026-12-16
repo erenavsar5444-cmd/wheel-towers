@@ -34,8 +34,60 @@
       }
     } catch (e) {}
   };
+  // ---- atmosfer: karanlık gece + ışık delikleri, sürüklenen sis, ateş böcekleri, uçuşan kül ----
+  let KC = null, kg = null;
+  const SIS = Array.from({ length: 7 }, (_, i) => ({ x: Math.random() * 384, y: Math.random() * 600, r: 70 + Math.random() * 60, v: 4 + Math.random() * 6, f: Math.random() * 9 }));
+  const BOCEK = Array.from({ length: 28 }, () => ({ x: Math.random() * 384, y: Math.random() * 560, f: Math.random() * 99, h: 0.4 + Math.random() * 0.8 }));
+  const KUL = Array.from({ length: 22 }, () => ({ x: Math.random() * 384, y: Math.random() * 640, v: 6 + Math.random() * 10, f: Math.random() * 99 }));
+  let onceki = 0;
+  function atmosfer(g, t, o) {
+    const H = window.HH_HD || 654, dt = Math.min(0.05, (t - onceki) / 1000 || 0.016); onceki = t;
+    if (!KC) { KC = document.createElement('canvas'); KC.width = 384; KC.height = H; kg = KC.getContext('2d'); }
+    // 1) karanlık katman, ışık kaynaklarında delik
+    kg.globalCompositeOperation = 'source-over'; kg.clearRect(0, 0, 384, H);
+    const ay = 0.62 + 0.06 * Math.sin(t * 0.0004);   // bulutların ay ışığını örtüp açması
+    kg.fillStyle = `rgba(3,4,14,${ay})`; kg.fillRect(0, 0, 384, H);
+    kg.globalCompositeOperation = 'destination-out';
+    const delik = (x, y, r, k) => { const gr = kg.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(0,0,0,${k})`); gr.addColorStop(0.5, `rgba(0,0,0,${k * 0.6})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); kg.fillStyle = gr; kg.fillRect(x - r, y - r, r * 2, r * 2); };
+    for (const L of ISIK) {
+      if (L.tur === 'mesale') delik(L.x, L.y, 70 * L.r * (0.92 + 0.08 * Math.sin(t * 0.013 + L.faz) + Math.random() * 0.04), 0.95);
+      else delik(L.x, L.y, 28 * L.r * (0.85 + 0.15 * Math.sin(t * 0.003 + L.faz)), 0.7);
+    }
+    // gezinen ay ışığı lekesi (bulut aralığından)
+    delik(192 + Math.sin(t * 0.00011) * 150, 300 + Math.cos(t * 0.00008) * 220, 120, 0.35);
+    if (o && o.kuleler && window.CK) o.kuleler.forEach((k, yi) => { if (k) { const [x, y] = CK.YUVA[yi]; delik(x, y - 16, 34, 0.55); } });
+    if (o && o.st && o.st.alan) for (const A of o.st.alan) delik(A.x, A.y, A.r * 1.4, 0.9);
+    for (const b of BOCEK) delik(b.bx || b.x, b.by || b.y, 9, 0.5 * b.p || 0);
+    g.drawImage(KC, 0, 0, 384, H);
+    // 2) sürüklenen sis
+    g.save();
+    for (const s of SIS) {
+      s.x += s.v * dt; if (s.x - s.r > 384) { s.x = -s.r; s.y = Math.random() * 600; }
+      const a = 0.07 + 0.03 * Math.sin(t * 0.0007 + s.f), gr = g.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r);
+      gr.addColorStop(0, `rgba(150,170,200,${a})`); gr.addColorStop(1, 'rgba(150,170,200,0)');
+      g.fillStyle = gr; g.beginPath(); g.ellipse(s.x, s.y, s.r * 1.6, s.r * 0.7, 0, 0, 6.283); g.fill();
+    }
+    // 3) ateş böcekleri
+    g.globalCompositeOperation = 'lighter';
+    for (const b of BOCEK) {
+      b.f += dt; b.bx = b.x + Math.sin(b.f * 0.7 * b.h) * 18 + Math.sin(b.f * 1.9) * 4; b.by = b.y + Math.cos(b.f * 0.5 * b.h) * 14;
+      b.p = Math.max(0, Math.sin(b.f * 1.3 * b.h + b.x)) ** 3;
+      if (b.p < 0.05) continue;
+      const gr = g.createRadialGradient(b.bx, b.by, 0, b.bx, b.by, 6); gr.addColorStop(0, `rgba(220,255,120,${0.9 * b.p})`); gr.addColorStop(1, 'rgba(160,255,60,0)');
+      g.fillStyle = gr; g.fillRect(b.bx - 6, b.by - 6, 12, 12);
+    }
+    // 4) uçuşan kül / kıvılcım
+    for (const k of KUL) {
+      k.f += dt; k.y -= k.v * dt; k.x += Math.sin(k.f * 1.3) * 6 * dt + 3 * dt;
+      if (k.y < -5) { k.y = H + 5; k.x = Math.random() * 384; }
+      const p = 0.5 + 0.5 * Math.sin(k.f * 3);
+      g.fillStyle = `rgba(255,${120 + 60 * p | 0},60,${0.35 + 0.4 * p})`; g.fillRect(k.x, k.y, 1, 1);
+    }
+    g.restore();
+  }
   // her karede zeminin üstüne ışık efektleri
-  window.hdEfekt = function (g, t) {
+  window.hdEfekt = function (g, t, o) {
+    atmosfer(g, t, o);
     if (!ISIK.length) return;
     g.save(); g.globalCompositeOperation = 'lighter';
     for (const L of ISIK) {
