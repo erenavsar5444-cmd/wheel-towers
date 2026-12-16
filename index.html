@@ -355,13 +355,13 @@
   /* 12 yetenek: yatay telefonda 4 sütun küçük simge */
   @media (orientation: landscape) and (max-height: 520px) { .yetSatir, body.savasta .yetSatir { grid-template-columns:repeat(4, 31px) !important; gap:2px !important; } .yet img { width:20px !important; height:20px !important; } .yet small { display:none; } }
   /* bilgisayar: gotik / orta çağ tema (telefon eski haliyle kalır) */
-  html.hd #harita, html.hd .kutu, html.hd .pencere, html.hd #carkKutu { border-image-source:url(img/hd/cerceve_got.png?v=1) !important; }
-  html.hd .kart, html.hd .kayitS, html.hd .istat div, html.hd .surguler, html.hd .dgrid .kart, html.hd #tt, html.hd #panel button.dukTus { border-image-source:url(img/hd/cerceve_got_kk.png?v=1) !important; }
+  html.hd #harita, html.hd .kutu, html.hd .pencere, html.hd #carkKutu { border-image-source:var(--cerc, url(img/hd/cerceve_got.png?v=1)) !important; }
+  html.hd .kart, html.hd .kayitS, html.hd .istat div, html.hd .surguler, html.hd .dgrid .kart, html.hd #tt, html.hd #panel button.dukTus { border-image-source:var(--cercKk, url(img/hd/cerceve_got_kk.png?v=1)) !important; }
   html.hd #carkKutu { background:radial-gradient(ellipse at 50% 45%, #ff3a2a22, transparent 62%), linear-gradient(#0008,#000a), url(img/hd/arka_got.png?v=1) 50% 35%/cover, #12080a !important; background-clip:padding-box !important; animation:none !important; }
   html.hd body { background:#0b0708; }
   html.hd .kutu { background-color:#140c0e; }
-  html.hd button.yuvTus::before { background-image:url(img/hd/cark_bant.png?v=1); }
-  html.hd button.yuvTus::after { background-image:url(img/hd/cark_sabit.png?v=1); }
+  html.hd button.yuvTus::before { background-image:var(--bant, url(img/hd/cark_bant.png?v=1)); }
+  html.hd button.yuvTus::after { background-image:var(--sabit, url(img/hd/cark_sabit.png?v=1)); }
   /* bilgisayar: canlı renkler + hareketli mum ışığı */
   html.hd #tuval { filter:saturate(1.35) contrast(1.12) brightness(1.04); }
   html.hd #carkKutu { position:relative; }
@@ -432,6 +432,22 @@
   html.hd #harita, html.hd #carkKutu, html.hd .kutu { border-width:40px !important; border-image-slice:44 !important; border-image-width:40px !important; }
   html.hd .pencere { border-width:44px !important; border-image-slice:44 !important; border-image-width:44px !important; }
   html.hd body.tamVar #bTam { display:inline-block !important; font-size:18px; }
+  html.hd #carkKutu::before { background:radial-gradient(ellipse 30% 22% at 14% 78%, var(--actIsik, #ff8a2a55), transparent 70%), radial-gradient(ellipse 30% 22% at 86% 78%, var(--actIsik, #ff8a2a55), transparent 70%), radial-gradient(ellipse 40% 30% at 50% 18%, var(--actIsik2, #ff2a4a33), transparent 70%) !important; }
+  /* büyü kitabı: gerçek açık kitap */
+  html.hd .kitap { left:-30px !important; right:-30px !important; padding:0 !important; border:0 !important; border-image:none !important; background:url(img/hd/kitap.png?v=1) center/100% 100% no-repeat !important; aspect-ratio:614/416; box-shadow:none !important; filter:drop-shadow(0 12px 18px #000c); animation:kitapAc .28s cubic-bezier(.2,1.3,.4,1) !important; transform-origin:50% 100%; }
+  @keyframes kitapAc { from { transform:perspective(600px) rotateX(55deg) scale(.7); opacity:0; } }
+  html.hd .kitapIc { position:absolute; inset:7% 7% 11% 9%; display:grid !important; grid-template-columns:1fr 1fr; column-gap:9%; }
+  html.hd .sayfa { display:flex; flex-direction:column; min-width:0; }
+  html.hd .sayfaIc { display:grid; grid-template-columns:1fr 1fr; gap:4px 6px; flex:1; align-content:center; }
+  html.hd .kitap .kitapBaslik { color:#6a1010 !important; font-size:15px !important; text-shadow:none !important; letter-spacing:.08em; margin:0 0 4px !important; font-weight:bold; border-bottom:1px solid #6a101055; padding-bottom:2px; }
+  html.hd .kitap .kitapBaslik.alt { font-size:9px !important; color:#5a3a1a !important; letter-spacing:0; font-weight:normal; line-height:1.2; }
+  html.hd .kitapYet { background:transparent !important; border:0 !important; box-shadow:none !important; padding:2px !important; }
+  html.hd .kitapYet:hover { background:#8a5a2a22 !important; }
+  html.hd .kitapYet img { width:34px !important; height:34px !important; box-shadow:0 0 0 2px #5a3a1a, 0 0 0 3px #e8d4a8, 0 2px 6px #5a3a1a88 !important; }
+  html.hd .kitapYet b { color:#3a1a0a !important; font-size:10px !important; }
+  html.hd .kitapYet small { color:#7a4a2a !important; font-size:9px !important; }
+  html.hd .kitapYet.sec { background:#c0301a33 !important; outline:2px solid #8a1a10; box-shadow:none !important; }
+  html.hd .kitapYet.kilitli img { filter:grayscale(1) sepia(.6) brightness(.8) !important; }
 </style>
 </head>
 <body>
@@ -464,7 +480,7 @@
 <script src="js/cekirdek.js?v=28"></script>
 <script src="js/hd.js?v=4"></script>
 <script src="js/yetenek_efekt.js?v=3"></script>
-<script src="js/arayuz.js?v=72"></script>
+<script src="js/arayuz.js?v=74"></script>
 <script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

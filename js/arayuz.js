@@ -253,8 +253,21 @@ var OLCEK = 1;
   const actTema = () => ACT_TEMA[(actNo() - 1) % ACT_TEMA.length];
   const ROMA = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n] || String(n);
   let isikTema = 'gece';
+  // Act değişince çark, yakut, çerçeve ve ışık rengi de o Act temasına geçer
+  const ACT_ISIK = { gece: ['#ff8a2a55', '#ff2a4a33'], sonbahar: ['#ffb03a66', '#ff8a2a33'], col: ['#ffd27a55', '#4a8aff33'], kristal: ['#b06aff66', '#6ae0ff33'], buzul: ['#9ad8ff55', '#ffffff33'], volkan: ['#ff5a1a77', '#ff2a0a44'] };
+  let uiTema = null;
+  function actArayuz(t) {
+    if (uiTema === t) return; uiTema = t;
+    const yol = n => t === 'gece' ? 'img/hd/' + n + '.png' : 'img/hd/act/' + t + '_' + n + '.png';
+    ['cark_bant', 'cark_sabit', 'zumrut'].forEach(n => yukle(n, yol(n)));
+    const s = document.documentElement.style, u = n => 'url(' + yol(n) + '?v=' + SURUM + ')';
+    s.setProperty('--cerc', u('cerceve_got')); s.setProperty('--cercKk', u('cerceve_got_kk'));
+    s.setProperty('--bant', u('cark_bant')); s.setProperty('--sabit', u('cark_sabit'));
+    s.setProperty('--actIsik', ACT_ISIK[t][0]); s.setProperty('--actIsik2', ACT_ISIK[t][1]);
+    document.documentElement.dataset.act = t;
+  }
   function actZemin() {
-    const t = actTema()[0];
+    const t = actTema()[0]; actArayuz(t);
     if (t === 'gece') return RES.zemin_hd;   // yerleşim aynı: meşale/kristal ışıkları gece haritasından kalır
     const ad = 'zemin_' + t; if (!RES[ad]) yukle(ad, 'img/hd/zemin_' + t + '.png');
     if (!hazir(RES[ad])) return RES.zemin_hd;
@@ -784,12 +797,15 @@ var OLCEK = 1;
     h += `<button class="kitapTus${kitapAcik ? ' acik' : ''}" title="Büyü kitabı: alan büyülerini 1-5 yuvalarına diz">📖<small>KİTAP</small></button></div>`;
     h += '<div class="buffSatir">' + BUFF_YET().map((ad, i) => yetTus(ad, BUFF_TUS[i] || '', 'buff')).join('') + '</div>';
     if (kitapAcik) {
-      h += `<div class="kitap"><div class="kitapBaslik">BÜYÜ KİTABI <span>${kitapSec ? CK.YETENEK[kitapSec].ad + ' → bir yuvaya tıkla' : 'büyüyü seç ya da 1-5 yuvasına sürükle'}</span></div><div class="kitapIc">`;
-      ALAN_YET().forEach(ad => {
+      h += `<div class="kitap"><div class="kitapIc">`;
+      const AL = ALAN_YET(), yarim = Math.ceil(AL.length / 2);
+      AL.forEach((ad, j) => {
+        if (j === 0) h += `<div class="sayfa"><div class="kitapBaslik">Büyü Kitabı</div><div class="sayfaIc">`;
+        if (j === yarim) h += `</div></div><div class="sayfa"><div class="kitapBaslik alt">${kitapSec ? CK.YETENEK[kitapSec].ad + ' → bir yuvaya tıkla' : 'büyüyü seç ya da yuvaya sürükle'}</div><div class="sayfaIc">`;
         const Y = CK.YETENEK[ad], ac = CK.yetenekAcik(o, ad), yer = bar.indexOf(ad);
         h += `<button class="kitapYet${kitapSec === ad ? ' sec' : ''}${ac ? '' : ' kilitli'}" draggable="true" data-kitap="${ad}" title="${Y.ad} (${Y.guc} güç): ${Y.acik}"><img src="img/y_${ad}.png?v=${SURUM}" alt="" draggable="false"><b>${Y.ad}</b><small>${ac ? Y.guc + ' güç' : Y.acilis + '. dalga'}${yer >= 0 ? ' · [' + (yer + 1) + ']' : ''}</small></button>`;
       });
-      h += '</div></div>';
+      h += '</div></div></div></div>';
     }
     let kap = el.querySelector('.yetIc');
     if (!kap) { el.innerHTML = '<div class="gucBar"><i></i><span></span></div><div class="yetIc"></div>'; kap = el.querySelector('.yetIc'); }
