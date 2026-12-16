@@ -10,6 +10,7 @@
   const KIVILCIM = [];  // meşale kıvılcımları
   // zemin resmindeki parlak turuncu (meşale) ve parlak mavi (kristal) lekeleri bul
   window.hdIsikBul = function (img, W, H) {
+    ISIK.length = 0;
     try {
       const c = document.createElement('canvas'), w = 192, h = Math.round(192 * img.naturalHeight / img.naturalWidth);
       c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);

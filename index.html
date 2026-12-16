@@ -428,6 +428,10 @@
   html.hd .kitapYet small { font-size:9px; color:#d9c39a; }
   html.hd .kitapYet.sec { box-shadow:0 0 0 2px #ffcf6a, 0 0 16px #ff9a3a !important; background:linear-gradient(#6a2a14,#2a1208) !important; }
   html.hd .kitapYet.kilitli img { filter:saturate(.4) brightness(.5); }
+  /* bilgisayar: kalın gotik çerçeveler + tam ekran düğmesi */
+  html.hd #harita, html.hd #carkKutu, html.hd .kutu { border-width:40px !important; border-image-slice:44 !important; border-image-width:40px !important; }
+  html.hd .pencere { border-width:44px !important; border-image-slice:44 !important; border-image-width:44px !important; }
+  html.hd body.tamVar #bTam { display:inline-block !important; font-size:18px; }
 </style>
 </head>
 <body>
@@ -458,9 +462,9 @@
 <div id="yukle"><img class="yLogoImg" src="img/logo.png?v=3" alt="Wheel Towers"><div class="yBar"><i></i></div><span>YÜKLENİYOR</span></div>
 <script src="js/ses.js?v=23"></script>
 <script src="js/cekirdek.js?v=28"></script>
-<script src="js/hd.js?v=3"></script>
+<script src="js/hd.js?v=4"></script>
 <script src="js/yetenek_efekt.js?v=3"></script>
-<script src="js/arayuz.js?v=70"></script>
+<script src="js/arayuz.js?v=72"></script>
 <script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

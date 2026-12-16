@@ -20,7 +20,7 @@ var OLCEK = 1;
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].forEach(a => yukle(a, `img/${a}.png`));
   if (window.HD) { yukle('cark_bant', 'img/hd/cark_bant.png'); yukle('cark_sabit', 'img/hd/cark_sabit.png'); yukle('zumrut', 'img/hd/zumrut.png'); }
-  if (window.HD) { yukle('kale_on', 'img/hd/kale_on.png'); const z = yukle('zemin_hd', 'img/hd/zemin.png'); z.onload = () => window.hdIsikBul(z, 384, HH); }
+  if (window.HD) { yukle('kale_on', 'img/hd/kale_on.png'); yukle('balista', 'img/hd/balista.png'); const z = yukle('zemin_hd', 'img/hd/zemin.png'); z.onload = () => window.hdIsikBul(z, 384, HH); }
   ['ok', 'tas'].forEach(a => yukle('m_' + a, `img/mermi/${a}.png`));
   yukle('altin', 'img/ikon/altin.png'); yukle('bos', 'img/ikon/bos.png');
   const ANIM = {};
@@ -218,15 +218,58 @@ var OLCEK = 1;
     ciz();
   }
   document.addEventListener('click', ev => { if (ev.target.closest('button, .kart')) ses('tikla'); });
+  // ---- kale burcu: surun üstündeki kuleler; ok kulesi orada dev balista olur ----
+  const balAci = {};
+  function burcKuleCiz(simdi) {
+    if (!o.kuleler) return;
+    o.kuleler.forEach((k, i) => {
+      const [x, y] = CK.YUVA[i]; if (!k || y <= HH - 180) return;
+      const ates = k.atesT && simdi - k.atesT < 180, tq = ates ? 1 - (simdi - k.atesT) / 180 : 0;
+      if (secYuva === i) { g.strokeStyle = '#f2c14e'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, CK.KULE[k.tur].menzil, 0, Math.PI * 2); g.stroke(); }
+      // taş platform
+      const pg = g.createRadialGradient(x, y - 10, 2, x, y - 10, 26); pg.addColorStop(0, '#4a4458'); pg.addColorStop(1, '#1a1622');
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.ellipse(x, y - 4, 27, 12, 0, 0, 6.283); g.fill();
+      g.fillStyle = pg; g.beginPath(); g.ellipse(x, y - 10, 25, 12, 0, 0, 6.283); g.fill();
+      g.strokeStyle = '#8a6a3a'; g.lineWidth = 1.5; g.stroke();
+      const ak = o.st && o.st.aktif && o.st.aktif[k.tur];
+      if (ak && ak.t > 0) { g.strokeStyle = RENK[k.tur]; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y - 10, 27, 13, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, ak.t / ak.top)); g.stroke(); }
+      if (k.tur === 'ok' && hazir(RES.balista)) {
+        const hedef = balAci[i] != null ? balAci[i] : -Math.PI / 2;
+        k.aci = k.aci == null ? hedef : k.aci + Math.atan2(Math.sin(hedef - k.aci), Math.cos(hedef - k.aci)) * 0.25;
+        const s = 64 + (k.sev - 1) * 6, geri = tq * 5;
+        g.save(); g.translate(x - Math.cos(k.aci) * geri, y - 14 - Math.sin(k.aci) * geri); g.rotate(k.aci + Math.PI / 2);
+        g.drawImage(RES.balista, -s / 2, -s / 2, s, s); g.restore();
+        if (ates) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = tq * 0.6; g.fillStyle = '#ffd27a'; g.beginPath(); g.arc(x + Math.cos(k.aci) * 22, y - 14 + Math.sin(k.aci) * 22, 5, 0, 6.283); g.fill(); g.restore(); }
+      } else {
+        const img = RES['kule_' + k.tur];
+        if (hazir(img)) { let w = 50 + (k.sev - 1) * 5, h = w * img.naturalHeight / img.naturalWidth; if (h > 66) { h = 66; w = h * img.naturalWidth / img.naturalHeight; } w *= 1 + 0.1 * tq; h *= 1 - 0.12 * tq; g.drawImage(img, x - w / 2, y - h, w, h); }
+      }
+      if (k.sev > 1) { g.fillStyle = '#f2c14e'; g.font = 'bold 10px "Pixelify Sans", monospace'; g.textAlign = 'center'; g.fillText('★'.repeat(Math.min(5, k.sev)), x, y + 8); }
+    });
+  }
+  // ---- Act temaları (bilgisayar): her 10 dalgada harita değişir ----
+  const ACT_TEMA = [['gece', 'Gece Ormanı'], ['sonbahar', 'Elf Ormanı'], ['col', 'Çöl Tapınağı'], ['kristal', 'Kristal Mağara'], ['buzul', 'Buzul Diyarı'], ['volkan', 'Volkan Cehennemi']];
+  const actNo = () => Math.max(1, Math.ceil((o.dalga || 1) / 10));
+  const actTema = () => ACT_TEMA[(actNo() - 1) % ACT_TEMA.length];
+  const ROMA = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n] || String(n);
+  let isikTema = 'gece';
+  function actZemin() {
+    const t = actTema()[0];
+    if (t === 'gece') return RES.zemin_hd;   // yerleşim aynı: meşale/kristal ışıkları gece haritasından kalır
+    const ad = 'zemin_' + t; if (!RES[ad]) yukle(ad, 'img/hd/zemin_' + t + '.png');
+    if (!hazir(RES[ad])) return RES.zemin_hd;
+    return RES[ad];
+  }
   function dalgaBaslat() {
     ses('dalga');
     if (o.faz !== 'hazir') return;
     secTeklif = null; silModu = false; secYuva = null; hedefYet = null; sonYet = '';
     kayitAl(); kayitYaz('Otomatik kayıt', true); CK.dalgaBasla(o);
     { const B = CK.bossTur(o.dalga), dr = o.st ? o.st.direnc : [];
-      if (o.dalga === CK.SON_DALGA + 1) { afis('ENDLESS MODE', '', '#f2c14e', 2800); konfetiAt(30); }
-      else if (B) { afis('BOSS IS COMING', '', '#ff5a4a', 2600); ses('boss'); sarsinti = Math.max(sarsinti, 5); }
-      else if (dr.length) afis(dr.map(t => DIRENC_EN[t]).join(' + ') + ' PROOF', '', '#f2c14e', 2400);
+      if (window.HD && o.dalga > 1 && (o.dalga - 1) % 10 === 0) { afis('ACT ' + ROMA(actNo()), actTema()[1], '#f2c14e', 3200); konfetiAt(30); ef({ tip: 'yazi', x: 192, y: 330, m: actTema()[1].toLocaleUpperCase('tr'), renk: '#ffe2a0', sure: 3200 }); yaz(`<b style="color:#f2c14e">ACT ${ROMA(actNo())}: ${actTema()[1]}</b>`); }
+      else if (o.dalga === CK.SON_DALGA + 1) { afis('SONSUZ MOD', '', '#f2c14e', 2800); konfetiAt(30); }
+      else if (B) { afis('BOSS GELİYOR', '', '#ff5a4a', 2600); ses('boss'); sarsinti = Math.max(sarsinti, 5); }
+      else if (dr.length) afis('DİRENÇLİ DALGA', '', '#f2c14e', 2400);
       else afis('DALGA GELİYOR', '', '#f2c14e'); }
     if (o.st && o.st.direnc.length) yaz(`<span style="color:#b48ef0">Bu dalga dirençli: ${direncYazi(o.st.direnc)} kuleleri az hasar verir.</span>`);
     yaz(`— Dalga ${o.dalga} başladı —`); savasta = true;
@@ -266,7 +309,7 @@ var OLCEK = 1;
         else { el.textContent = (s.kilit ? 'KİLİT ' : '') + DIL_AD[s.tur] + (s.cifte ? ' ×2' : '') + (s.zincir > 1 ? `  ZİNCİR ×${s.zincir}!` : '') + (s.atis ? '' : CK.DILIM[s.tur] && CK.DILIM[s.tur].buyu ? '' : '  —'); el.className = s.zincir > 1 || s.cifte || s.kilit ? 'zincir' : ''; if (s.zincir > 2) sarsinti = 4; }
         yaziPatlat(el); yetCiz();
         carkParla = performance.now();
-      } else if (ev.tip === 'ok') { ses('ok', ev.x); ef({ tip: 'ok', x0: CK.YUVA[ev.yuva][0], y0: CK.YUVA[ev.yuva][1] - 26, x: ev.x, y: ev.y - 12, sure: 220 }); ef({ tip: 'pat', x: ev.x, y: ev.y - 12, n: 5, pal: PAL_ALTIN, hiz: 50, omur: 0.25, b: 2, sure: 200, gec: 210 }); }
+      } else if (ev.tip === 'ok') { ses('ok', ev.x); const burc = window.HD && CK.YUVA[ev.yuva][1] > HH - 180; if (burc) balAci[ev.yuva] = Math.atan2(ev.y - 12 - (CK.YUVA[ev.yuva][1] - 14), ev.x - CK.YUVA[ev.yuva][0]); ef({ tip: 'ok', x0: CK.YUVA[ev.yuva][0], y0: CK.YUVA[ev.yuva][1] - (burc ? 14 : 26), x: ev.x, y: ev.y - 12, sure: 220 }); ef({ tip: 'pat', x: ev.x, y: ev.y - 12, n: 5, pal: PAL_ALTIN, hiz: 50, omur: 0.25, b: 2, sure: 200, gec: 210 }); }
       else if (ev.tip === 'buyuOk') { ses(ev.tur === 'atesok' ? 'alev' : 'buz', ev.x); ses('ok', ev.x); ef({ tip: 'ok', x0: 192, y0: 560, x: ev.x, y: ev.y - 12, sure: 260, renk: ev.tur === 'atesok' ? '#ff7a2a' : '#9fe0ff' }); ef({ tip: 'halka', x: ev.x, y: ev.y, r: 22, renk: ev.tur === 'atesok' ? '255,120,40' : '140,210,255', sure: 400, gec: 250 }); ef({ tip: 'pat', x: ev.x, y: ev.y - 10, n: 26, pal: ev.tur === 'atesok' ? PAL_ATES : PAL_BUZ, hiz: 90, omur: 0.5, b: 4, sure: 200, gec: 250 }); }
       else if (ev.tip === 'simsek') { ses('simsek', ev.yol[1] ? ev.yol[1][0] : 192); ef({ tip: 'simsek', yol: ev.yol.map(([x, y]) => [x, y]), sure: 300 }); ev.yol.forEach(([x, y], j) => { if (j) for (let i = 0; i < 8; i++) { const a = Math.random() * Math.PI * 2, v = 40 + Math.random() * 70; atesEkle(x, y, Math.cos(a) * v, Math.sin(a) * v, 0.25 + Math.random() * 0.2, 2 + Math.random() * 2, PAL_SIMSEK); } }); if (ev.yol.length > 5) ef({ tip: 'yazi', x: ev.yol[ev.yol.length - 1][0], y: ev.yol[ev.yol.length - 1][1] - 18, m: 'ZİNCİR ×' + (ev.yol.length - 1), renk: '#b4c6ff', sure: 700 }); }
       else if (ev.tip === 'kaya') { ses('kaya', ev.x); parcaSac(ev.x, ev.y, 10, ['#8a8178', '#5e574f', '#b0a594'], 80); ef({ tip: 'pat', x: ev.x, y: ev.y, n: 30, pal: PAL_TOZ, hiz: 70, omur: 0.7, b: 5, sure: 200, gec: 230, yukari: true }); ef({ tip: 'sok', x: ev.x, y: ev.y, r: ev.r * 1.6, sure: 350, gec: 230 }); ef({ tip: 'kaya', x: ev.x, y: ev.y, r: ev.r, sure: 520 }); sarsinti = Math.max(sarsinti, 4); }
@@ -344,7 +387,7 @@ var OLCEK = 1;
     if (sarsinti > 0) { g.translate((Math.random() - .5) * sarsinti * 2, (Math.random() - .5) * sarsinti * 2); sarsinti *= 0.85; if (sarsinti < .3) sarsinti = 0; }
     g.scale(OL, OL);
     // zemin
-    if (window.HD && hazir(RES.zemin_hd)) { g.drawImage(RES.zemin_hd, 0, 0, 384, HH); } else if (hazir(RES.zemin)) g.drawImage(RES.zemin, 0, 0, 384, 594); else { g.fillStyle = '#3d6b2c'; g.fillRect(0, 0, 384, HH); }
+    if (window.HD && hazir(RES.zemin_hd)) { g.drawImage(actZemin(), 0, 0, 384, HH); } else if (hazir(RES.zemin)) g.drawImage(RES.zemin, 0, 0, 384, 594); else { g.fillStyle = '#3d6b2c'; g.fillRect(0, 0, 384, HH); }
     // yol: toprak dokusuyla kalın çizgi
     g.imageSmoothingEnabled = false;
     if (!YOL_GOMULU) {   // yol zemin resminin içinde değilse elle çiz
@@ -365,6 +408,7 @@ var OLCEK = 1;
     const dukkan = o.faz !== 'savas';
     for (const i of sira) {
       const [x, y] = CK.YUVA[i], k = o.kuleler[i];
+      if (window.HD && k && y > HH - 180) continue;   // kale burcundaki kuleler kale önünden sonra çizilir
       if (secYuva === i) { g.strokeStyle = '#f2c14e'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, k ? CK.KULE[k.tur].menzil : 40, 0, Math.PI * 2); g.stroke(); g.fillStyle = 'rgba(242,193,78,.08)'; g.fill(); }
       if (!k) {
         if (hazir(RES.yuva)) g.drawImage(RES.yuva, x - 18, y - 10, 36, 28); else { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y + 4, 18, 10, 0, 0, Math.PI * 2); g.fill(); }
@@ -411,6 +455,7 @@ var OLCEK = 1;
     }
     // HD: kale ön yüzü düşmanların üstünde (kalenin arkasından girer gibi)
     if (window.HD && hazir(RES.kale_on)) g.drawImage(RES.kale_on, 0, HH - 177, 384, 177);
+    if (window.HD) burcKuleCiz(simdi);
     if (window.HD) window.hdEfekt(g, simdi, o);   // gece karanlığı + ışıklar + sis
     if (window.YEF && o.st) YEF.ciz(g, o.st, simdi);
     // barikat
@@ -973,7 +1018,7 @@ var OLCEK = 1;
   const dokunmatik = matchMedia('(pointer: coarse)').matches;
   let tamKapatti = false;
   const tamMi = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-  if (dokunmatik && tamDestek) document.addEventListener('click', () => { if (!tamMi() && !tamKapatti) tamEkran(); }, true);
+  if ((dokunmatik || window.HD) && tamDestek) document.addEventListener('click', () => { if (!tamMi() && !tamKapatti) tamEkran(); }, true);
   // kısa yatay ekranda oyunu 390px yüksekliğe göre kurup tüm ekranı dolduracak kadar ölçekle
   function olcekle() {
     const w = innerWidth, h = innerHeight; let z = 1;
