@@ -1,0 +1,476 @@
+// Çark Kuleleri — saf kurallar (ekran yok). Tarayıcıda window.CK, Node'da module.exports.
+(function (kok) {
+  'use strict';
+  const _env = (typeof process !== 'undefined' && process.env) ? process.env : {};
+  const sayi = (ad, v) => (_env[ad] != null && _env[ad] !== '' ? +_env[ad] : v);
+
+  // ---------- rastgele ----------
+  function rngYap(tohum) {
+    let a = (tohum >>> 0) || 1;
+    return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  const sec = (r, l) => l[Math.floor(r() * l.length)];
+
+  // ---------- harita (384 × 594 mantıksal birim) ----------
+  // yolun ana hatları; çizilen ve yürünen yol bundan üretilir: köşeler yuvarlak, kenar hafif dalgalı (patika gibi)
+  const YOL_HAM = [[64, -30], [64, 130], [318, 130], [318, 290], [66, 290], [66, 440], [192, 440], [192, 548]];
+  // gece haritasındaki patikanın ölçülmüş orta hattı (img/zemin.png ile birebir)
+  const YOL = [[64,-30],[64,-24],[64,-18],[63.9,-12],[63.6,-6],[62.7,0],[61.7,6],[61,12],[60.9,18],[60.9,24],[60.9,30],[60.6,36],[60.3,42],[60,48],[59.9,54.1],[60,60.1],[60.3,66],[60.9,71.8],[61.8,77.6],[63.1,83.1],[64.7,88.3],[66.6,93],[68.7,97.5],[71.6,102.2],[75.6,106.9],[80.5,111.2],[85.9,114.8],[91.2,117.5],[96,119.5],[100.5,121],[105.3,122.1],[110.5,123.2],[116.2,124.1],[122.1,124.9],[128.1,125.7],[134.1,126.5],[140.1,127.1],[146,127.7],[152,128.2],[158,128.6],[164,128.9],[170,129.3],[176,129.8],[181.9,130.2],[187.8,130.7],[193.8,131.3],[199.8,131.9],[205.8,132.7],[211.9,133.6],[218,134.5],[224.1,135.4],[230.1,136.1],[236.1,136.8],[242.1,137.4],[248.1,137.9],[254.1,138.3],[260.2,138.5],[266.3,138.5],[272.2,138.5],[277.6,138.7],[282.5,139.1],[287,139.8],[291.8,141.1],[297.1,143.3],[302.5,146.9],[307.2,151.6],[310.6,156.6],[313.1,161.4],[314.9,166.1],[316.4,171.1],[317.6,176.5],[318.6,182.4],[319.5,188.5],[320.3,194.7],[321,200.9],[321.5,207.2],[322,213.3],[322.3,219.4],[322.5,225.5],[322.3,231.5],[321.9,237.5],[321,243.4],[319.9,249],[318.3,254.2],[316.2,259.3],[313,264.4],[308.7,269.5],[303.4,274.1],[297.6,277.9],[292,280.7],[286.8,282.6],[282,284],[277.1,285],[271.8,285.8],[266.1,286.6],[260.3,287.2],[254.3,287.7],[248.3,288.1],[242.4,288.3],[236.4,288.5],[230.4,288.7],[224.5,288.8],[218.6,288.8],[212.8,289],[207,289.4],[201.2,290.1],[195.5,290.9],[189.7,291.8],[183.8,292.6],[177.8,293.4],[171.7,294.1],[165.5,294.8],[159.4,295.4],[153.4,295.8],[147.4,295.9],[141.6,295.7],[135.8,295.5],[130,295.3],[124.2,295.2],[118.3,294.9],[112.6,294.7],[107.1,294.6],[101.9,294.7],[96.8,295.3],[91.1,296.6],[84.9,299.2],[78.7,303.3],[73.5,308.7],[69.7,314.6],[67.3,320.1],[65.6,325.3],[64.4,330.6],[63.5,336],[62.8,341.7],[62.2,347.4],[61.7,353.3],[61.3,359.2],[61,365.1],[60.9,371],[60.8,376.8],[61,382.5],[61.4,388.2],[62.2,393.7],[63.3,399.1],[64.8,404.1],[66.9,409],[70.1,414.1],[74.6,419.3],[80.2,423.8],[86.4,427.2],[92.3,429.6],[97.5,431.2],[102.3,432.5],[107.2,433.6],[112.3,434.6],[117.7,435.5],[123.3,436.5],[128.9,437.4],[134.6,438.3],[140.3,439],[146,439.5],[151.5,439.9],[156.9,440.4],[162.3,441.3],[168.3,443.2],[175,446.5],[181.4,451.4],[186.5,457.5],[189.7,464],[191.5,469.9],[192.2,475.4],[192.4,480.9],[192,486.8],[191.2,492.9],[190.1,499],[189.1,504.8],[188.8,510.5],[190,516.4],[192,522.5],[193.5,528.9],[193.8,535.3],[193.1,541.7],[192,548]];
+  const YOL_UZ = []; let _t = 0;
+  for (let i = 0; i < YOL.length - 1; i++) { YOL_UZ.push(_t); _t += Math.hypot(YOL[i + 1][0] - YOL[i][0], YOL[i + 1][1] - YOL[i][1]); }
+  const YOL_TOP = _t;
+  function yolNokta(s) {
+    s = Math.max(0, Math.min(YOL_TOP, s));
+    for (let i = YOL.length - 2; i >= 0; i--) if (s >= YOL_UZ[i]) {
+      const [x1, y1] = YOL[i], [x2, y2] = YOL[i + 1], L = Math.hypot(x2 - x1, y2 - y1), k = (s - YOL_UZ[i]) / L;
+      return [x1 + (x2 - x1) * k, y1 + (y2 - y1) * k, Math.sign(x2 - x1)];
+    }
+    return [YOL[0][0], YOL[0][1], 0];
+  }
+  const YUVA = [[150, 78], [250, 205], [130, 205], [250, 355], [132, 362], [286, 430], [56, 500], [332, 505], [290, 66], [190, 205], [196, 362], [124, 505]];
+
+  // ---------- kuleler ----------
+  const KULE = {
+    ok:   { ad: 'Okçu Kulesi',  dilim: 'OK',   hasar: 3, hiz: 0.7, menzil: 125, renk: '#7cc35a', acik: 'Menzildeki en öndeki düşmana güçlü bir ok atar.' },
+    alev: { ad: 'Alev Kulesi',  dilim: 'ALEV', hasar: 2.8, hiz: 1.1, menzil: 78,  yanma: 2.5, yanmaSure: 3, renk: '#e8743a', acik: 'Menzildeki BÜTÜN düşmanları yakar; yanma 3 sn sürer.' },
+    buz:  { ad: 'Buz Kulesi',   dilim: 'BUZ',  hasar: 1.6, hiz: 1.3, menzil: 100, yavas: 0.5, yavasSure: 2.5, renk: '#6cc8f0', acik: 'Menzildeki bütün düşmanları yarı hıza düşürür.' },
+    top:  { ad: 'Top Kulesi',   dilim: 'TOP',  hasar: 13, hiz: 1.5, menzil: 160, alan: 38, renk: '#b9a07a', acik: 'Uzağa gülle atar; çarptığı yerdeki herkese vurur. Zırhı deler.' },
+    simsek: { ad: 'Şimşek Kulesi', dilim: 'ŞİMŞEK', hasar: 4.5, hiz: 1.2, menzil: 115, sicrama: 8, renk: '#8fa8ff', acik: 'Zincir şimşek: en öndekine çarpar, sonra yakındaki 8 düşmana sıçrar.' },
+  };
+  const KULE_SEV = [1, 1.9, 3.2];
+  const HK = sayi('CK_HK', 2);   // kule hasar çarpanı (denge)
+  const KULE_FIYAT = { ok: 10, alev: 12, buz: 10, top: 16, simsek: 15 };
+  const kurFiyati = (o, tur) => KULE_FIYAT[tur] + 4 * o.kuleler.filter(Boolean).length;
+  const yukseltFiyati = k => (k.sev >= 3 ? 0 : k.sev === 1 ? 14 : 30);
+
+  // ---------- çark dilimleri ----------
+  const DILIM = {
+    ok: { ad: 'Ok' }, alev: { ad: 'Alev' }, buz: { ad: 'Buz' }, top: { ad: 'Top' }, simsek: { ad: 'Şimşek' },
+    // büyü dilimleri: kule istemez, kaleden haritanın her yerine atılır
+    atesok: { ad: 'Ateş Oku', buyu: true, acik: 'Kale en öndeki 3 düşmana ateş oku atar: hasar + 3 sn yanma.' },
+    buzok:  { ad: 'Buz Oku',  buyu: true, acik: 'Kale en öndeki 3 düşmana buz oku atar: hasar + yavaşlatır + kırılgan yapar.' },
+    kaya:   { ad: 'Kaya Yağmuru', buyu: true, acik: 'Düşmanların üstüne 10 kaya yağar: alana hasar, zırhı deler.' },
+    altin: { ad: 'Altın', acik: '+3 altın' },
+    hepsi: { ad: 'JACKPOT', acik: 'Bütün kuleler ×1.5 ateş eder' },
+    bos: { ad: 'Boş', acik: 'Hiçbir şey olmaz' },
+  };
+  const DILIM_FIYAT = { ok: 6, alev: 7, buz: 6, top: 8, simsek: 8, altin: 6, hepsi: 18, atesok: 9, buzok: 9, kaya: 11 };
+  const DILIM_MAX = 12;
+  // (kule kurulduğunda dilimi yoksa çarka bedava eklenir: bkz. kuleKur)
+  const silFiyati = o => 5 + 2 * o.silSay;
+
+  // ---------- düşmanlar ----------
+  const DUSMAN = {
+    goblin: { ad: 'Goblin', hp: 30, hiz: 25, zirh: 0, odul: 1, can: 1, mal: 1 },
+    kurt:   { ad: 'Kurt',   hp: 22, hiz: 46, zirh: 0, odul: 1, can: 1, mal: 1.2 },
+    ork:    { ad: 'Zırhlı Ork', hp: 85, hiz: 19, zirh: 4, odul: 2, can: 2, mal: 2.6 },
+    trol:   { ad: 'Dev Trol', hp: 380, hiz: 14, zirh: 2, odul: 15, can: 6, boss: true },
+    lich:   { ad: 'Lich', hp: 455, hiz: 16, zirh: 4, odul: 20, can: 5, boss: true },
+    ejder:  { ad: 'Ejderha', hp: 750, hiz: 16, zirh: 5, odul: 40, can: 10, boss: true },
+  };
+  const SON_DALGA = 20;
+  const DALGA_KAT = (_env.CK_DK || '1.8,2.5,4.5,8.0,7.23,10.5,18,24,28,6.8,27.48,26.46,23.05,25.98,6.6,21.56,17.29,18.57,13.34,3.3').split(',').filter(Boolean).map(Number);   // dalga başına zorluk çarpanı (simle kalibre)
+  const dk = w => DALGA_KAT[w - 1] || 1;
+  const BOSS = { 5: 'trol', 10: 'lich', 15: 'trol', 20: 'ejder' };
+  const AYAR = {
+    butce0: sayi('CK_B0', 7), butceW: sayi('CK_BW', 2.6), hpC: sayi('CK_HC', 1.09), sure0: sayi('CK_S0', 15), sureW: sayi('CK_SW', 0.65),
+    can: 15, basAltin: 38,
+    // ÇARKIFELEK: basılı tut (güç dolar), bırak; güce göre döner ve yavaşlayarak durur
+    minTur: 0.25, ekTur: 1.25,   // güç 0 → çeyrek tur, güç 1 → 1.5 tur
+    sureMin: 0.45, sureEk: 0.6,  // dönüş süresi (sn)
+    sapma: sayi('CK_SAP', 0.03), // el titremesi (tur, ± yarı genişlik)
+    bekle: 0.35,
+    aktif: sayi('CK_AKT', 3.5),  // dilim gelince kulelerin sürekli ateş ettiği süre (sn)                 // durduktan sonra yeniden çevrilebilir
+  };
+
+  // ---------- emanetler ----------
+  const EMANET = {
+    keskin:  { ad: 'Usta Eli',     acik: 'El titremesi yarıya iner: çark nişan aldığın yere daha kesin durur.' },
+    zincir:  { ad: 'Zincirci',     acik: 'Yan yana aynı dilim zincir bonusu iki katı.' },
+    altinCark: { ad: 'Altın Çark', acik: 'Altın dilimi +3 yerine +6 verir.' },
+    hizli:   { ad: 'Yağlı Mil',    acik: 'Çark durduktan sonra çok daha çabuk yeniden çevrilebilir.' },
+    kivilcim:{ ad: 'Kıvılcım',     acik: 'Alevle yanan düşman ölünce yakındakileri tutuşturur.' },
+    dondurucu:{ ad: 'Buzlu Uçlar', acik: 'Ok kuleleri de vurduğunu yavaşlatır.' },
+    surlar:  { ad: 'Kalın Surlar', acik: '+4 can, en fazla can +4.' },
+    ganimet: { ad: 'Ganimet',      acik: 'Her öldürme +1 altın daha verir.' },
+  };
+  const E = (o, k) => o.emanet.includes(k);
+
+  // ---------- aktif yetenekler: GÜÇ ile kullanılır (iyi çevirme ve zincir güç doldurur) ----------
+  const GUC_MAX = 100;
+  const YETENEK = {
+    meteor:  { ad: 'Meteor Yağmuru', guc: 60, hedef: true, acilis: 1,  acik: 'Dokunduğun bölgeye 2.5 sn boyunca 7 meteor yağar: her biri zırhı deler ve yerde ateş bırakır.' },
+    kilit:   { ad: 'Kilit',         guc: 30, acilis: 1,  acik: 'Sonraki 3 çevirme tam nişan aldığın yere durur ve ×1.5 vurur.' },
+    cifte:   { ad: 'Çifte Tur',     guc: 50, acilis: 1,  acik: '7 sn boyunca gelen her dilimin etkisi İKİ KAT sürer (kuleler 7 sn ateş eder, büyüler iki kat vurur).' },
+    firtina: { ad: 'Buz Fırtınası', guc: 35, acilis: 4,  acik: '6 sn kar fırtınası: haritadaki (sonradan gelen dahil) herkes yarı hız, %25 fazla hasar alır ve üşür.' },
+    barikat: { ad: 'Dikenli Barikat', guc: 30, hedef: true, acilis: 7, acik: 'Yola 6 sn dikenli barikat: düşmanlar takılır ve takılan her düşman diken hasarı alır.' },
+    onarim:  { ad: 'Sur Onarımı',   guc: 100, acilis: 11, acik: 'Kale +1 can kazanır (dalga başına bir kez).' },
+  };
+  const yetenekAcik = (o, ad) => YETENEK[ad] && YETENEK[ad].acilis <= o.dalga;
+  const gucEkle = (o, n) => { o.guc = Math.min(GUC_MAX, o.guc + n); };
+  function yolaEnYakin(x, y) {   // dokunulan noktaya en yakın yol mesafesi
+    let en = 0, ed = 1e9;
+    for (let s = 0; s <= YOL_TOP; s += 4) { const [px, py] = yolNokta(s), d = Math.hypot(px - x, py - y); if (d < ed) { ed = d; en = s; } }
+    return { s: en, d: ed };
+  }
+  function yetenekKullan(o, ad, x, y) {
+    const st = o.st, Y = YETENEK[ad];
+    if (!st || st.bitti || !yetenekAcik(o, ad) || o.guc < Y.guc) return false;
+    if (ad === 'kilit' && st.kilit > 0) return false;
+    if (ad === 'cifte' && st.cifteT > 0) return false;
+    if (ad === 'firtina' && st.firtinaT > 0) return false;
+    if (ad === 'onarim' && (o.can >= o.canMax || st.onarildi)) return false;
+    if (ad === 'meteor') {
+      st.yagmur = st.yagmur || [];
+      for (let i = 0; i < 7; i++) { const a = o.rng() * Math.PI * 2, rr = o.rng() * 40; st.yagmur.push({ x, y, mx: x + Math.cos(a) * rr, my: y + Math.sin(a) * rr, t: 0.6 + i * 0.32 }); }   // hedef bölgeye sırayla düşer
+      st.olaylar.push({ tip: 'yagmurBasla', x, y, r: 55 });
+    } else if (ad === 'barikat') {
+      const yy = yolaEnYakin(x, y); if (yy.d > 40) return false;
+      st.barikat = { s: yy.s, t: 6 }; const [bx, by] = yolNokta(yy.s);
+      st.olaylar.push({ tip: 'barikat', x: bx, y: by });
+    } else if (ad === 'kilit') st.kilit = 3;
+    else if (ad === 'cifte') st.cifteT = 7;
+    else if (ad === 'firtina') { st.firtinaT = 6; st.olaylar.push({ tip: 'firtina' }); }
+    else if (ad === 'onarim') { o.can = Math.min(o.canMax, o.can + 1); st.onarildi = true; st.olaylar.push({ tip: 'onarim' }); }
+    o.guc -= Y.guc;
+    st.olaylar.push({ tip: 'yetenek', ad });
+    return true;
+  }
+
+  // ---------- oyun ----------
+  function yeniOyun(tohum) {
+    tohum = tohum == null ? (Date.now() % 1e9) : tohum;
+    const o = {
+      rng: rngYap(tohum), tohum,
+      dalga: 1, can: AYAR.can, canMax: AYAR.can, altin: AYAR.basAltin, faz: 'hazir',
+      cark: ['ok', 'ok', 'atesok', 'alev', 'buzok', 'ok', 'kaya', 'bos'],
+      kuleler: YUVA.map(() => null), emanet: [], silSay: 0, guc: 0,
+      dukkan: null, emanetTeklif: null, sonuc: null, istatistik: { olen: 0, kacan: 0, cevirme: 0 },
+    };
+    dukkanYap(o);
+    return o;
+  }
+
+  // dalganın düşman listesi (hepsi aynı rng ile: önceden gösterilebilir)
+  function dalgaListe(o) {
+    const w = o.dalga, r = rngYap(o.tohum * 31 + w * 977);
+    let butce = (AYAR.butce0 + AYAR.butceW * (w - 1)) * Math.sqrt(dk(w));   // zorluğun yarısı sayıya, yarısı cana
+    const turler = ['goblin']; if (w >= 3) turler.push('kurt'); if (w >= 4) turler.push('ork');
+    const l = [];
+    if (BOSS[w]) butce *= 0.55;
+    while (butce > 0.5) {
+      let t = sec(r, turler); if (t === 'ork' && r() < 0.35) t = 'goblin';
+      l.push(t); butce -= DUSMAN[t].mal;
+    }
+    // gruplar: aynı türden kümeler (kurt sürüsü vb.)
+    l.sort((a, b) => (DUSMAN[a].mal - DUSMAN[b].mal) * (r() < 0.5 ? 1 : -1));
+    if (BOSS[w]) l.splice(Math.floor(l.length * 0.6), 0, BOSS[w]);
+    return l;
+  }
+
+  function dalgaBasla(o) {
+    if (o.faz !== 'hazir') return null;
+    const hpK = Math.pow(AYAR.hpC, o.dalga - 1);
+    const liste = dalgaListe(o);
+    let id = 0;
+    const st = {
+      // dalga belli bir sürede gelir: büyük dalga = sıkışık kalabalık (yoğunluk artar, sadece uzamaz)
+      t: 0, sira: liste.map((tur, i) => ({ tur, zaman: i * Math.max(0.16, Math.min(1.1, (AYAR.sure0 + AYAR.sureW * o.dalga) / liste.length)) })),
+      dusman: [], hpK, olen: 0, kacan: 0, canKaybi: 0, altin: 0, bitti: false,
+      // çark durumu: aci = tur cinsinden [0,1); 'don' dönüyor, 'fren' duruyor, 'bekle' sonuç gösteriliyor
+      cark: { aci: o.carkAci != null ? o.carkAci : o.rng(), durum: 'hazir', sure: 0, hedef: 0, bas: 0, t: 0, sureTop: 1, sonuc: null },
+      olaylar: [],   // ekran için: atış, ölüm, kaçış
+      aktif: {}, buyuler: [],   // aktif kule türleri (kalan süre) ve süren büyüler
+      cevirme: 0,
+    };
+    st.yeni = () => ++id;
+    o.faz = 'savas'; o.st = st;
+    return st;
+  }
+
+  const dilimSay = o => o.cark.length;
+  // açı (tur) → dilim. Dilim i, [i/n, (i+1)/n) aralığını kaplar; iğne 0 açısında sabit.
+  const aciDilim = (o, a) => { const n = o.cark.length; a = ((a % 1) + 1) % 1; return Math.floor(a * n) % n; };
+  function zincirBoyu(o, i) {
+    const n = o.cark.length, t = o.cark[i]; let k = 1;
+    for (let d = 1; d < n && o.cark[(i + d) % n] === t; d++) k++;
+    for (let d = 1; d < n - k + 1 && o.cark[(i - d + n) % n] === t; d++) k++;
+    return Math.min(k, n);
+  }
+
+  // ÇARKIFELEK: oyuncu p gücüyle (0..1) bırakır; çark o kadar döner ve yavaşlayarak durur
+  const gucMesafe = p => AYAR.minTur + AYAR.ekTur * Math.max(0, Math.min(1, p));
+  function cevir(o, p) {
+    const st = o.st, c = st && st.cark; if (!c || c.durum !== 'hazir' || st.bitti) return false;
+    const sap = st.kilit ? 0 : AYAR.sapma * (E(o, 'keskin') ? 0.5 : 1);
+    p = Math.max(0, Math.min(1, p));
+    c.durum = 'don'; c.t = 0; c.bas = c.aci; c.guc = p;
+    c.hedef = c.aci + gucMesafe(p) + (o.rng() * 2 - 1) * sap;
+    c.sureTop = AYAR.sureMin + AYAR.sureEk * p;
+    return true;
+  }
+  // bu güçle bırakılırsa nereye durur (titremesiz)
+  const cevirTahmin = (o, p) => (((o.st ? o.st.cark.aci : o.carkAci || 0) + gucMesafe(p)) % 1 + 1) % 1;
+
+  function hasarVer(o, st, e, d, zirhDel) {
+    if (e.hp <= 0) return 0;
+    const z = zirhDel ? 0 : DUSMAN[e.tur].zirh;
+    const h = Math.max(d * 0.25, d - z) * (e.kirilgan > 0 ? 1.25 : 1);
+    e.hp -= h;
+    if (e.hp <= 0) olum(o, st, e);
+    return h;
+  }
+  function olum(o, st, e) {
+    st.olen++; o.istatistik.olen++;
+    const od = DUSMAN[e.tur].odul + (E(o, 'ganimet') ? 1 : 0);
+    st.altin += od; o.altin += od;
+    st.olaylar.push({ tip: 'olum', id: e.id, x: e.x, y: e.y, altin: od, tur: e.tur, yon: e.yon < 0 ? -1 : 1 });
+    if (E(o, 'kivilcim') && e.yanma > 0) st.dusman.forEach(b => { if (b.hp > 0 && b !== e && Math.hypot(b.x - e.x, b.y - e.y) < 40) { b.yanma = 2; b.yanmaH = Math.max(b.yanmaH || 0, e.yanmaH || 2); } });
+  }
+  const menzilde = (st, k, m) => st.dusman.filter(e => e.hp > 0 && e.s > 0 && Math.hypot(e.x - k[0], e.y - k[1]) <= m);
+
+  // dilim i'ye göre kuleler ateş eder
+  function dilimEtki(o, st, i) {
+    const tur = o.cark[i], zin = zincirBoyu(o, i); if (zin > (o.istatistik.enZincir || 0)) o.istatistik.enZincir = zin;
+  const zk = (1 + (zin - 1) * 0.25 * (E(o, 'zincir') ? 2 : 1)) * (st.kilitVur ? 1.5 : 1);
+    const sonuc = { dilim: i, tur, zincir: zin, atis: 0 };
+    if (tur === 'bos') return sonuc;
+    if (tur === 'altin') { const a = (E(o, 'altinCark') ? 6 : 3) * zk; st.altin += Math.round(a); o.altin += Math.round(a); sonuc.altin = Math.round(a); return sonuc; }
+    if (DILIM[tur] && DILIM[tur].buyu) {
+      const B = HK * (1 + 0.12 * (o.dalga - 1)) * zk, canli = st.dusman.filter(e => e.hp > 0 && e.s > 0);
+      if (!canli.length) return sonuc;
+      sonuc.atis = 1; const kat = st.cifteVur ? 2 : 1;
+      if (tur === 'kaya') { st.yagmur = st.yagmur || []; for (let k = 0; k < 10 * kat; k++) st.yagmur.push({ kaya: true, d: 5.4 * B, t: 0.15 + k * 0.25 }); }
+      else st.buyuler.push({ tur, B, kalan: 3 * kat, cd: 0 });
+      gucEkle(o, 4 + 3 * (zin - 1));
+      return sonuc;
+    }
+    // kule dilimi: o türdeki kuleler bir süre AKTİF olur ve kendi hızlarında sürekli ateş eder
+    const turler = tur === 'hepsi' ? Object.keys(KULE) : [tur];
+    const n = o.kuleler.filter(k => k && turler.includes(k.tur)).length;
+    if (!n) return sonuc;
+    const zz = zk * (tur === 'hepsi' ? 1.5 : 1), sure = AYAR.aktif * (st.cifteVur ? 2 : 1);
+    turler.forEach(t => { const a = st.aktif[t], eski = a && a.t > 0 ? a : null; st.aktif[t] = { t: Math.max(sure, eski ? eski.t : 0), top: Math.max(sure, eski ? eski.t : 0), zk: Math.max(zz, eski ? eski.zk : 0) }; });
+    sonuc.atis = n; sonuc.sure = sure;
+    if (st.dusman.some(e => e.hp > 0)) gucEkle(o, (tur === 'hepsi' ? 8 : 4) + 3 * (zin - 1));
+    return sonuc;
+  }
+  // tek kule tek atış (aktifken hızına göre tekrar tekrar çağrılır)
+  function kuleAtes(o, st, k, yi, zk) {
+    const K = KULE[k.tur], yer = YUVA[yi], d = HK * K.hasar * KULE_SEV[k.sev - 1] * zk;
+    const hed = menzilde(st, yer, K.menzil);
+    if (!hed.length) return false;
+    if (k.tur === 'ok') {
+      const e = hed.reduce((a, b) => (b.s > a.s ? b : a));
+      hasarVer(o, st, e, d);
+      if (E(o, 'dondurucu')) { e.yavas = Math.max(e.yavas || 0, 1.2); }
+      st.olaylar.push({ tip: 'ok', yuva: yi, id: e.id, x: e.x, y: e.y });
+    } else if (k.tur === 'alev') {
+      hed.forEach(e => { hasarVer(o, st, e, d); e.yanma = K.yanmaSure; e.yanmaH = Math.max(e.yanmaH || 0, HK * K.yanma * KULE_SEV[k.sev - 1] * zk); });
+      st.olaylar.push({ tip: 'alev', yuva: yi, menzil: K.menzil, hed: hed.map(e => [e.x, e.y]) });
+    } else if (k.tur === 'buz') {
+      hed.forEach(e => { hasarVer(o, st, e, d); e.yavas = Math.max(e.yavas || 0, K.yavasSure * (0.8 + 0.2 * k.sev)); });
+      st.olaylar.push({ tip: 'buz', yuva: yi, menzil: K.menzil, hed: hed.map(e => [e.x, e.y]) });
+    } else if (k.tur === 'simsek') {
+      let e = hed.reduce((a, b) => (b.s > a.s ? b : a)), dd = d; const vur = [e], yol = [[yer[0], yer[1] - 30], [e.x, e.y - 10]];
+      hasarVer(o, st, e, dd);
+      for (let j = 0; j < K.sicrama; j++) {
+        const s = st.dusman.filter(b => b.hp > 0 && !vur.includes(b) && Math.hypot(b.x - e.x, b.y - e.y) <= 95);
+        if (!s.length) break;
+        e = s.reduce((a, b) => (Math.hypot(b.x - e.x, b.y - e.y) < Math.hypot(a.x - e.x, a.y - e.y) ? b : a));
+        dd *= 0.9; vur.push(e); yol.push([e.x, e.y - 10]); hasarVer(o, st, e, dd);
+      }
+      st.olaylar.push({ tip: 'simsek', yuva: yi, yol });
+    } else if (k.tur === 'top') {
+      const e = hed.reduce((a, b) => (b.s > a.s ? b : a));
+      const x = e.x, y = e.y;
+      st.dusman.forEach(b => { if (b.hp > 0 && Math.hypot(b.x - x, b.y - y) <= K.alan) hasarVer(o, st, b, d, true); });
+      st.olaylar.push({ tip: 'top', yuva: yi, x, y, alan: K.alan });
+    }
+    return true;
+  }
+
+  // zamanı dt kadar ilerlet
+  function adim(o, dt) {
+    const st = o.st; if (!st || st.bitti) return;
+    st.t += dt;
+    // doğma
+    while (st.sira.length && st.sira[0].zaman <= st.t) {
+      const { tur } = st.sira.shift(), D = DUSMAN[tur];
+      const hp = D.hp * st.hpK * (D.boss ? dk(o.dalga) : Math.sqrt(dk(o.dalga)));
+      const [x, y] = yolNokta(0);
+      st.dusman.push({ id: st.yeni(), tur, hp, hpMax: hp, s: 0, x, y, yavas: 0, yanma: 0, yanmaH: 0, yon: 0 });
+    }
+    // süreli yetenekler
+    const gK = HK * Math.pow(AYAR.hpC, o.dalga - 1);
+    if (st.yagmur && st.yagmur.length) {
+      for (const m of st.yagmur) {
+        if ((m.t -= dt) > 0 || m.vurdu) continue;
+        m.vurdu = true;
+        if (m.kaya) {
+          const c = st.dusman.filter(e => e.hp > 0 && e.s > 0); if (!c.length) continue;
+          const h = c[Math.floor(o.rng() * c.length)], kx = h.x, ky = h.y;
+          st.dusman.forEach(e => { if (e.hp > 0 && Math.hypot(e.x - kx, e.y - ky) <= 28) hasarVer(o, st, e, m.d, true); });
+          st.olaylar.push({ tip: 'kaya', x: kx, y: ky, r: 28 }); continue;
+        }
+        // hedef bölgede biraz dağınık düşer
+        const mx = m.mx, my = m.my, r = 30;
+        st.dusman.forEach(e => { if (e.hp > 0 && Math.hypot(e.x - mx, e.y - my) <= r) { hasarVer(o, st, e, 5.5 * gK, true); e.yanma = Math.max(e.yanma, 2.5); e.yanmaH = Math.max(e.yanmaH, 1.3 * gK); } });
+        st.olaylar.push({ tip: 'meteor', x: mx, y: my, r });
+      }
+      st.yagmur = st.yagmur.filter(m => !m.vurdu);
+    }
+    if (st.cifteT > 0) st.cifteT -= dt;
+    if (st.firtinaT > 0) {
+      st.firtinaT -= dt;
+      st.dusman.forEach(e => { if (e.hp > 0) { e.yavas = Math.max(e.yavas, 0.3); e.kirilgan = Math.max(e.kirilgan || 0, 0.3); hasarVer(o, st, e, 0.25 * gK * dt, true); } });
+    }
+    // hareket, yanma
+    for (const e of st.dusman) {
+      if (e.hp <= 0) continue;
+      const D = DUSMAN[e.tur];
+      if (e.yanma > 0) { e.yanma -= dt; hasarVer(o, st, e, e.yanmaH * dt, true); if (e.hp <= 0) continue; }
+      if (e.yavas > 0) e.yavas -= dt;
+      if (e.kirilgan > 0) e.kirilgan -= dt;
+      const ileri = D.hiz * (e.yavas > 0 ? 0.5 : 1) * dt;
+      if (st.barikat && e.s <= st.barikat.s && e.s + ileri > st.barikat.s - 6) {
+        e.s = Math.max(e.s, Math.min(e.s + ileri, st.barikat.s - 6));
+        if (e.s >= st.barikat.s - 14) { hasarVer(o, st, e, 1.2 * gK * dt, true); if (e.hp <= 0) continue; }   // dikenler
+      } else e.s += ileri;
+      const [x, y] = yolNokta(e.s); e.x = x; e.y = y;
+      { const dx = yolNokta(e.s + 24)[0] - x; if (Math.abs(dx) > 10) e.yon = Math.sign(dx); else if (e.yon == null) e.yon = 1; }   // sadece yol gerçekten dönünce yüz çevir
+      if (e.s >= YOL_TOP) {
+        e.hp = 0; e.kacti = true; st.kacan++; o.istatistik.kacan++;
+        const k = Math.min(o.can, DUSMAN[e.tur].can); o.can -= k; st.canKaybi += k;
+        st.olaylar.push({ tip: 'kacis', id: e.id, can: k });
+      }
+    }
+    st.dusman = st.dusman.filter(e => e.hp > 0);
+    // aktif kuleler kendi hızlarında ateş eder
+    o.kuleler.forEach((k, yi) => {
+      if (!k) return; const a = st.aktif[k.tur];
+      k.cd = (k.cd || 0) - dt;
+      if (!a || a.t <= 0 || k.cd > 0) return;
+      if (kuleAtes(o, st, k, yi, a.zk)) k.cd = KULE[k.tur].hiz;
+    });
+    for (const t in st.aktif) st.aktif[t].t -= dt;
+    // süren büyüler (ateş oku / buz oku yaylım ateşi)
+    for (const b of st.buyuler) {
+      if ((b.cd -= dt) > 0 || b.kalan <= 0) continue;
+      const canli = st.dusman.filter(e => e.hp > 0 && e.s > 0); if (!canli.length) continue;
+      b.kalan--; b.cd = 0.9;
+      canli.sort((x, y) => y.s - x.s).slice(0, 3).forEach(e => {
+        if (b.tur === 'atesok') { hasarVer(o, st, e, 3 * b.B); e.yanma = Math.max(e.yanma, 3); e.yanmaH = Math.max(e.yanmaH || 0, 1.5 * b.B); }
+        else { hasarVer(o, st, e, 2.5 * b.B); e.yavas = Math.max(e.yavas || 0, 2.5); e.kirilgan = Math.max(e.kirilgan || 0, 2.5); }
+        st.olaylar.push({ tip: 'buyuOk', tur: b.tur, x: e.x, y: e.y });
+      });
+    }
+    st.buyuler = st.buyuler.filter(b => b.kalan > 0);
+    if (st.barikat && (st.barikat.t -= dt) <= 0) st.barikat = null;
+    // çark
+    const c = st.cark;
+    if (c.durum === 'don') {
+      c.t += dt;
+      const k = Math.min(1, c.t / c.sureTop), yum = 1 - Math.pow(1 - k, 3);   // yavaşlayarak dur
+      c.aci = c.bas + (c.hedef - c.bas) * yum;
+      if (k >= 1) {
+        c.aci = ((c.hedef % 1) + 1) % 1; c.durum = 'bekle'; c.sure = 0;
+        const i = aciDilim(o, c.aci);
+        st.kilitVur = st.kilit > 0; if (st.kilit > 0) st.kilit--;
+        st.cifteVur = st.cifteT > 0;
+        c.sonuc = dilimEtki(o, st, i);
+        if (st.cifteVur && c.sonuc.tur === 'altin') { const s2 = dilimEtki(o, st, i); c.sonuc.altin += s2.altin; }
+        c.sonuc.cifte = st.cifteVur; st.cifteVur = false;
+        c.sonuc.kilit = st.kilitVur; st.kilitVur = false;
+        st.cevirme++; o.istatistik.cevirme++;
+        st.olaylar.push({ tip: 'dilim', sonuc: c.sonuc });
+      }
+    } else if (c.durum === 'bekle') {
+      c.sure += dt;
+      if (c.sure >= AYAR.bekle * (E(o, 'hizli') ? 0.35 : 1)) { c.durum = 'hazir'; c.sure = 0; }
+    }
+    // bitiş
+    if (o.can <= 0) { o.can = 0; dalgaBitir(o, false); return; }
+    if (!st.sira.length && !st.dusman.some(e => e.hp > 0)) dalgaBitir(o, true);
+  }
+
+  function dalgaBitir(o, temiz) {
+    const st = o.st; st.bitti = true; o.carkAci = st.cark.aci;
+    const w = o.dalga;
+    if (o.can <= 0) { o.faz = 'bitti'; o.sonuc = { dalga: w, kaybetti: true, st }; return; }
+    const gelir = 5 + Math.floor(w / 2) + (st.kacan === 0 ? 3 : 0);
+    o.altin += gelir; st.gelir = gelir;
+    o.sonuc = { dalga: w, olen: st.olen, kacan: st.kacan, canKaybi: st.canKaybi, gelir, kusursuz: st.kacan === 0 };
+    if (w >= SON_DALGA) { o.faz = 'kazandi'; return; }
+    o.dalga++;
+    if (BOSS[w] || w === 2) {   // boss sonrası (ve 2. dalga sonrası ilk emanet) emanet seçimi
+      const havuz = Object.keys(EMANET).filter(k => !o.emanet.includes(k));
+      const t = []; while (t.length < 3 && havuz.length) t.push(havuz.splice(Math.floor(o.rng() * havuz.length), 1)[0]);
+      o.emanetTeklif = t; o.faz = 'emanet';
+    } else o.faz = 'dukkan';
+    dukkanYap(o);
+  }
+  function emanetSec(o, k) {
+    if (o.faz !== 'emanet' || !o.emanetTeklif.includes(k)) return false;
+    o.emanet.push(k); if (k === 'surlar') { o.can += 4; o.canMax += 4; }
+    o.emanetTeklif = null; o.faz = 'dukkan'; return true;
+  }
+
+  // ---------- dükkân ----------
+  function dukkanYap(o) {
+    const r = o.rng, havuz = ['ok', 'ok', 'alev', 'alev', 'buz', 'buz', 'top', 'top', 'simsek', 'simsek', 'altin', 'altin', 'hepsi', 'atesok', 'atesok', 'buzok', 'buzok', 'kaya', 'kaya'];
+    const t = [];
+    while (t.length < 3) { const d = sec(r, havuz); if (!t.some(x => x.tur === d) || r() < 0.2) t.push({ tur: d, fiyat: DILIM_FIYAT[d], satildi: false }); }
+    o.dukkan = { teklif: t, yenile: 2 };
+  }
+  const alisverisFaz = o => o.faz === 'dukkan' || o.faz === 'hazir';
+  // teklif ti'yi çarkta konum'a (0..n) ekle
+  function dilimAl(o, ti, konum) {
+    if (!alisverisFaz(o)) return false;
+    const t = o.dukkan.teklif[ti]; if (!t || t.satildi || o.altin < t.fiyat || o.cark.length >= DILIM_MAX) return false;
+    o.altin -= t.fiyat; t.satildi = true;
+    o.cark.splice(Math.max(0, Math.min(o.cark.length, konum)), 0, t.tur);
+    return true;
+  }
+  // teklif ti ile mevcut dilim i'yi değiştir (çark doluysa)
+  function dilimDegistir(o, ti, i) {
+    if (!alisverisFaz(o)) return false;
+    const t = o.dukkan.teklif[ti]; if (!t || t.satildi || o.altin < t.fiyat || i < 0 || i >= o.cark.length) return false;
+    o.altin -= t.fiyat; t.satildi = true; o.cark[i] = t.tur; return true;
+  }
+  function dilimSil(o, i) {
+    if (!alisverisFaz(o) || o.cark.length <= 3) return false;
+    const f = silFiyati(o); if (o.altin < f) return false;
+    o.altin -= f; o.silSay++; o.cark.splice(i, 1); return true;
+  }
+  function dukkanYenile(o) {
+    if (!alisverisFaz(o) || o.altin < o.dukkan.yenile) return false;
+    o.altin -= o.dukkan.yenile; const f = o.dukkan.yenile + 1; dukkanYap(o); o.dukkan.yenile = f; return true;
+  }
+  function kuleKur(o, yi, tur) {
+    if (!alisverisFaz(o) || o.kuleler[yi] || !KULE[tur]) return false;
+    const f = kurFiyati(o, tur); if (o.altin < f) return false;
+    o.altin -= f; o.kuleler[yi] = { tur, sev: 1 };
+    // kulenin dilimi çarkta yoksa bedava eklenir (boş dilimin yerine ya da sona)
+    if (!o.cark.includes(tur)) { const b = o.cark.indexOf('bos'); if (b >= 0) o.cark[b] = tur; else if (o.cark.length < DILIM_MAX) o.cark.push(tur); }
+    return true;
+  }
+  function kuleYukselt(o, yi) {
+    const k = o.kuleler[yi]; if (!alisverisFaz(o) || !k) return false;
+    const f = yukseltFiyati(k); if (!f || o.altin < f) return false;
+    o.altin -= f; k.sev++; return true;
+  }
+  const satFiyati = k => Math.floor((KULE_FIYAT[k.tur] + (k.sev > 1 ? 14 : 0) + (k.sev > 2 ? 30 : 0)) * 0.5);
+  function kuleSat(o, yi) {
+    const k = o.kuleler[yi]; if (!alisverisFaz(o) || !k) return false;
+    o.altin += satFiyati(k); o.kuleler[yi] = null; return true;
+  }
+  function dukkanBitir(o) { if (o.faz !== 'dukkan') return false; o.faz = 'hazir'; o.st = null; return true; }
+
+  const API = {
+    rngYap, yeniOyun, dalgaListe, dalgaBasla, adim, cevir, cevirTahmin, gucMesafe, yetenekKullan, yetenekAcik, yolaEnYakin, YETENEK, GUC_MAX, aciDilim, zincirBoyu, emanetSec,
+    dilimAl, dilimDegistir, dilimSil, dukkanYenile, kuleKur, kuleYukselt, kuleSat, dukkanBitir, kurFiyati, yukseltFiyati, silFiyati, satFiyati,
+    yolNokta, YOL, YOL_HAM, YOL_TOP, YUVA, KULE, KULE_SEV, HK, KULE_FIYAT, DILIM, DILIM_FIYAT, DILIM_MAX, DUSMAN, BOSS, SON_DALGA, AYAR, EMANET, menzilde,
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else kok.CK = API;
+})(typeof window !== 'undefined' ? window : globalThis);
