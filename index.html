@@ -354,6 +354,14 @@
   html.hd #harita { aspect-ratio:384/654 !important; }
   /* 12 yetenek: yatay telefonda 4 sütun küçük simge */
   @media (orientation: landscape) and (max-height: 520px) { .yetSatir, body.savasta .yetSatir { grid-template-columns:repeat(4, 31px) !important; gap:2px !important; } .yet img { width:20px !important; height:20px !important; } .yet small { display:none; } }
+  /* bilgisayar: gotik / orta çağ tema (telefon eski haliyle kalır) */
+  html.hd #harita, html.hd .kutu, html.hd .pencere, html.hd #carkKutu { border-image-source:url(img/hd/cerceve_got.png?v=1) !important; }
+  html.hd .kart, html.hd .kayitS, html.hd .istat div, html.hd .surguler, html.hd .dgrid .kart, html.hd #tt, html.hd #panel button.dukTus { border-image-source:url(img/hd/cerceve_got_kk.png?v=1) !important; }
+  html.hd #carkKutu { background:radial-gradient(ellipse at 50% 45%, #ff3a2a22, transparent 62%), linear-gradient(#0008,#000a), url(img/hd/arka_got.png?v=1) 50% 35%/cover, #12080a !important; background-clip:padding-box !important; animation:none !important; }
+  html.hd body { background:#0b0708; }
+  html.hd .kutu { background-color:#140c0e; }
+  html.hd button.yuvTus::before { background-image:url(img/hd/cark_bant.png?v=1); }
+  html.hd button.yuvTus::after { background-image:url(img/hd/cark_sabit.png?v=1); }
 </style>
 </head>
 <body>
@@ -385,8 +393,8 @@
 <script src="js/ses.js?v=23"></script>
 <script src="js/cekirdek.js?v=28"></script>
 <script src="js/hd.js?v=1"></script>
-<script src="js/yetenek_efekt.js?v=2"></script>
-<script src="js/arayuz.js?v=66"></script>
+<script src="js/yetenek_efekt.js?v=3"></script>
+<script src="js/arayuz.js?v=67"></script>
 <script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

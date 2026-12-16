@@ -71,6 +71,18 @@
         g.globalCompositeOperation = 'lighter';
         const gr = g.createRadialGradient(A.x, A.y, A.r * 0.5, A.x, A.y, A.r * 1.15); gr.addColorStop(0, 'rgba(255,80,0,0)'); gr.addColorStop(0.8, `rgba(255,110,20,${0.35 * al})`); gr.addColorStop(1, 'rgba(255,60,0,0)');
         g.fillStyle = gr; g.beginPath(); g.ellipse(A.x, A.y, A.r * 1.15, A.r * 0.85, 0, 0, 6.283); g.fill();
+        // yerde yanan şeytan yıldızı (pentagram): kızgın çizgiler + üstünde alevler
+        const yk = [0, 1, 2, 3, 4].map(i => { const a = -Math.PI / 2 + i * 1.2566 + t * 0.0003; return [A.x + Math.cos(a) * A.r * 0.92, A.y + Math.sin(a) * A.r * 0.92 * 0.72]; });
+        const yol = [0, 2, 4, 1, 3, 0].map(i => yk[i]);
+        const cizgi = (w, c) => { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = 'miter'; g.beginPath(); yol.forEach(([x, y], j) => j ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
+        const nab = 0.8 + 0.2 * Math.sin(t * 0.01);
+        cizgi(7, `rgba(255,40,0,${0.35 * al * nab})`); cizgi(3.5, `rgba(255,120,20,${0.7 * al})`); cizgi(1.4, `rgba(255,235,150,${0.9 * al * nab})`);
+        g.strokeStyle = `rgba(255,90,20,${0.55 * al})`; g.lineWidth = 1.5; g.beginPath(); g.ellipse(A.x, A.y, A.r * 0.92, A.r * 0.92 * 0.72, 0, 0, 6.283); g.stroke();
+        for (let s = 0; s < 5; s++) for (let j = 0; j < 7; j++) {   // yıldızın kollarında küçük alevler
+          const [x0, y0] = yol[s], [x1, y1] = yol[s + 1], k2 = (j + 0.5) / 7, x = x0 + (x1 - x0) * k2, y = y0 + (y1 - y0) * k2;
+          const h = (4 + 3 * Math.sin(t * 0.023 + s * 7 + j * 2.3) + Math.random() * 2) * al;
+          g.fillStyle = `rgba(255,${140 + (j * 17) % 90},40,${0.7 * al})`; g.beginPath(); g.moveTo(x - 1.8, y); g.quadraticCurveTo(x, y - h * 1.4, x + Math.sin(t * 0.02 + j) * 1.5, y - h * 1.8); g.quadraticCurveTo(x + 0.5, y - h * 0.6, x + 1.8, y); g.fill();
+        }
         const dil = (x, y, w, h, sal, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x - w, y); g.bezierCurveTo(x - w, y - h * 0.5, x + sal - w * 0.3, y - h * 0.7, x + sal, y - h); g.bezierCurveTo(x + sal + w * 0.2, y - h * 0.6, x + w, y - h * 0.4, x + w, y); g.closePath(); g.fill(); };
         for (let i = 0; i < 30; i++) {   // halkanın üstünde katmanlı, titreyen alev dilleri
           const a = i / 30 * 6.283, x = A.x + Math.cos(a) * A.r, y = A.y + Math.sin(a) * A.r * 0.72;
