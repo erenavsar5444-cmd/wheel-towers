@@ -618,6 +618,21 @@
   html.hd, html.hd body { font-family:"Cinzel","Palatino Linotype",Georgia,serif !important; }
   html.hd h2, html.hd h3, html.hd button, html.hd #ust b, html.hd .hmTus span, html.hd .hmKartD, html.hd .actUst, html.hd .kitapBaslik, html.hd #yetler::before, html.hd .yet small, html.hd .kart b { font-family:"Cinzel Decorative","Cinzel","Palatino Linotype",serif !important; }
   html.hd .hmTus small, html.hd .hmKartA, html.hd .hmAltBar span { font-family:"Cinzel","Palatino Linotype",serif !important; }
+  /* çark büyük: kutu tam boy, START köşeye biner, sağ sütun dar */
+  html.hd #ekran { grid-template-columns:auto minmax(0,1fr) 350px !important; column-gap:12px !important; }
+  html.hd #carkKutu { grid-row:2 / 4 !important; padding:16px !important; }
+  html.hd #cark { width:min(100%, calc(var(--H,100vh) - 96px)) !important; }
+  html.hd body:not(.savasta) #tusAlan { grid-column:2 !important; grid-row:3 !important; z-index:6; justify-self:end; align-self:end; margin:0 34px 34px 0; }
+  html.hd button.yuvTus { width:128px !important; height:128px !important; }
+  html.hd button.yuvTus b { font-size:25px !important; }
+  html.yetYan body.savasta #cark { width:min(100%, calc(var(--H,100vh) - 96px)) !important; }
+  html.hd #ekran { grid-template-columns:auto minmax(0,1fr) 320px !important; padding:10px 12px 12px !important; column-gap:10px !important; }
+  html.hd #harita { padding:16px !important; }
+  html.hd #carkKutu { padding:6px !important; }
+  html.yetYan body.savasta #tusAlan, html.hd #panel { padding:24px 18px !important; }
+  html.yetYan body.savasta .yet.slot img { width:66px !important; height:66px !important; }
+  html.hd #panel button.dukTus { font-size:13px !important; padding:6px 8px !important; min-width:0; white-space:nowrap; }
+  html.hd #panel .dgrid { gap:6px !important; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet">
 </head>
