@@ -21,7 +21,7 @@ var OLCEK = 1;
     const kur = () => { aw = ac.width = ac.clientWidth; ah = ac.height = ac.clientHeight; AMP = []; const A = 34; for (let y = A / 2; y < ah; y += A) for (let x = A / 2 + ((y / A | 0) % 2) * A / 2; x < aw; x += A) AMP.push({ x, y, r: RENKLER[Math.random() * RENKLER.length | 0], f: Math.random() * 6.283, h: 0.6 + Math.random() * 1.8 }); };
     const ciz2 = t => { requestAnimationFrame(ciz2); if (t - sonK < 33) return; sonK = t;
       if (!ac.clientWidth) return; if (ac.clientWidth !== aw || ac.clientHeight !== ah) kur();
-      const don = window.__carkDon ? 1 : 0, hz = don ? 3.2 : 1, cx = aw / 2, cy = ah / 2, R = Math.min(aw, ah) * 0.5;
+      const don = window.__carkDon || window.__kutlama ? 1 : 0, hz = window.__kutlama ? 4.5 : don ? 3.2 : 1, cx = aw / 2, cy = ah / 2, R = Math.min(aw, ah) * 0.5;
       ax.clearRect(0, 0, aw, ah);
       for (const b of AMP) {
         const d = Math.hypot(b.x - cx, b.y - cy), dalga = 0.5 + 0.5 * Math.sin(d / 38 - t / 1000 * 3.2 * hz), kirp = 0.5 + 0.5 * Math.sin(t / 1000 * b.h * 2.4 * hz + b.f);
@@ -106,6 +106,10 @@ var OLCEK = 1;
     for (let i = 1; i < n; i++) { const t = i / n; p.push([x0 + (x1 - x0) * t + (Math.random() - 0.5) * sap, y0 + (y1 - y0) * t + (Math.random() - 0.5) * 10]); }
     p.push([x1, y1]); return p;
   }
+  // kazanınca: çarkın arkasında renkli ışık şovu
+  let kutlaZ = 0;
+  function kutla(ms) { if (!window.HD) return; clearTimeout(kutlaZ); document.body.classList.add('kutlama'); window.__kutlama = true;
+    kutlaZ = setTimeout(() => { document.body.classList.remove('kutlama'); window.__kutlama = false; }, ms); }
   function afis(m, alt, renk, sure) {
     ses('afis'); ses('gok');
     efekt = efekt.filter(e => e.tip !== 'afis');
@@ -421,9 +425,9 @@ var OLCEK = 1;
     if (o.faz === 'bitti') {
       olum++; yaz(`<span style="color:#ff6a5a">Lunapark düştü! Dalga ${s.dalga}${o.sonsuz ? ' (sonsuz mod)' : ''}.</span>`);
       kaydet(s.dalga);
-    } else if (o.faz === 'kazandi') { yaz('<b style="color:#f2c14e">20 DALGA GEÇİLDİ! ZAFER!</b>'); kaydet(21); }
-    else if (o.faz === 'act') { afis('ACT ' + ROMA(s.act) + ' TAMAMLANDI', 'Kapı onarıldı · ödülünü seç', '#f2c14e', 2600); konfetiAt(70); kaydet(s.dalga + 1); yaz(`<b style="color:#f2c14e">ACT ${ROMA(s.act)} TAMAMLANDI!</b>` + (s.actSifa ? ` Kapı +${s.actSifa} can onarıldı.` : '')); }
-    else { afis(s.kacan ? 'DALGA TEMİZLENDİ' : 'KUSURSUZ DALGA', '', s.kacan ? '#f2c14e' : '#57c785', 1900); if (!s.kacan) konfetiAt(40); }
+    } else if (o.faz === 'kazandi') { kutla(9000); yaz('<b style="color:#f2c14e">20 DALGA GEÇİLDİ! ZAFER!</b>'); kaydet(21); }
+    else if (o.faz === 'act') { kutla(6000); afis('ACT ' + ROMA(s.act) + ' TAMAMLANDI', 'Kapı onarıldı · ödülünü seç', '#f2c14e', 2600); konfetiAt(70); kaydet(s.dalga + 1); yaz(`<b style="color:#f2c14e">ACT ${ROMA(s.act)} TAMAMLANDI!</b>` + (s.actSifa ? ` Kapı +${s.actSifa} can onarıldı.` : '')); }
+    else { kutla(s.kacan ? 3200 : 4500); afis(s.kacan ? 'DALGA TEMİZLENDİ' : 'KUSURSUZ DALGA', '', s.kacan ? '#f2c14e' : '#57c785', 1900); if (!s.kacan) konfetiAt(40); }
     if (o.faz !== 'bitti' && o.faz !== 'kazandi') yaz(`Dalga ${s.dalga}: ${s.olen} düşman öldü` + (s.kacan ? `, <span style="color:#ff6a5a">${s.kacan} kaçtı (−${s.canKaybi} can)</span>` : ', kusursuz! +3 altın') + `. Gelir +${s.gelir}.`);
     $('carkYazi').textContent = ''; ciz();
   }
@@ -1167,7 +1171,7 @@ var OLCEK = 1;
     } else if (o.faz === 'bitti' || o.faz === 'kazandi') {
       el.className = 'acik';
       const z = o.faz === 'kazandi', kalan = HAK - olum, geri = !z && kalan > 0, hedef = kayitlar[o.dalga - 1] ? o.dalga - 1 : o.dalga;
-      el.innerHTML = `<div class="pencere"><h2>${z ? 'ZAFER!' : 'KALE DÜŞTÜ'}</h2><div>${z ? '20 dalgayı da durdurdun!' : `${o.sonsuz ? 'Sonsuz modda ' : ''}Dalga ${o.dalga}'${ekDe(o.dalga)} düştün.`}</div>` +
+      el.innerHTML = `<div class="pencere"><h2>${z ? 'ZAFER!' : 'LUNAPARK DÜŞTÜ'}</h2><div>${z ? '20 dalgayı da durdurdun!' : `${o.sonsuz ? 'Sonsuz modda ' : ''}Dalga ${o.dalga}'${ekDe(o.dalga)} düştün.`}</div>` +
         (!z && o.sonsuz ? `<div class="ipucu" style="margin:4px 0">EN İYİ: ${enIyiYazi('DALGA ')}</div>` : '') +
         (z ? '' : `<div class="hakSatir">${'<span class="dolu">♥</span>'.repeat(Math.max(0, kalan))}${'<span class="bos">♥</span>'.repeat(Math.min(HAK, olum))}</div>`) +
         (z ? `<div class="yildizlar">${[1, 2, 3].map(i => `<span class="${HAK - olum >= i ? 'dolu' : ''}" style="animation-delay:${i * 0.25}s">★</span>`).join('')}</div>` : '') +
