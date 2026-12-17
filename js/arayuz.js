@@ -39,7 +39,7 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 32;
+  const SURUM = 33;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].forEach(a => yukle(a, `img/${a}.png`));
@@ -605,21 +605,22 @@ var OLCEK = 1;
   const OYUN_TEMPO = 0.75;   // bütün oyun saati yavaşlatıldı (düşman da kule de) → denge aynı, oyun daha sakin
   // bacak düzeni: kalça yüksekliği (resmin üstünden oran), bacak dilimleri [x0, x1, faz], adım boyu (yol birimi), salınım açısı
   const BACAK = {   // lunapark canavarları: soytarı cüce, atlıkarınca atı, sirk pehlivanı, dev palyaço, hayalet sunucu
-    goblin: { k: 0.68, b: [[0, 0.44, 0], [0.44, 1, Math.PI]], adim: 15, a: 0.40 },
-    kurt:   { k: 0.68, b: [[0, 0.25, 0], [0.25, 0.47, Math.PI], [0.6, 1, Math.PI]], adim: 24, a: 0.42 },
-    ork:    { k: 0.66, b: [[0, 0.46, 0], [0.46, 0.88, Math.PI]], adim: 15, a: 0.32 },
-    trol:   { k: 0.73, b: [[0, 0.58, 0], [0.58, 1, Math.PI]], adim: 18, a: 0.26 },
-    lich:   { k: 0.72, b: [[0, 0.52, 0], [0.52, 1, Math.PI]], adim: 16, a: 0.30 },
+    goblin: { k: 0.68, b: [[0, 0.5, 0], [0.5, 1, Math.PI]], adim: 15, a: 0.40 },
+    kurt:   { k: 0.68, b: [[0, 0.29, 0], [0.29, 0.52, Math.PI], [0.75, 1, Math.PI]], adim: 24, a: 0.42 },
+    ork:    { k: 0.66, b: [[0, 0.6, 0], [0.6, 1, Math.PI]], adim: 15, a: 0.32 },
+    trol:   { k: 0.73, b: [[0, 0.55, 0], [0.55, 1, Math.PI]], adim: 18, a: 0.26 },
+    lich:   { k: 0.72, b: [[0, 0.5, 0], [0.5, 1, Math.PI]], adim: 16, a: 0.30 },
   };
   const boyOran = H => Math.max(1.4, H.h * 0.04);
   function bacakliCiz(img, B, w, boy, ph) {
-    const hy = -boy + B.k * boy;
+    const hy = -boy + B.k * boy, bac = boy * (1 - B.k);
+    g.translate(0, bac * (1 - Math.cos(B.a * Math.abs(Math.sin(ph)))));   // bacak açılınca boy kısalır: gövde iner, ayak yerde kalır
     g.save(); g.beginPath(); g.rect(-w, -boy * 1.5, w * 2, boy * 2);   // gövde: bacak dilimleri hariç (evenodd delik)
     B.b.forEach(([a, b]) => g.rect(-w / 2 + a * w, hy, (b - a) * w, boy));
     g.clip('evenodd'); g.drawImage(img, -w / 2, -boy, w, boy); g.restore();
     B.b.forEach(([a, b, f]) => {
       const sx = a * img.naturalWidth, sw = (b - a) * img.naturalWidth, sy = B.k * img.naturalHeight, sh = img.naturalHeight - sy;
-      const s = Math.sin(ph + f), aci = s * B.a, kalk = Math.max(0, -Math.cos(ph + f)) * boy * 0.05;   // öne savrulan ayak hafif kalkar
+      const s = Math.sin(ph + f), aci = s * B.a, kalk = Math.max(0, -Math.cos(ph + f)) * boy * 0.03;   // öne savrulan ayak hafif kalkar
       g.save(); g.translate(-w / 2 + (a + b) / 2 * w, hy - kalk); g.rotate(aci);
       g.drawImage(img, sx, sy, sw, sh, -(b - a) / 2 * w, 0, (b - a) * w, boy * (1 - B.k)); g.restore();
     });
@@ -647,7 +648,7 @@ var OLCEK = 1;
           e._fx = e._fx == null ? e._hy : e._fx + (e._hy - e._fx) * 0.16; }
         // adım fazı katedilen yola bağlı: ayak kaymaz, yavaşlayınca adımlar da yavaşlar
         const ph = B ? e.s / B.adim * Math.PI * 2 + e.id * 1.7 : simdi / 105 + e.id * 1.7;
-        const zip = ucan ? 4 + Math.sin(ph * 0.45) * 3 : Math.abs(Math.cos(ph)) * (B ? boyOran(HDS) : 2.6), egik = ucan ? Math.sin(ph * 0.45) * 0.03 : Math.sin(ph) * 0.035;
+        const zip = ucan ? 4 + Math.sin(ph * 0.45) * 3 : Math.abs(Math.cos(ph)) * (B ? 0.8 : 2.6), egik = ucan ? Math.sin(ph * 0.45) * 0.03 : Math.sin(ph) * 0.035;
         boy = HDS.h; w = boy * HDS.i.naturalWidth / HDS.i.naturalHeight;
         const fx = Math.abs(e._fx) < 0.12 ? 0.12 * Math.sign(e._fx || 1) : e._fx;
         g.save(); g.translate(e.x, e.y - zip); g.scale(fx, 1); g.rotate(egik);

@@ -1,4 +1,4 @@
-// Çark Kuleleri — 8-bit ses motoru (WebAudio ile anlık üretilir, dosya yok)
+// Çark Kuleleri — ses motoru (lunapark müziği: kaliope/müzik kutusu/tuba; efektler 8-bit) (WebAudio ile anlık üretilir, dosya yok)
 // Mikser (genel/müzik/efekt), yankı, stereo konum, perde çeşitlemesi,
 // parçalar arası geçiş (menü / dükkân / savaş / boss), tehlike ve duraklatma filtresi.
 (function (kok) {
@@ -179,13 +179,81 @@
       { const a2 = kokN + 36 + ak[k % 3]; nota('square', mf(a2), mf(a2), 0.04, 0.015, gec, muzMix); }
     }
   }
+
+  // ================= LUNAPARK MÜZİĞİ: buhar orgu (kaliope), müzik kutusu, tuba =================
+  function kaliope(f, sure, vol, gec, kay = 0) {   // buhar orgu: kare + oktav sinüs, hafif titreşim (vibrato)
+    const t = ac.currentTime + Math.max(0, gec), o1 = ac.createOscillator(), o2 = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain(), fl = ac.createBiquadFilter(), gn = ac.createGain();
+    o1.type = 'square'; o2.type = 'sine'; o1.frequency.value = f; o2.frequency.value = f * 2; o1.detune.value = kay; o2.detune.value = kay;
+    lfo.frequency.value = 5.6; lg.gain.value = f * 0.006; lfo.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency);
+    fl.type = 'lowpass'; fl.frequency.value = 2600; fl.Q.value = 0.5;
+    gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + 0.02); gn.gain.setValueAtTime(vol, t + sure * 0.7); gn.gain.exponentialRampToValueAtTime(0.0001, t + sure);
+    const o2g = ac.createGain(); o2g.gain.value = 0.9; o1.connect(fl); o2.connect(o2g); o2g.connect(fl); fl.connect(gn); gn.connect(muzMix);
+    [o1, o2, lfo].forEach(o => { o.start(t); o.stop(t + sure + 0.05); });
+  }
+  function kutu(f, vol, gec, sure = 1.3) {   // müzik kutusu: sinüs + metalik üst ses, uzun sönüm
+    nota('sine', f, f, sure, vol, gec, muzMix); nota('sine', f * 4.02, f * 4.02, sure * 0.25, vol * 0.18, gec, muzMix); nota('triangle', f * 2, f * 2, sure * 0.5, vol * 0.2, gec, muzMix);
+  }
+  function tuba(f, sure, vol, gec) {
+    const t = ac.currentTime + Math.max(0, gec), o = ac.createOscillator(), fl = ac.createBiquadFilter(), gn = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.setValueAtTime(900, t); fl.frequency.exponentialRampToValueAtTime(260, t + sure);
+    gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + 0.025); gn.gain.exponentialRampToValueAtTime(0.0001, t + sure);
+    o.connect(fl); fl.connect(gn); gn.connect(muzMix); o.start(t); o.stop(t + sure + 0.05);
+    nota('sine', f, f, sure, vol * 0.8, gec, muzMix);
+  }
+  const DOM7 = [0, 4, 7, 10];
+  const PL = {
+    // menü: gece lunaparkı — La minör müzik kutusu valsi, altta ürpertici ped
+    menu: { N: 6, dur: 0.3, stil: 'vals', ana: 'kutu', ped: true, kok: [45, 40, 45, 38, 41, 40, 45, 40], akor: [MIN, MAJ, MIN, MIN, MAJ, MAJ, MIN, MAJ], mel: [
+      [76, 0, 81, 0, 84, 0], [83, 0, 0, 80, 0, 0], [81, 0, 84, 0, 88, 0], [86, 0, 0, 84, 81, 0],
+      [84, 0, 81, 0, 77, 0], [80, 0, 83, 0, 86, 0], [84, 0, 0, 83, 81, 0], [80, 0, 0, 0, 76, 0]] },
+    // hazırlık: atlıkarınca valsi — Do majör, yumuşak kaliope, huzurlu
+    dukkan: { N: 6, dur: 0.24, stil: 'vals', ana: 'kaliope', kok: [48, 45, 41, 43, 48, 45, 38, 43], akor: [MAJ, MIN, MAJ, MAJ, MAJ, MIN, MIN, DOM7], mel: [
+      [72, 0, 76, 0, 79, 0], [81, 0, 79, 0, 76, 0], [77, 0, 81, 0, 84, 0], [83, 0, 0, 0, 79, 0],
+      [84, 0, 83, 0, 81, 0], [79, 0, 76, 0, 72, 0], [74, 0, 77, 0, 81, 0], [79, 0, 0, 0, 0, 0]] },
+    // savaş: sirk galopu — Re minör, tuba vuruşu, org akorları, kromatik koşular
+    savas: { N: 16, dur: 0.1, stil: 'galop', kok: [38, 33, 38, 43, 38, 33, 34, 33], akor: [MIN, MAJ, MIN, MIN, MIN, DOM7, MAJ, DOM7], mel: [
+      [74, 0, 77, 0, 81, 0, 77, 0, 74, 0, 73, 74, 77, 0, 0, 0], [76, 0, 73, 0, 69, 0, 73, 0, 76, 0, 79, 0, 81, 0, 0, 0],
+      [74, 0, 77, 0, 81, 0, 86, 0, 84, 0, 81, 0, 77, 0, 74, 0], [79, 0, 0, 82, 81, 0, 79, 0, 77, 0, 0, 74, 79, 0, 0, 0],
+      [86, 0, 85, 86, 0, 81, 0, 77, 0, 74, 0, 77, 81, 0, 86, 0], [85, 0, 0, 81, 0, 76, 0, 73, 0, 76, 0, 79, 81, 0, 85, 0],
+      [82, 0, 81, 0, 79, 0, 77, 0, 74, 0, 77, 0, 82, 0, 0, 0], [81, 0, 80, 0, 81, 0, 0, 0, 73, 0, 76, 0, 79, 0, 81, 0]] },
+    // boss: karanlık karnaval — hızlı, akordu kaymış org, tritonlar
+    boss: { N: 16, dur: 0.088, stil: 'galop', kara: true, kok: [38, 38, 34, 33, 38, 38, 34, 33], akor: [MIN, MIN, MAJ, MAJ, MIN, MIN, MAJ, DOM7], mel: [
+      [74, 0, 75, 0, 74, 0, 70, 0, 74, 0, 75, 0, 78, 0, 77, 0], [74, 0, 75, 0, 74, 0, 70, 0, 69, 0, 70, 0, 74, 0, 0, 0],
+      [86, 0, 0, 85, 86, 0, 82, 0, 81, 0, 82, 0, 86, 0, 89, 0], [87, 0, 86, 0, 85, 0, 0, 0, 81, 0, 0, 0, 78, 0, 0, 0],
+      [86, 0, 87, 0, 86, 0, 82, 0, 86, 0, 87, 0, 90, 0, 89, 0], [86, 0, 87, 0, 86, 0, 82, 0, 81, 0, 82, 0, 86, 0, 0, 0],
+      [86, 0, 0, 85, 86, 0, 82, 0, 81, 0, 82, 0, 86, 0, 89, 0], [87, 0, 86, 0, 85, 0, 84, 0, 83, 0, 82, 0, 81, 0, 80, 0]] },
+  };
+  function adimLuna(P, a, gec) {
+    const N = P.N, bar = Math.floor(a / N) % 8, k = a % N, tur = Math.floor(a / (N * 8)), kokN = P.kok[bar], ak = P.akor[bar], m = P.mel[bar][k];
+    if (P.stil === 'vals') {
+      if (k === 0) tuba(mf(kokN - 12), P.dur * 1.8, 0.13, gec);
+      if (k === 2 || k === 4) ak.slice(0, 3).forEach(i => P.ana === 'kutu' ? kutu(mf(kokN + 12 + i), 0.035, gec, 0.6) : kaliope(mf(kokN + 12 + i), P.dur * 1.4, 0.018, gec));
+      if (P.ped && k === 0) { ak.slice(0, 3).forEach(i => ped(mf(kokN + i), P.dur * N * 1.1, 0.028, gec, muzMix)); if (bar % 4 === 3) ped(mf(kokN + 6), P.dur * N, 0.016, gec, muzMix); }   // triton: hafif ürperti
+      if (m) {
+        if (P.ana === 'kutu') { kutu(mf(m), 0.09, gec); if (tur % 2 === 1) kaliope(mf(m - 12), P.dur * 1.6, 0.022, gec); }
+        else { kaliope(mf(m), P.dur * 1.7, 0.05, gec); if (tur % 2 === 1) kutu(mf(m + 12), 0.04, gec, 0.9); }
+      }
+      if (k === 0 && bar === 0 && tur % 2 === 0) davul('zil', gec);
+    } else {
+      const kay = P.kara ? (k % 2 ? 14 : -10) : 0;
+      if (k % 8 === 0) tuba(mf(kokN - 12), P.dur * 3, 0.16, gec); else if (k % 8 === 4) tuba(mf(kokN - 5), P.dur * 3, 0.13, gec);   // um-pa
+      if (k % 4 === 2) ak.slice(0, 3).forEach(i => kaliope(mf(kokN + 12 + i), P.dur * 1.4, 0.016, gec, kay));
+      if (m) { kaliope(mf(m), P.dur * 1.8, P.kara ? 0.05 : 0.055, gec, kay); if (tur % 2 === 1 || bar >= 4) kutu(mf(m + 12), 0.028, gec, 0.5); }
+      if (k % 8 === 0) davul(P.kara ? 'kick' : 'yumusakKick', gec);
+      if (k % 8 === 4) davul('snare', gec);
+      if (k % 2 === 1) davul('hat', gec);
+      if (bar === 7 && k >= 12) davul('tom', gec);
+      if (P.kara && k === 0 && bar % 4 === 0) davul('zil', gec);
+      if (P.kara && bar % 2 === 1 && k === 8) ped(mf(kokN + 6), P.dur * 8, 0.03, gec, muzMix);   // triton gerilimi
+    }
+  }
   function muzikBasla() {
     if (muzZam) return;
     muzZam = setInterval(() => {
       if (!ac || ac.state !== 'running' || !parca) return;
-      const P = PARCA[parca], dur = 60 / P.bpm / 4;
+      const P = PL[parca] || PARCA[parca], dur = P.dur || 60 / P.bpm / 4;
       if (sonraki < ac.currentTime) sonraki = ac.currentTime + 0.05;
-      while (sonraki < ac.currentTime + 0.15) { try { adimCal(P, adim, sonraki - ac.currentTime); } catch (e) { } adim++; sonraki += dur; }
+      while (sonraki < ac.currentTime + 0.15) { try { (P.N ? adimLuna : adimCal)(P, adim, sonraki - ac.currentTime); } catch (e) { } adim++; sonraki += dur; }
     }, 25);
   }
   function gurultuM(sure, vol, tip = 'highpass', fr = 7000, gec = 0) { gurultu(sure, vol, fr, gec, tip, muzMix); }
