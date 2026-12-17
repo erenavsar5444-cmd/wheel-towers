@@ -11,7 +11,7 @@
     const P = CanvasRenderingContext2D.prototype, d = Object.getOwnPropertyDescriptor(P, 'imageSmoothingEnabled');
     if (d && d.set) Object.defineProperty(P, 'imageSmoothingEnabled', { get: d.get, set: function () { d.set.call(this, true); try { this.imageSmoothingQuality = 'high'; } catch (e) {} }, configurable: true });
     const f = Object.getOwnPropertyDescriptor(P, 'font');
-    if (f && f.set) Object.defineProperty(P, 'font', { get: f.get, set: function (v) { f.set.call(this, String(v).replace(/"Pixelify Sans",\s*monospace/g, '"Cinzel","Palatino Linotype","Book Antiqua",Georgia,serif')); }, configurable: true });
+    if (f && f.set) Object.defineProperty(P, 'font', { get: f.get, set: function (v) { f.set.call(this, String(v).replace(/"Pixelify Sans",\s*monospace/g, '"Cinzel Decorative","Cinzel","Palatino Linotype",Georgia,serif')); }, configurable: true });
   })();
   const ISIK = [];      // {x,y,tur:'mesale'|'kristal', r, faz}
   const KIVILCIM = [];  // meşale kıvılcımları

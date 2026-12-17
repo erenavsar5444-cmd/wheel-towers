@@ -663,6 +663,49 @@ var OLCEK = 1;
     if (sg) { sg.addColorStop(0, 'rgba(255,240,200,.35)'); sg.addColorStop(0.06, 'rgba(255,240,200,0)'); sg.addColorStop(1, 'rgba(255,240,200,0)'); halka(258, 294, sg); halka(174, 188, sg); }
     cg.restore();
   }
+  const GOBEK = (location.search.match(/[?&]gobek=([abcd])/) || [])[1] || localStorage.getItem('ck_gobek') || 'a';
+  function hdGobek(st, parl, simdi) {
+    cg.save(); cg.translate(CM, CM);
+    const daire = (r, f, s, w) => { cg.beginPath(); cg.arc(0, 0, r, 0, 6.283); if (f) { cg.fillStyle = f; cg.fill(); } if (s) { cg.strokeStyle = s; cg.lineWidth = w || 2; cg.stroke(); } };
+    const rg = (x, y, r0, r1, dur) => { const g = cg.createRadialGradient(x, y, r0, 0, 0, r1); dur.forEach(([k, c]) => g.addColorStop(k, c)); return g; };
+    const altinH = (r0, r1) => { const g = cg.createLinearGradient(-r1, -r1, r1, r1); g.addColorStop(0, '#fff0b8'); g.addColorStop(0.3, '#f2c14e'); g.addColorStop(0.65, '#a8681a'); g.addColorStop(1, '#4a2a06'); cg.beginPath(); cg.arc(0, 0, r1, 0, 6.283); cg.arc(0, 0, r0, 6.283, 0, true); cg.fillStyle = g; cg.fill(); };
+    const isik = (r, a) => { cg.save(); cg.globalCompositeOperation = 'lighter'; cg.fillStyle = rg(0, 0, 2, r, [[0, `rgba(255,230,160,${a})`], [1, 'rgba(255,120,40,0)']]); daire(r); cg.fill(); cg.restore(); };
+    cg.shadowColor = 'rgba(0,0,0,.75)'; cg.shadowBlur = 14; cg.shadowOffsetY = 5;
+    if (st === 'a') {   // büyük lunapark lambası, altın tırtıklı çerçeve
+      isik(120, 0.35 * parl);
+      cg.beginPath(); for (let i = 0; i < 48; i++) { const a = i / 48 * 6.283, r = i % 2 ? 50 : 56; cg.lineTo(Math.cos(a) * r, Math.sin(a) * r); } cg.closePath(); cg.fillStyle = '#c98a22'; cg.fill(); cg.shadowColor = 'transparent';
+      altinH(38, 52); daire(38, '#2a1406');
+      daire(33, rg(-9, -11, 2, 34, [[0, '#ffffff'], [0.3, `rgba(255,244,190,1)`], [0.75, '#ffb24a'], [1, '#c0501a']]));
+      isik(70 + 24 * parl, 0.8 * parl);
+      cg.fillStyle = 'rgba(255,255,255,.9)'; cg.beginPath(); cg.ellipse(-11, -13, 9, 5, -0.7, 0, 6.283); cg.fill();
+    } else if (st === 'b') {   // altın madalya, ortasında W
+      isik(110, 0.25 * parl);
+      daire(56, rg(-16, -18, 4, 58, [[0, '#fff2c0'], [0.45, '#e9b24a'], [1, '#7a4a10']]), '#3a2006', 3); cg.shadowColor = 'transparent';
+      daire(46, null, 'rgba(90,50,8,.8)', 2); for (let i = 0; i < 36; i++) { const a = i / 36 * 6.283; cg.fillStyle = '#7a4a10'; cg.beginPath(); cg.arc(Math.cos(a) * 51, Math.sin(a) * 51, 1.6, 0, 6.283); cg.fill(); }
+      cg.font = '700 54px "Cinzel","Palatino Linotype",Georgia,serif'; cg.textAlign = 'center'; cg.textBaseline = 'middle';
+      cg.fillStyle = '#5a3408'; cg.fillText('W', 2, 5); cg.fillStyle = rg(-8, -10, 2, 40, [[0, '#fff8d8'], [1, '#c98a22']]); cg.fillText('W', 0, 2);
+      cg.save(); cg.globalCompositeOperation = 'lighter'; const sw = (simdi / 1800) % 1, gx = -60 + sw * 120; const lg = cg.createLinearGradient(gx - 20, -40, gx + 20, 40); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.5, `rgba(255,250,220,${0.35 * parl})`); lg.addColorStop(1, 'rgba(255,255,255,0)'); cg.fillStyle = lg; daire(56); cg.fill(); cg.restore();
+    } else if (st === 'c') {   // bordo kadife kubbe + altın taç
+      isik(110, 0.25 * parl);
+      altinH(48, 60); cg.shadowColor = 'transparent';
+      daire(48, rg(-14, -18, 4, 50, [[0, '#d04a4a'], [0.5, '#8e1b24'], [1, '#3a0610']]));
+      cg.save(); cg.scale(1.05, 1.05); cg.translate(0, 4); cg.beginPath(); cg.moveTo(-26, 12); cg.lineTo(-30, -14); cg.lineTo(-15, -2); cg.lineTo(0, -22); cg.lineTo(15, -2); cg.lineTo(30, -14); cg.lineTo(26, 12); cg.closePath();
+      const tg = cg.createLinearGradient(0, -24, 0, 14); tg.addColorStop(0, '#fff0b8'); tg.addColorStop(1, '#b07418'); cg.fillStyle = tg; cg.fill(); cg.strokeStyle = '#3a2006'; cg.lineWidth = 2; cg.stroke();
+      cg.fillRect(-26, 12, 52, 7); cg.strokeRect(-26, 12, 52, 7);
+      for (const [x, y] of [[-30, -14], [0, -22], [30, -14]]) { cg.fillStyle = '#fff6d0'; cg.beginPath(); cg.arc(x, y, 3.5, 0, 6.283); cg.fill(); }
+      cg.restore(); isik(50 + 18 * parl, 0.35 * parl);
+      cg.fillStyle = 'rgba(255,220,220,.35)'; cg.beginPath(); cg.ellipse(-14, -22, 14, 6, -0.5, 0, 6.283); cg.fill();
+    } else {   // pusula gülü
+      isik(115, 0.3 * parl);
+      const ok = (R, w, don, c1, c2) => { for (let i = 0; i < 4; i++) { const a = don + i * Math.PI / 2; cg.save(); cg.rotate(a); cg.beginPath(); cg.moveTo(0, -R); cg.lineTo(w, 0); cg.lineTo(0, 0); cg.closePath(); cg.fillStyle = c1; cg.fill(); cg.beginPath(); cg.moveTo(0, -R); cg.lineTo(-w, 0); cg.lineTo(0, 0); cg.closePath(); cg.fillStyle = c2; cg.fill(); cg.restore(); } };
+      const d = simdi / 12000;
+      ok(48, 12, Math.PI / 4 + d, '#8e1b24', '#5a0f18'); cg.shadowColor = 'transparent';
+      ok(66, 15, d, '#ffe7a0', '#c98a22');
+      daire(18, rg(-5, -6, 1, 20, [[0, '#fff6d0'], [1, '#a8681a']]), '#3a2006', 2.5);
+      daire(8, rg(-2, -2, 1, 9, [[0, '#ffffff'], [1, '#ff8a2a']])); isik(40 + 16 * parl, 0.7 * parl);
+    }
+    cg.restore();
+  }
   const carkOk = { a: 0, v: 0, acc: 0, onceki: 0, son: 0, t: 0 };
   function carkCiz(simdi) {
     const n = o.cark.length, aci = o.st ? o.st.cark.aci : (o.carkAci || 0);
@@ -768,13 +811,16 @@ var OLCEK = 1;
       const og = cg.createLinearGradient(-16, 0, 16, 0); og.addColorStop(0, '#8a5a14'); og.addColorStop(0.45, '#ffe08a'); og.addColorStop(0.55, '#f2c14e'); og.addColorStop(1, '#6a3f0c');
       cg.fillStyle = og; cg.beginPath(); cg.moveTo(-21, 0); cg.lineTo(21, 0); cg.lineTo(0, L); cg.closePath(); cg.fill();
       cg.strokeStyle = '#2a1806'; cg.lineWidth = 4; cg.lineJoin = 'round'; cg.stroke();
-      if (hazir(RES.zumrut)) { const [tr, tg, tb] = tasRenk(); cg.save(); cg.globalCompositeOperation = 'lighter'; const hg = cg.createRadialGradient(0, 26, 1, 0, 26, 22); hg.addColorStop(0, 'rgba(' + tr + ',' + tg + ',' + tb + ',.55)'); hg.addColorStop(1, 'rgba(0,0,0,0)'); cg.fillStyle = hg; cg.beginPath(); cg.arc(0, 26, 22, 0, 6.283); cg.fill(); cg.restore(); cg.drawImage(RES.zumrut, -16, 10, 32, 32); }
+      if (!window.HD && hazir(RES.zumrut)) { const [tr, tg, tb] = tasRenk(); cg.save(); cg.globalCompositeOperation = 'lighter'; const hg = cg.createRadialGradient(0, 26, 1, 0, 26, 22); hg.addColorStop(0, 'rgba(' + tr + ',' + tg + ',' + tb + ',.55)'); hg.addColorStop(1, 'rgba(0,0,0,0)'); cg.fillStyle = hg; cg.beginPath(); cg.arc(0, 26, 22, 0, 6.283); cg.fill(); cg.restore(); cg.drawImage(RES.zumrut, -16, 10, 32, 32); }
       cg.fillStyle = '#2a1806'; cg.beginPath(); cg.arc(0, 0, 11, 0, 6.283); cg.fill();
       const pg = cg.createRadialGradient(-3, -3, 1, 0, 0, 9); pg.addColorStop(0, '#fff6d0'); pg.addColorStop(1, '#a8741c'); cg.fillStyle = pg; cg.beginPath(); cg.arc(0, 0, 8, 0, 6.283); cg.fill();
       cg.restore(); }
     // göbek
     const durum = o.st ? o.st.cark.durum : '';
-    if (hazir(RES.zumrut)) {
+    if (window.HD) {   // bilgisayar göbeği: seçilebilir vektör tasarım (?gobek=a|b|c|d)
+      const guc = tutT != null ? gucSimdi() : 0, nb = 0.5 + 0.5 * Math.sin(simdi / (durum === 'don' ? 110 : 600)), parl = Math.min(1.4, 0.55 + 0.3 * nb + guc * 0.7 + (durum === 'don' ? 0.3 : 0));
+      hdGobek(GOBEK, parl, simdi);
+    } else if (hazir(RES.zumrut)) {
       cg.save(); cg.translate(CM, CM); cg.scale(0.68, 0.68); cg.translate(-CM, -CM);   // zümrüt küçültüldü
       // göbek: içinde ışık yanan zümrüt (basılı tutunca daha parlak, dönerken nabız)
       const guc = tutT != null ? gucSimdi() : 0, nb = 0.5 + 0.5 * Math.sin(simdi / (durum === 'don' ? 120 : 520)), parl = 0.55 + 0.3 * nb + guc * 0.6;
@@ -869,8 +915,8 @@ var OLCEK = 1;
     const el = $('tusAlan'); let h = '';
     if (o.faz === 'savas') {
       h = `<div id="yetler"></div>`;   // çevirme tuşu yok: çarka dokun ya da Boşluk (basılı tut, bırak)
-    } else if (o.faz === 'hazir') h = `<button class="ana yuvTus" id="bBasla" title="Dalgayı başlat (Enter)"><b>▶</b></button>`;
-    else if (o.faz === 'dukkan') h = `<button class="ana yuvTus" id="bHazir" title="Hazırım (Enter)"><b>▶</b></button>`;
+    } else if (o.faz === 'hazir') h = `<button class="ana yuvTus" id="bBasla" title="Dalgayı başlat (Enter)"><b>${window.HD ? 'START' : '▶'}</b></button>`;
+    else if (o.faz === 'dukkan') h = `<button class="ana yuvTus" id="bHazir" title="Hazırım (Enter)"><b>${window.HD ? 'START' : '▶'}</b></button>`;
     if (h === sonTus) return; sonTus = h; el.innerHTML = h;
     if ($('bDur')) $('bDur').addEventListener('pointerdown', ev => { ev.preventDefault(); bas(); });
     sonYet = ''; yetCiz();

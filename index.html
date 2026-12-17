@@ -606,7 +606,20 @@
   html.yetYan body.savasta #carkKutu { grid-row:2 / 4 !important; }
   html.yetYan body.savasta #yetler { width:100%; }
   html.yetYan body.savasta .yetBar, html.yetYan body.savasta .buffSatir { width:100%; }
+  /* bilgisayar: başlat tuşu — pürüzsüz yuvarlak, üstünde START */
+  html.hd button.yuvTus { width:150px !important; height:150px !important; border-radius:50% !important; padding:0 !important; margin:4px auto !important; border:4px solid #f2c14e !important;
+    background:radial-gradient(circle at 38% 30%, #ff7a5a 0%, #d0302a 30%, #8e1b24 62%, #4a0a10 100%) !important; box-shadow:0 0 0 4px #3a2006, 0 0 0 7px #c98a22, 0 10px 26px #000c, 0 0 34px #ff5a3a66, inset 0 -8px 18px #0008, inset 0 6px 12px #ffb09066 !important; animation:startNabiz 1.6s ease-in-out infinite; }
+  html.hd button.yuvTus::before, html.hd button.yuvTus::after { display:none !important; content:none !important; }
+  html.hd button.yuvTus b { display:block !important; font-size:30px !important; letter-spacing:.12em; color:#fff3d6 !important; text-shadow:0 3px 0 #4a0a10, 0 0 14px #ffcf6a !important; position:static !important; }
+  html.hd button.yuvTus:hover { transform:scale(1.06); filter:brightness(1.12); }
+  html.hd button.yuvTus:active { transform:scale(.96); }
+  @keyframes startNabiz { 50% { box-shadow:0 0 0 4px #3a2006, 0 0 0 7px #ffd27a, 0 10px 26px #000c, 0 0 54px #ff7a3aaa, inset 0 -8px 18px #0008, inset 0 6px 12px #ffb09066; } }
+  /* yazı tipi: başlık/düğme/rakam Cinzel Decorative, açıklamalar Cinzel */
+  html.hd, html.hd body { font-family:"Cinzel","Palatino Linotype",Georgia,serif !important; }
+  html.hd h2, html.hd h3, html.hd button, html.hd #ust b, html.hd .hmTus span, html.hd .hmKartD, html.hd .actUst, html.hd .kitapBaslik, html.hd #yetler::before, html.hd .yet small, html.hd .kart b { font-family:"Cinzel Decorative","Cinzel","Palatino Linotype",serif !important; }
+  html.hd .hmTus small, html.hd .hmKartA, html.hd .hmAltBar span { font-family:"Cinzel","Palatino Linotype",serif !important; }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="ekran">
@@ -636,9 +649,9 @@
 <div id="yukle"><img class="yLogoImg" src="img/logo.png?v=3" alt="Wheel Towers"><div class="yBar"><i></i></div><span>YÜKLENİYOR</span></div>
 <script src="js/ses.js?v=23"></script>
 <script src="js/cekirdek.js?v=29"></script>
-<script src="js/hd.js?v=5"></script>
+<script src="js/hd.js?v=6"></script>
 <script src="js/yetenek_efekt.js?v=3"></script>
-<script src="js/arayuz.js?v=85"></script>
+<script src="js/arayuz.js?v=88"></script>
 <script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
