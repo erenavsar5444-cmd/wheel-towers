@@ -116,7 +116,7 @@
     }
     const meydan = (document.documentElement.dataset.act || 'gece') === 'gece';   // çadıra bağlı ışıklar yalnız Ana Meydan haritasında
     // atlıkarınca: dönen ampul halkası
-    if (meydan) { const cx = 193, cy = 262, rx = 38, ry = 14, n = 18, ad = t / 140;
+    if (false) { const cx = 193, cy = 262, rx = 38, ry = 14, n = 18, ad = t / 140;
       for (let i = 0; i < n; i++) { const a = i / n * 6.283 + t / 900, x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry, on = (i + (ad | 0)) % 3 === 0;
         const gr = g.createRadialGradient(x, y, 0, x, y, on ? 7 : 4); gr.addColorStop(0, on ? 'rgba(255,245,200,.95)' : 'rgba(255,170,80,.45)'); gr.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gr; g.fillRect(x - 7, y - 7, 14, 14); } }
     // havai fişek: arada bir gökyüzünde patlar
@@ -127,7 +127,7 @@
     for (let i = FISEK.length - 1; i >= 0; i--) if (FISEK[i].t > 1.4) FISEK.splice(i, 1);
     g.globalCompositeOperation = 'source-over';
     // çadır tepelerinde dalgalanan flamalar
-    if (meydan) for (const [x, y, c] of [[60, 130, '#ff3d5a'], [290, 46, '#ffd23a'], [192, 228, '#3ad8ff'], [362, 322, '#ff3d5a'], [16, 342, '#7aff6a'], [50, 462, '#d06aff']]) {
+    if (meydan) for (const [x, y, c] of [[60, 130, '#ff3d5a'], [290, 46, '#ffd23a'], [362, 322, '#ff3d5a'], [16, 342, '#7aff6a'], [50, 462, '#d06aff']]) {
       const w = Math.sin(t / 160 + x) * 2.2;
       g.strokeStyle = '#3a2a1a'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 13); g.stroke();
       g.fillStyle = c; g.beginPath(); g.moveTo(x, y - 13); g.quadraticCurveTo(x + 6, y - 13 + w, x + 12, y - 10 + w * 1.4); g.quadraticCurveTo(x + 6, y - 8 + w, x, y - 7); g.closePath(); g.fill();

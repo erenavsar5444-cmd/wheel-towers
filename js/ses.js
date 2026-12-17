@@ -28,6 +28,7 @@
     seviye();
     cikis = efS;
     muzikBasla();
+    ['menu', 'dukkan', 'savas', 'boss'].forEach(kayitYukle); efYukle();
     return true;
   }
   function seviye() {
@@ -99,13 +100,19 @@
   };
   const ARALIK = { tik: 25, uzer: 40, ok: 45, alev: 90, buz: 90, top: 70, simsek: 60, olum: 40, altin: 50, kaya: 60, guc: 120, dusus: 120, afis: 300, kalp: 300 };
   // x: haritadaki konum (0–384) → stereo; perde her seferinde biraz oynar
+  // gerçek enstrüman efektleri (img/ses/ef_*.mp3); yüklenmeyen efekt eski sentezle çalar
+  const EF = {}, EF_AD = ['durdu', 'bos', 'altin', 'jackpot', 'zincir', 'yetenek', 'meteor', 'kaya', 'dusus', 'gok', 'kur', 'dalga', 'boss', 'zafer', 'yenilgi', 'olum', 'kacis'];
+  const EF_SES = { olum: 0.55, kur: 0.7, altin: 0.75, durdu: 0.8, zincir: 0.75, kacis: 0.8 };
+  function efYukle() { EF_AD.forEach(ad => { const y = 'img/ses/ef_' + ad + '.mp3', d = window.__D && window.__D[y];
+    fetch(d || y + '?v=1').then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(buf => { EF[ad] = buf; }).catch(() => {}); }); }
   function cal(ad, x) {
     if (!acik || !SES[ad] || !hazirla()) return;
     const n = performance.now(); if (son[ad] && n - son[ad] < (ARALIK[ad] || 0)) return; son[ad] = n;
     try {
       if (x != null && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-0.75, Math.min(0.75, (x / 384) * 1.5 - 0.75)); p.connect(efS); cikis = p; } else cikis = efS;
       perde = /^(tik|uzer|tikla|zafer|yenilgi|jackpot|zincir|dalga|kur|durdu)$/.test(ad) ? 1 : 0.93 + Math.random() * 0.14;
-      SES[ad]();
+      if (EF[ad]) { const k = ac.createBufferSource(), g = ac.createGain(); k.buffer = EF[ad]; k.playbackRate.value = perde; g.gain.value = EF_SES[ad] || 0.9; k.connect(g); g.connect(cikis); k.start(); }   // gerçek enstrüman örneği
+      else SES[ad]();
     } catch (e) { /* ses hatası oyunu durdurmasın */ }
     cikis = efS; perde = 1;
   }
@@ -247,10 +254,31 @@
       if (P.kara && bar % 2 === 1 && k === 8) ped(mf(kokN + 6), P.dur * 8, 0.03, gec, muzMix);   // triton gerilimi
     }
   }
+
+  // ================= KAYITLI MÜZİK: gerçek enstrümanlarla seslendirilmiş döngüler (img/ses/*.mp3) =================
+  const KAYIT = {}, KAYIT_YUK = {}, KAYIT_SURE = { menu: 60, dukkan: 3 * 32 * 60 / 138, savas: 32 * 4 * 60 / 150, boss: 32 * 4 * 60 / 164 };
+  let kaynak = null, kaynakG = null;
+  function kayitYukle(ad) {
+    if (KAYIT[ad] || KAYIT_YUK[ad] || !ac) return; KAYIT_YUK[ad] = 1;
+    const y = 'img/ses/' + ad + '.mp3', d = window.__D && window.__D[y];
+    fetch(d || y + '?v=1').then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(buf => { KAYIT[ad] = buf; if (parca === ad) kayitCal(ad); }).catch(() => { KAYIT_YUK[ad] = 0; });
+  }
+  function kayitDur(sure = 0.6) {
+    if (!kaynak) return; const t = ac.currentTime, k = kaynak, g = kaynakG;
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + sure); k.stop(t + sure + 0.05); kaynak = null;
+  }
+  function kayitCal(ad) {
+    const buf = KAYIT[ad]; if (!buf) return false;
+    kayitDur(); const t = ac.currentTime, s = ac.createBufferSource(), g = ac.createGain();
+    s.buffer = buf; s.loop = true; const bas = 0.026; s.loopStart = bas; s.loopEnd = Math.min(buf.duration, bas + KAYIT_SURE[ad]);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.6, t + 0.8); s.connect(g); g.connect(duck); s.start(t, bas);
+    kaynak = s; kaynakG = g; return true;
+  }
   function muzikBasla() {
     if (muzZam) return;
     muzZam = setInterval(() => {
       if (!ac || ac.state !== 'running' || !parca) return;
+      if (KAYIT[parca] || KAYIT_YUK[parca]) { sonraki = ac.currentTime + 0.05; return; }   // kayıtlı müzik varken sentez susar
       const P = PL[parca] || PARCA[parca], dur = P.dur || 60 / P.bpm / 4;
       if (sonraki < ac.currentTime) sonraki = ac.currentTime + 0.05;
       while (sonraki < ac.currentTime + 0.15) { try { (P.N ? adimLuna : adimCal)(P, adim, sonraki - ac.currentTime); } catch (e) { } adim++; sonraki += dur; }
@@ -265,6 +293,7 @@
     muzMix.gain.cancelScheduledValues(t); muzMix.gain.setValueAtTime(muzMix.gain.value, t); muzMix.gain.linearRampToValueAtTime(0, t + 0.45);
     gecisZam = setTimeout(() => {
       parca = istenen; adim = 0; sonraki = ac.currentTime + 0.05;
+      kayitDur(0.3); if (parca) { kayitYukle(parca); kayitCal(parca); }
       const t2 = ac.currentTime; muzMix.gain.cancelScheduledValues(t2); muzMix.gain.setValueAtTime(0, t2); muzMix.gain.linearRampToValueAtTime(1, t2 + 0.8);
     }, 470);
   }

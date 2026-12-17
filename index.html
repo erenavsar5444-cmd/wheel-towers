@@ -777,6 +777,15 @@
   }
   html.hd body { animation:neonHepsi 4s linear infinite; }
   html.hd body *:not(canvas):not(img):not(svg) { text-shadow:inherit !important; }
+  /* çark sonucu: çarkın ÜSTÜNDE, iki yanında dilim simgesi; çark biraz aşağı iner */
+  html.hd #carkKutu #carkYazi { order:-1; position:relative !important; display:flex !important; align-items:center; justify-content:center; gap:14px; min-height:64px; margin:6px 0 4px; font-size:30px !important; max-width:none !important; left:auto !important; top:auto !important; }
+  html.hd #carkKutu #carkYazi img { width:58px; height:58px; object-fit:contain; filter:drop-shadow(0 0 8px #ffd27a) drop-shadow(0 3px 4px #000); }
+  /* BÜTÜNLÜK: bütün ekran aynı ışık altında — sıcak ton, kenar kararması, ince film greni (her şey tek sahne gibi) */
+  html.hd body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:9000;
+    background:radial-gradient(ellipse at 50% 45%, rgba(255,190,120,.06) 0%, rgba(0,0,0,0) 45%, rgba(10,2,14,.38) 100%); mix-blend-mode:multiply; }
+  html.hd::after { content:''; position:fixed; inset:-50%; pointer-events:none; z-index:9001; background:url(img/hd/gren.png) repeat; opacity:.07; mix-blend-mode:overlay; animation:gren .9s steps(4) infinite; }
+  @keyframes gren { 0% { transform:translate(0,0); } 25% { transform:translate(-7%,4%); } 50% { transform:translate(5%,-6%); } 75% { transform:translate(-3%,8%); } 100% { transform:translate(0,0); } }
+  html.hd #harita #tuval, html.hd #carkKutu > canvas#cark { filter:saturate(1.06) contrast(1.04); }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet">
 </head>
@@ -806,12 +815,12 @@
 <div id="ortu"></div>
 <div id="dondur"><div class="tel"></div><b>Telefonu yatay çevir</b><button id="bDikey">Dikey devam et</button></div><div id="tt"></div><div id="gecis"></div>
 <div id="yukle"><img class="yLogoImg" src="img/logo.png?v=3" alt="Wheel Towers"><div class="yBar"><i></i></div><span>YÜKLENİYOR</span></div>
-<script src="js/ses.js?v=24"></script>
+<script src="js/ses.js?v=26"></script>
 <script src="js/cekirdek.js?v=30"></script>
-<script src="js/hd.js?v=15"></script>
+<script src="js/hd.js?v=16"></script>
 <script src="js/yetenek_efekt.js?v=3"></script>
 <script src="js/carkcanli.js?v=2"></script>
-<script src="js/arayuz.js?v=111"></script>
+<script src="js/arayuz.js?v=113"></script>
 <script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

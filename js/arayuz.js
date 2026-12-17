@@ -39,7 +39,7 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 33;
+  const SURUM = 34;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].forEach(a => yukle(a, `img/${a}.png`));
@@ -360,6 +360,7 @@ var OLCEK = 1;
         else if (s.tur === 'altin') { el.textContent = `+${s.altin} ALTIN` + (s.zincir > 1 ? `  ZİNCİR ×${s.zincir}` : ''); el.className = 'zincir'; }
         else if (s.tur === 'hepsi') { el.textContent = 'JACKPOT! BÜTÜN KULELER'; el.className = 'jack'; sarsinti = 8; }
         else { el.textContent = (s.kilit ? 'KİLİT ' : '') + DIL_AD[s.tur] + (s.cifte ? ' ×2' : '') + (s.zincir > 1 ? `  ZİNCİR ×${s.zincir}!` : '') + (s.atis ? '' : CK.DILIM[s.tur] && CK.DILIM[s.tur].buyu ? '' : '  —'); el.className = s.zincir > 1 || s.cifte || s.kilit ? 'zincir' : ''; if (s.zincir > 2) sarsinti = 4; }
+        { const r = dilimResim(s.tur), y = el.textContent; el.innerHTML = (r ? `<img src="${r}?v=${SURUM}" alt="">` : '') + `<span>${y}</span>` + (r ? `<img src="${r}?v=${SURUM}" alt="">` : ''); }   // yazının iki yanında o dilimin simgesi
         yaziPatlat(el); yetCiz();
         carkParla = performance.now();
       } else if (ev.tip === 'ok') { ses('ok', ev.x); const burc = false && window.HD && CK.YUVA[ev.yuva][1] > HH - 180; if (burc) balAci[ev.yuva] = Math.atan2(ev.y - 12 - (CK.YUVA[ev.yuva][1] - 14), ev.x - CK.YUVA[ev.yuva][0]); ef({ tip: 'ok', x0: CK.YUVA[ev.yuva][0], y0: CK.YUVA[ev.yuva][1] - (burc ? 14 : 26), x: ev.x, y: ev.y - 12, sure: 220 }); ef({ tip: 'pat', x: ev.x, y: ev.y - 12, n: 5, pal: PAL_ALTIN, hiz: 50, omur: 0.25, b: 2, sure: 200, gec: 210 }); }
@@ -468,7 +469,8 @@ var OLCEK = 1;
       if (false && window.HD && k && y > HH - 180) continue;   // kale burcundaki kuleler kale önünden sonra çizilir
       if (secYuva === i) { g.strokeStyle = '#f2c14e'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, k ? (CK.KULE[k.tur].menzil * CK.menzilK(o)) : 40, 0, Math.PI * 2); g.stroke(); g.fillStyle = 'rgba(242,193,78,.08)'; g.fill(); }
       if (!k) {
-        if (hazir(RES.yuva)) g.drawImage(RES.yuva, x - 18, y - 10, 36, 28); else { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y + 4, 18, 10, 0, 0, Math.PI * 2); g.fill(); }
+        if (window.HD && KAIDE_BOYALI[isikTema]) { const n = 0.35 + 0.25 * Math.sin(simdi / 420 + i); const pg = g.createRadialGradient(x, y + 4, 2, x, y + 4, 20); pg.addColorStop(0, `rgba(255,220,140,${dukkan ? n : n * 0.4})`); pg.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = pg; g.beginPath(); g.ellipse(x, y + 4, 20, 12, 0, 0, Math.PI * 2); g.fill(); }   // kaide haritaya boyalı: sadece hafif ışık
+        else if (hazir(RES.yuva)) g.drawImage(RES.yuva, x - 18, y - 10, 36, 28); else { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y + 4, 18, 10, 0, 0, Math.PI * 2); g.fill(); }
         if (dukkan) { g.fillStyle = 'rgba(255,240,200,' + (0.5 + 0.3 * Math.sin(simdi / 300)) + ')'; g.font = 'bold 14px "Pixelify Sans", monospace'; g.textAlign = 'center'; g.fillText('+', x, y + 8); }
         continue;
       }
@@ -602,6 +604,7 @@ var OLCEK = 1;
     g.restore();
   }
   function yolCiz() { g.beginPath(); CK.YOL.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); }
+  const KAIDE_BOYALI = { gece: true };   // kule kaideleri harita resmine boyanmış Act'ler
   const OYUN_TEMPO = 0.75;   // bütün oyun saati yavaşlatıldı (düşman da kule de) → denge aynı, oyun daha sakin
   // bacak düzeni: kalça yüksekliği (resmin üstünden oran), bacak dilimleri [x0, x1, faz], adım boyu (yol birimi), salınım açısı
   const BACAK = {   // lunapark canavarları: soytarı cüce, atlıkarınca atı, sirk pehlivanı, dev palyaço, hayalet sunucu
