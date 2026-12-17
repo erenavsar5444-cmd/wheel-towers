@@ -765,6 +765,8 @@
   html.hd #harita #tuval { position:absolute !important; left:0; top:calc(-24 / 530 * 100%); width:100% !important; height:auto !important; aspect-ratio:384/654; }
   html.hd #carkKutu { padding:2px !important; }
   html.yetYan body.savasta #ekran #tusAlan { margin:0 !important; justify-self:stretch !important; width:auto !important; max-width:100% !important; box-sizing:border-box !important; }
+  /* dokunmatik (tablet + telefon): klavye kısayol etiketleri (1-5, A S D F, B) görünmesin */
+  @media (pointer: coarse) { #tusAlan kbd, .yetBar kbd, .buffSatir kbd, .kitapTus kbd, .yetSatir kbd, .yet kbd, .barYuva kbd { display:none !important; } }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet">
 </head>
