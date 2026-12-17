@@ -14,6 +14,24 @@ var OLCEK = 1;
     const yy = (location.search.match(/[?&]yet=(yan|alt)/) || [])[1] || localStorage.getItem('ck_yetYer') || 'yan';
     document.documentElement.classList.add(yy === 'alt' ? 'yetAlt' : 'yetYan');
   }
+  if (window.HD) {   // bilgisayar: çark arka fonu — renkli lunapark ampulleri, rastgele kırpışır + dalga geçer; çark dönerken hızlanır
+    const kk = document.getElementById('carkKutu'), ac = document.createElement('canvas'); ac.className = 'carkFon'; kk.insertBefore(ac, kk.firstChild);
+    const ax = ac.getContext('2d'), RENKLER = [[255, 70, 70], [255, 200, 60], [80, 220, 255], [255, 90, 220], [110, 255, 120], [255, 255, 235], [170, 110, 255]];
+    let AMP = [], aw = 0, ah = 0, sonK = 0;
+    const kur = () => { aw = ac.width = ac.clientWidth; ah = ac.height = ac.clientHeight; AMP = []; const A = 34; for (let y = A / 2; y < ah; y += A) for (let x = A / 2 + ((y / A | 0) % 2) * A / 2; x < aw; x += A) AMP.push({ x, y, r: RENKLER[Math.random() * RENKLER.length | 0], f: Math.random() * 6.283, h: 0.6 + Math.random() * 1.8 }); };
+    const ciz2 = t => { requestAnimationFrame(ciz2); if (t - sonK < 33) return; sonK = t;
+      if (!ac.clientWidth) return; if (ac.clientWidth !== aw || ac.clientHeight !== ah) kur();
+      const don = window.__carkDon ? 1 : 0, hz = don ? 3.2 : 1, cx = aw / 2, cy = ah / 2, R = Math.min(aw, ah) * 0.5;
+      ax.clearRect(0, 0, aw, ah);
+      for (const b of AMP) {
+        const d = Math.hypot(b.x - cx, b.y - cy), dalga = 0.5 + 0.5 * Math.sin(d / 38 - t / 1000 * 3.2 * hz), kirp = 0.5 + 0.5 * Math.sin(t / 1000 * b.h * 2.4 * hz + b.f);
+        let a = (0.12 + 0.88 * Math.pow(kirp, 3)) * (0.35 + 0.65 * dalga); if (d < R * 0.92) a *= 0.35;
+        const [r, g, bb] = b.r;
+        ax.fillStyle = `rgba(${r * 0.25 | 0},${g * 0.25 | 0},${bb * 0.25 | 0},.9)`; ax.beginPath(); ax.arc(b.x, b.y, 4.2, 0, 6.283); ax.fill();
+        if (a > 0.08) { const gr = ax.createRadialGradient(b.x, b.y, 0, b.x, b.y, 14); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(0.22, `rgba(${r},${g},${bb},${a})`); gr.addColorStop(1, `rgba(${r},${g},${bb},0)`); ax.fillStyle = gr; ax.beginPath(); ax.arc(b.x, b.y, 14, 0, 6.283); ax.fill(); }
+      } };
+    requestAnimationFrame(ciz2);
+  }
   let o = null, hiz = 1, secTeklif = null, silModu = false, secYuva = null, enIyi = +(localStorage.getItem('ck_enIyi') || 0);
   const gunluk = [];
   let ogretici = !localStorage.getItem('ck_ogr'), baslikAcik = true;
@@ -750,7 +768,7 @@ var OLCEK = 1;
     // alev halkası (çerçeve resmi, üstteki alev = iğne)
     if (hazir(RES.cark_bant) && hazir(RES.cark_sabit)) {
       // rün bandı içten içe döner (çark dönerken hızlanır), sabit kısım üstte; mor ışık nabız gibi atar
-      const cd = o.st && o.st.cark && o.st.cark.durum === 'don';
+      const cd = o.st && o.st.cark && o.st.cark.durum === 'don'; window.__carkDon = cd;
       bantAci += (cd ? 0.035 : 0.004); const adim = Math.round(bantAci * 96 / (Math.PI * 2)) * Math.PI * 2 / 96;
       // mavi alevler: sabit kopya + satır satır dalgalanan, yukarı yalazlanan kopya
       if (MAVI_ALEV && hazir(RES.cark_alev)) {
