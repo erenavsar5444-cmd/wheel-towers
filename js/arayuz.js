@@ -5,6 +5,7 @@ var OLCEK = 1;
   const $ = id => document.getElementById(id);
   const tuval = $('tuval'), g = tuval.getContext('2d');
   const carkT = $('cark'), cg = carkT.getContext('2d');
+  const IMG = window.HD ? 'img/hd/' : 'img/';   // HD: kule, yetenek ve büyü simgelerinin ince pikselli sürümleri
   const OL = window.HD ? 2 : 1, HH = window.HD ? 654 : 594;   // HD: bilgisayarda 2x tuval + altta büyük kale
   if (window.HD) { const tv = document.getElementById('tuval'); tv.width = 384 * OL; tv.height = HH * OL; carkT.width = carkT.height = 600; }
   g.imageSmoothingEnabled = false;
@@ -20,6 +21,7 @@ var OLCEK = 1;
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].forEach(a => yukle(a, `img/${a}.png`));
   if (window.HD) { yukle('cark_bant', 'img/hd/cark_bant.png'); yukle('cark_sabit', 'img/hd/cark_sabit.png'); yukle('zumrut', 'img/hd/zumrut.png'); }
+  if (window.HD) ['kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi'].forEach(a => yukle(a, 'img/hd/' + a + '.png'));
   if (window.HD) { yukle('kale_on', 'img/hd/kale_on.png'); yukle('balista', 'img/hd/balista.png'); const z = yukle('zemin_hd', 'img/hd/zemin.png'); z.onload = () => window.hdIsikBul(z, 384, HH); }
   ['ok', 'tas'].forEach(a => yukle('m_' + a, `img/mermi/${a}.png`));
   yukle('altin', 'img/ikon/altin.png'); yukle('bos', 'img/ikon/bos.png');
@@ -246,7 +248,7 @@ var OLCEK = 1;
         if (ates) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = tq * 0.6; g.fillStyle = '#ffd27a'; g.beginPath(); g.arc(x + Math.cos(k.aci) * 22, y - 14 + Math.sin(k.aci) * 22, 5, 0, 6.283); g.fill(); g.restore(); }
       } else {
         const img = RES['kule_' + k.tur];
-        if (hazir(img)) { let w = 50 + (k.sev - 1) * 5, h = w * img.naturalHeight / img.naturalWidth; if (h > 66) { h = 66; w = h * img.naturalWidth / img.naturalHeight; } w *= 1 + 0.1 * tq; h *= 1 - 0.12 * tq; g.drawImage(img, x - w / 2, y - h, w, h); }
+        if (hazir(img)) { g.imageSmoothingEnabled = !!window.HD; let w = 50 + (k.sev - 1) * 5, h = w * img.naturalHeight / img.naturalWidth; if (h > 66) { h = 66; w = h * img.naturalWidth / img.naturalHeight; } w *= 1 + 0.1 * tq; h *= 1 - 0.12 * tq; g.drawImage(img, x - w / 2, y - h, w, h); g.imageSmoothingEnabled = false; }
       }
       if (k.sev > 1) { g.fillStyle = '#f2c14e'; g.font = 'bold 10px "Pixelify Sans", monospace'; g.textAlign = 'center'; g.fillText('★'.repeat(Math.min(5, k.sev)), x, y + 8); }
     });
@@ -445,7 +447,7 @@ var OLCEK = 1;
       const dq = Math.min(1, (simdi - k.kurT) / 380), dus = dq < 1 ? -Math.pow(1 - dq, 2) * 90 : 0;
       if (dq >= 1 && !k.indi) { k.indi = true; if (simdi - k.kurT < 1200) { parcaSac(x, y + 6, 10, ['#6b6f80', '#4a4e5e', '#8a8ea0'], 50); sarsinti = Math.max(sarsinti, 2); } }
       const tq = ates ? 1 - (simdi - k.atesT) / 180 : 0;
-      if (hazir(img)) { let w = 44 + (k.sev - 1) * 5, h = w * img.naturalHeight / img.naturalWidth; if (h > 62 + (k.sev - 1) * 6) { h = 62 + (k.sev - 1) * 6; w = h * img.naturalWidth / img.naturalHeight; } w *= 1 + 0.1 * tq; h *= 1 - 0.12 * tq; g.drawImage(img, x - w / 2, y + 10 - h + dus, w, h); }
+      if (hazir(img)) { g.imageSmoothingEnabled = !!window.HD; let w = 44 + (k.sev - 1) * 5, h = w * img.naturalHeight / img.naturalWidth; if (h > 62 + (k.sev - 1) * 6) { h = 62 + (k.sev - 1) * 6; w = h * img.naturalWidth / img.naturalHeight; } w *= 1 + 0.1 * tq; h *= 1 - 0.12 * tq; g.drawImage(img, x - w / 2, y + 10 - h + dus, w, h); g.imageSmoothingEnabled = false; }
       else { g.fillStyle = RENK[k.tur]; g.fillRect(x - 14, y - 30, 28, 36); }
       if (k.tur === 'alev' && dq >= 1) {
         const ust = y - 34 - (k.sev - 1) * 3;
@@ -621,7 +623,7 @@ var OLCEK = 1;
       const am = (a0 + a1) / 2, r = ic * 0.6;
       const img = tur === 'altin' ? RES.altin : tur === 'bos' ? null : tur === 'hepsi' ? RES.b_hepsi : CK.DILIM[tur] && CK.DILIM[tur].buyu ? RES['b_' + tur] : RES['kule_' + tur];
       const kut = Math.min(150, 2 * r * Math.sin(Math.PI / n) * 0.9, ic * 0.62);
-      if (img && hazir(img)) { const k = Math.min(kut / img.naturalWidth, kut / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k; cg.drawImage(img, CM + Math.cos(am) * r - w / 2, CM + Math.sin(am) * r - h / 2, w, h); }
+      if (img && hazir(img)) { const k = Math.min(kut / img.naturalWidth, kut / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k; cg.imageSmoothingEnabled = !!window.HD; cg.drawImage(img, CM + Math.cos(am) * r - w / 2, CM + Math.sin(am) * r - h / 2, w, h); cg.imageSmoothingEnabled = false; }
     }
     // dilim sınırları: altın ışık çizgileri (nabız gibi atar, üzerlerinde ışık akar)
     { const nab = 0.6 + 0.4 * Math.sin(simdi / 380);
@@ -771,8 +773,7 @@ var OLCEK = 1;
   function tusCiz() {
     const el = $('tusAlan'); let h = '';
     if (o.faz === 'savas') {
-      const d = o.st.cark.durum;
-      h = `<button class="ana yuvTus" id="bDur" title="Basılı tut, bırak (Boşluk)" ${d !== 'hazir' ? 'disabled' : ''}>${d === 'hazir' ? '<b>◉</b>' : d === 'don' ? '<b class="donen">◎</b>' : '<b>✦</b>'}</button><div id="yetler"></div>`;
+      h = `<div id="yetler"></div>`;   // çevirme tuşu yok: çarka dokun ya da Boşluk (basılı tut, bırak)
     } else if (o.faz === 'hazir') h = `<button class="ana yuvTus" id="bBasla" title="Dalgayı başlat (Enter)"><b>▶</b></button>`;
     else if (o.faz === 'dukkan') h = `<button class="ana yuvTus" id="bHazir" title="Hazırım (Enter)"><b>▶</b></button>`;
     if (h === sonTus) return; sonTus = h; el.innerHTML = h;
@@ -805,9 +806,9 @@ var OLCEK = 1;
   }
   function yetTus(ad, tus, sinif) {
     const Y = CK.YETENEK[ad];
-    if (!CK.yetenekAcik(o, ad)) return `<button class="yet ${sinif} kilitli" data-surukle="${ad}" title="${Y.ad}: ${Y.acik} (${Y.acilis}. dalgada açılır)"><img src="img/y_${ad}.png?v=${SURUM}" alt=""><kbd>${tus}</kbd><small>D${Y.acilis}</small></button>`;
+    if (!CK.yetenekAcik(o, ad)) return `<button class="yet ${sinif} kilitli" data-surukle="${ad}" title="${Y.ad}: ${Y.acik} (${Y.acilis}. dalgada açılır)"><img src="${IMG}y_${ad}.png?v=${SURUM}" alt=""><kbd>${tus}</kbd><small>D${Y.acilis}</small></button>`;
     const durum = yetDurum(ad), aktif = !!durum;
-    return `<button class="yet ${sinif}${aktif ? ' aktif' : ''}${o.guc < Y.guc && !aktif ? ' yetmez' : ''}" data-yet="${ad}" data-surukle="${ad}" title="${Y.ad} (${Y.guc} güç): ${Y.acik}"><img src="img/y_${ad}.png?v=${SURUM}" alt=""><kbd>${tus}</kbd><small>${aktif ? durum : Y.guc}</small></button>`;
+    return `<button class="yet ${sinif}${aktif ? ' aktif' : ''}${o.guc < Y.guc && !aktif ? ' yetmez' : ''}" data-yet="${ad}" data-surukle="${ad}" title="${Y.ad} (${Y.guc} güç): ${Y.acik}"><img src="${IMG}y_${ad}.png?v=${SURUM}" alt=""><kbd>${tus}</kbd><small>${aktif ? durum : Y.guc}</small></button>`;
   }
   function yetCizHD(el) {
     let h = '<div class="yetBar">';
@@ -823,7 +824,7 @@ var OLCEK = 1;
         if (j === 0) h += `<div class="sayfa"><div class="kitapBaslik">Büyü Kitabı</div><div class="sayfaIc">`;
         if (j === yarim) h += `</div></div><div class="sayfa"><div class="kitapBaslik alt">${kitapSec ? CK.YETENEK[kitapSec].ad + ' → bir yuvaya tıkla' : 'büyüyü seç ya da yuvaya sürükle'}</div><div class="sayfaIc">`;
         const Y = CK.YETENEK[ad], ac = CK.yetenekAcik(o, ad), yer = bar.indexOf(ad);
-        h += `<button class="kitapYet${kitapSec === ad ? ' sec' : ''}${ac ? '' : ' kilitli'}" draggable="true" data-kitap="${ad}" title="${Y.ad} (${Y.guc} güç): ${Y.acik}"><img src="img/y_${ad}.png?v=${SURUM}" alt="" draggable="false"><b>${Y.ad}</b><small>${ac ? Y.guc + ' güç' : Y.acilis + '. dalga'}${yer >= 0 ? ' · [' + (yer + 1) + ']' : ''}</small></button>`;
+        h += `<button class="kitapYet${kitapSec === ad ? ' sec' : ''}${ac ? '' : ' kilitli'}" draggable="true" data-kitap="${ad}" title="${Y.ad} (${Y.guc} güç): ${Y.acik}"><img src="${IMG}y_${ad}.png?v=${SURUM}" alt="" draggable="false"><b>${Y.ad}</b><small>${ac ? Y.guc + ' güç' : Y.acilis + '. dalga'}${yer >= 0 ? ' · [' + (yer + 1) + ']' : ''}</small></button>`;
       });
       h += '</div></div></div></div>';
     }
@@ -851,7 +852,7 @@ var OLCEK = 1;
     let h = `<div class="gucBar"><i style="width:${o.guc}%"></i><span>GÜÇ ${Math.floor(o.guc)}</span></div><div class="yetSatir">`;
     Object.keys(CK.YETENEK).forEach((ad, i) => {
       const Y = CK.YETENEK[ad], ac = CK.yetenekAcik(o, ad);
-      if (!ac) { h += `<button class="yet kilitli" disabled title="${Y.ad}: ${Y.acik} (${Y.acilis}. dalgada açılır)"><img src="img/y_${ad}.png?v=${SURUM}" alt=""><kbd>${YET_AD[i]}</kbd><small>D${Y.acilis}</small></button>`; return; }
+      if (!ac) { h += `<button class="yet kilitli" disabled title="${Y.ad}: ${Y.acik} (${Y.acilis}. dalgada açılır)"><img src="${IMG}y_${ad}.png?v=${SURUM}" alt=""><kbd>${YET_AD[i]}</kbd><small>D${Y.acilis}</small></button>`; return; }
       const st = o.st, sn = t => Math.ceil(t) + ' sn';
       const durum = ad === 'kilit' && st.kilit > 0 ? st.kilit + ' hak kaldı'
         : ad === 'cifte' && st.cifteT > 0 ? sn(st.cifteT)
@@ -860,13 +861,13 @@ var OLCEK = 1;
         : ad === 'meteor' && st.yagmur && st.yagmur.length ? st.yagmur.length + ' meteor'
         : hedefYet === ad ? 'haritaya dokun' : '';
       const aktif = !!durum;
-      h += `<button class="yet${aktif ? ' aktif' : ''}" data-yet="${ad}" ${o.guc < Y.guc && !aktif ? 'disabled' : ''} title="${Y.ad}: ${Y.acik}"><img src="img/y_${ad}.png?v=${SURUM}" alt=""><kbd>${YET_AD[i]}</kbd><small>${aktif ? durum : Y.guc}</small></button>`;
+      h += `<button class="yet${aktif ? ' aktif' : ''}" data-yet="${ad}" ${o.guc < Y.guc && !aktif ? 'disabled' : ''} title="${Y.ad}: ${Y.acik}"><img src="${IMG}y_${ad}.png?v=${SURUM}" alt=""><kbd>${YET_AD[i]}</kbd><small>${aktif ? durum : Y.guc}</small></button>`;
     });
     h += '</div>';
     if (h === sonYet) return; sonYet = h; el.innerHTML = h;
     el.querySelectorAll('[data-yet]').forEach(b => b.onclick = () => yetenekTik(b.dataset.yet));
   }
-  const dilimResim = t => t === 'altin' ? 'img/ikon/altin.png' : t === 'bos' ? '' : t === 'hepsi' ? 'img/b_hepsi.png' : CK.DILIM[t] && CK.DILIM[t].buyu ? `img/b_${t}.png` : `img/kule_${t}.png`;
+  const dilimResim = t => t === 'altin' ? 'img/ikon/altin.png' : t === 'bos' ? '' : t === 'hepsi' ? IMG + 'b_hepsi.png' : CK.DILIM[t] && CK.DILIM[t].buyu ? `${IMG}b_${t}.png` : `${IMG}kule_${t}.png`;
   const dusmanIkon = t => `<img src="img/ikon/${TABAN[t] || t}.png" alt=""${TFILTRE[t] ? ` style="filter:${TFILTRE[t]}${t === 'kalkan' ? ' drop-shadow(0 0 3px #8fe4ff)' : t === 'saman' ? ' drop-shadow(0 0 3px #6f6)' : ''}"` : ''}>`;
   let savasPanelT = 0;
   function savasPanel(zorla) {
@@ -893,7 +894,7 @@ var OLCEK = 1;
         const k = o.kuleler[secYuva];
         if (!k) {
           h += `<div class="bas"><h3>KULE KUR</h3><button class="kucuk" id="bKapat">✕</button></div><div class="kgrid">` + Object.keys(CK.KULE).map(t => {
-            const f = CK.kurFiyati(o, t); return `<div class="kart mini${o.altin < f ? ' pahali' : ''}" data-kur="${t}" data-ac="${CK.KULE[t].ad}: ${CK.KULE[t].acik}"><div class="yuvarlak kucukY"><img src="img/kule_${t}.png?v=${SURUM}" alt=""></div><div class="fiyat">${f}</div></div>`;
+            const f = CK.kurFiyati(o, t); return `<div class="kart mini${o.altin < f ? ' pahali' : ''}" data-kur="${t}" data-ac="${CK.KULE[t].ad}: ${CK.KULE[t].acik}"><div class="yuvarlak kucukY"><img src="${IMG}kule_${t}.png?v=${SURUM}" alt=""></div><div class="fiyat">${f}</div></div>`;
           }).join('') + `</div><div class="ipucu detay" id="pDetay"></div>`;
         } else {
           const f = CK.yukseltFiyati(k, o), K = CK.KULE[k.tur];
@@ -933,7 +934,7 @@ var OLCEK = 1;
     } else if (o.faz === 'act') {
       el.className = 'acik';
       const a = CK.actNo(o.dalga - 1), sahip = (o.actOdul || []);
-      const ik = k => k.startsWith('usta_') ? `<img src="img/kule_${k.slice(5)}.png" alt="">` : '<i>' + ({ menzil: '◎', kale: '♜', genis: '◔', guc: 'ϟ', buyu: '✦' }[k] || '★') + '</i>';
+      const ik = k => k.startsWith('usta_') ? `<img src="${IMG}kule_${k.slice(5)}.png" alt="">` : '<i>' + ({ menzil: '◎', kale: '♜', genis: '◔', guc: 'ϟ', buyu: '✦' }[k] || '★') + '</i>';
       el.innerHTML = `<div class="pencere actOdul"><div class="actUst">ACT ${ROMA(a)} TAMAMLANDI</div><h2>ACT ÖDÜLÜ</h2><div class="ipucu">Kalıcı bir güç seç. Sırada <b>ACT ${ROMA(a + 1)}</b> var: düşmanlar daha da güçleniyor${a === 1 ? ' ve <b>Kalkanlı Orklar</b> geliyor' : a === 2 ? ' ve <b>Şamanlar</b> geliyor' : a === 3 ? ' ve <b>Bölünen Devler</b> geliyor' : ''}.</div><div class="actKartlar">` +
         o.actTeklif.map(k => { const A = CK.ACT_ODUL[k], n = sahip.filter(x => x === k).length; return `<button class="actKart" data-ao="${k}">${ik(k)}<b>${A.ad}${n ? ' II' : ''}</b><span>${A.acik}</span></button>`; }).join('') + '</div>' +
         (sahip.length ? `<div class="ipucu actSahip">Sahip olduklarım: ${sahip.map(k => CK.ACT_ODUL[k].ad).join(' · ')}</div>` : '') + '</div>';
@@ -1016,7 +1017,7 @@ var OLCEK = 1;
     if (!k) {
       const L = Object.keys(CK.KULE);
       L.forEach((t, i) => { const a = -Math.PI / 2 + i * Math.PI * 2 / L.length, f = CK.kurFiyati(o, t);
-        h += `<button class="yBtn${o.altin < f ? ' pahali' : ''}" data-ykur="${t}" style="${yer(a, R)}" title="${CK.KULE[t].ad}: ${CK.KULE[t].acik}"><img src="img/kule_${t}.png?v=${SURUM}" alt=""><span class="yF">${f}</span></button>`; });
+        h += `<button class="yBtn${o.altin < f ? ' pahali' : ''}" data-ykur="${t}" style="${yer(a, R)}" title="${CK.KULE[t].ad}: ${CK.KULE[t].acik}"><img src="${IMG}kule_${t}.png?v=${SURUM}" alt=""><span class="yF">${f}</span></button>`; });
     } else {
       const f = CK.yukseltFiyati(k, o);
       h += `<button class="yBtn yYuk${!f || o.altin < f ? ' pahali' : ''}" data-yis="yuk" style="${yer(-Math.PI / 2, R)}" title="Güçlendir"><b>${f ? '★' + (k.sev + 1) : 'MAX'}</b>${f ? `<span class="yF">${f}</span>` : ''}</button>`;

@@ -349,6 +349,12 @@
     #ust > span { font-size:13px !important; text-shadow:2px 2px 0 #000; } #ust > span b { font-size:19px !important; }
     #ust button { font-size:11px !important; padding:4px 8px !important; }
   }
+  /* yatay telefon, savaş: çevirme tuşu yok; çark kutunun tam ortasında, yetenekler sağ kenarda */
+  @media (orientation: landscape) and (max-height: 520px) {
+    body.savasta #carkKutu { justify-content:center !important; padding-right:104px !important; }
+    body.savasta #cark { max-width:calc(100% - 100px) !important; }   /* sağdaki yetenek sütununa değmesin */
+    body.savasta #tusAlan { position:absolute; right:10px; top:0; bottom:0; display:flex !important; flex-direction:column; justify-content:center; z-index:2; }
+  }
   @keyframes dukNabiz { 0%,100% { filter:none; } 50% { filter:brightness(1.4) drop-shadow(0 0 6px #f2c14e); } }
   /* bilgisayar HD: harita altta büyük kale için daha uzun */
   html.hd #harita { aspect-ratio:384/654 !important; }
@@ -468,6 +474,8 @@
   html.hd #panel .dgrid .kart { min-width:0; }
   html.hd #cark { image-rendering:pixelated; width:min(100%, calc(var(--H,100vh) - 330px)) !important; }
   html.hd body.savasta #cark { width:min(100%, calc(var(--H,100vh) - 420px)) !important; }
+  /* HD: ince pikselli simgeler yumuşak küçülsün */
+  html.hd .yet img, html.hd .kitapYet img, html.hd .kart img, html.hd .yBtn img, html.hd .actKart img, html.hd .yuvarlak img { image-rendering:auto !important; }
 </style>
 </head>
 <body>
@@ -500,7 +508,7 @@
 <script src="js/cekirdek.js?v=29"></script>
 <script src="js/hd.js?v=4"></script>
 <script src="js/yetenek_efekt.js?v=3"></script>
-<script src="js/arayuz.js?v=78"></script>
+<script src="js/arayuz.js?v=80"></script>
 <script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
