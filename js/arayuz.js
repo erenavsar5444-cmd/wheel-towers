@@ -39,7 +39,7 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 31;
+  const SURUM = 32;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].forEach(a => yukle(a, `img/${a}.png`));
@@ -58,7 +58,7 @@ var OLCEK = 1;
   const TFILTRE = { kalkan: 'hue-rotate(170deg) saturate(1.3) brightness(1.1)', saman: 'hue-rotate(235deg) saturate(1.7) brightness(1.15)', bolunen: 'hue-rotate(75deg) saturate(1.8) brightness(.95) contrast(1.15)' };
   const animAl = t => ANIM[TABAN[t] || t];
   // HD düşman sprite'ları: yükseklik (oyun pikseli), eski kare boyuyla aynı
-  const HDD = {}, HDD_BOY = { goblin: 36, kurt: 32, ork: 44, trol: 104, lich: 84, ejder: 88 };
+  const HDD = {}, HDD_BOY = { goblin: 38, kurt: 40, ork: 46, trol: 100, lich: 70, ejder: 80 };
   if (window.HD) Object.keys(HDD_BOY).forEach(t => { HDD[t] = yukle('d_' + t, 'img/hd/d_' + t + '.png'); });
   const hdDusman = t => { const b = TABAN[t] || t, i = HDD[b]; return i && hazir(i) ? { i, b, h: HDD_BOY[b] * (t === 'bolunen' ? 1.2 : 1) } : null; };
   const YOL_GOMULU = true;   // gece haritası: patika zemin resmine işli
@@ -210,7 +210,7 @@ var OLCEK = 1;
     g.fillStyle = '#fff6c8'; g.fillRect(x - 5 * b, y + 2 * b, 2 * b, 2 * b);
   }
   const ses = (ad, x) => { if (window.SES) SES.cal(ad, x); };
-  const PARCA_RENK = { goblin: '#7cc35a', kurt: '#9aa3b5', ork: '#6f8a3a', trol: '#8c8c96', lich: '#b48ef0', ejder: '#5a4a7a' };
+  const PARCA_RENK = { goblin: '#d8283a', kurt: '#f2e6c8', ork: '#c8283a', trol: '#ff7a2a', lich: '#8a3ac8', ejder: '#e8402a' };
   function parcaSac(x, y, n, renk, hiz = 70) { const p = []; for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = hiz * (0.4 + Math.random()); p.push({ vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, c: Array.isArray(renk) ? renk[i % renk.length] : renk, b: 1 + Math.floor(Math.random() * 2) }); } ef({ tip: 'parca', x, y, p, sure: 700 }); }
   function yaziPatlat(el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   let sarsinti = 0;
@@ -285,7 +285,7 @@ var OLCEK = 1;
     });
   }
   // ---- Act temaları (bilgisayar): her 10 dalgada harita değişir ----
-  const ACT_TEMA = [['gece', 'Gece Ormanı'], ['sonbahar', 'Elf Ormanı'], ['col', 'Çöl Tapınağı'], ['kristal', 'Kristal Mağara'], ['buzul', 'Buzul Diyarı'], ['volkan', 'Volkan Cehennemi']];
+  const ACT_TEMA = [['gece', 'Ana Meydan'], ['sonbahar', 'Perili Konak'], ['col', 'Vahşi Batı Madeni'], ['kristal', 'Aynalı Labirent'], ['buzul', 'Buz Sarayı'], ['volkan', 'Ateş Gösterisi']];
   const actNo = () => Math.max(1, Math.ceil((o.dalga || 1) / 10));
   const actTema = () => ACT_TEMA[(actNo() - 1) % ACT_TEMA.length];
   const ROMA = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n] || String(n);
@@ -305,10 +305,10 @@ var OLCEK = 1;
   }
   function actZemin() {
     const t = actTema()[0]; actArayuz(t);
-    if (t === 'gece') return RES.zemin_hd;   // yerleşim aynı: meşale/kristal ışıkları gece haritasından kalır
-    const ad = 'zemin_' + t; if (!RES[ad]) yukle(ad, 'img/hd/zemin_' + t + '.png');
-    if (!hazir(RES[ad])) return RES.zemin_hd;
-    return RES[ad];
+    const ad = 'zemin_' + t; if (t !== 'gece' && !RES[ad]) yukle(ad, 'img/hd/zemin_' + t + '.png');
+    const z = t === 'gece' || !hazir(RES[ad]) ? RES.zemin_hd : RES[ad], zt = z === RES.zemin_hd ? 'gece' : t;
+    if (isikTema !== zt && hazir(z) && window.hdIsikBul) { isikTema = zt; window.hdIsikBul(z, 384, HH); }   // her bölgenin kendi lamba/ateş ışıkları
+    return z;
   }
   function dalgaBaslat() {
     ses('dalga');
@@ -604,11 +604,12 @@ var OLCEK = 1;
   function yolCiz() { g.beginPath(); CK.YOL.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); }
   const OYUN_TEMPO = 0.75;   // bütün oyun saati yavaşlatıldı (düşman da kule de) → denge aynı, oyun daha sakin
   // bacak düzeni: kalça yüksekliği (resmin üstünden oran), bacak dilimleri [x0, x1, faz], adım boyu (yol birimi), salınım açısı
-  const BACAK = {
-    goblin: { k: 0.80, b: [[0.15, 0.56, 0], [0.56, 1, Math.PI]], adim: 15, a: 0.42 },
-    kurt:   { k: 0.63, b: [[0, 0.27, 0], [0.27, 0.5, Math.PI], [0.5, 0.665, Math.PI], [0.665, 1, 0]], adim: 22, a: 0.45 },
-    ork:    { k: 0.75, b: [[0, 0.41, 0], [0.41, 0.74, Math.PI]], adim: 15, a: 0.34 },
-    trol:   { k: 0.79, b: [[0, 0.52, 0], [0.52, 1, Math.PI]], adim: 18, a: 0.26 },
+  const BACAK = {   // lunapark canavarları: soytarı cüce, atlıkarınca atı, sirk pehlivanı, dev palyaço, hayalet sunucu
+    goblin: { k: 0.68, b: [[0, 0.44, 0], [0.44, 1, Math.PI]], adim: 15, a: 0.40 },
+    kurt:   { k: 0.68, b: [[0, 0.25, 0], [0.25, 0.47, Math.PI], [0.6, 1, Math.PI]], adim: 24, a: 0.42 },
+    ork:    { k: 0.66, b: [[0, 0.46, 0], [0.46, 0.88, Math.PI]], adim: 15, a: 0.32 },
+    trol:   { k: 0.73, b: [[0, 0.58, 0], [0.58, 1, Math.PI]], adim: 18, a: 0.26 },
+    lich:   { k: 0.72, b: [[0, 0.52, 0], [0.52, 1, Math.PI]], adim: 16, a: 0.30 },
   };
   const boyOran = H => Math.max(1.4, H.h * 0.04);
   function bacakliCiz(img, B, w, boy, ph) {
@@ -640,7 +641,7 @@ var OLCEK = 1;
       };
       let w, boy;
       if (HDS) {   // tek kare: yürürken seker ve hafifçe sallanır; uçanlar süzülür
-        const ucan = HDS.b === 'lich' || HDS.b === 'ejder', B = BACAK[HDS.b];
+        const ucan = HDS.b === 'ejder', B = BACAK[HDS.b];
         // yüz: o anki gerçek gidiş yönüne bakar, dönüşte yumuşakça (yarım saniyede) çevrilir
         { const dx = CK.yolNokta(e.s + 5)[0] - CK.yolNokta(Math.max(0, e.s - 5))[0]; if (Math.abs(dx) > 1.2) e._hy = Math.sign(dx); else if (e._hy == null) e._hy = e.yon || 1;
           e._fx = e._fx == null ? e._hy : e._fx + (e._hy - e._fx) * 0.16; }
@@ -1193,7 +1194,7 @@ var OLCEK = 1;
       el.className = 'acik';
       const a = CK.actNo(o.dalga - 1), sahip = (o.actOdul || []);
       const ik = k => k.startsWith('usta_') ? `<img src="${IMG}kule_${k.slice(5)}.png" alt="">` : '<i>' + ({ menzil: '◎', kale: '♜', genis: '◔', guc: 'ϟ', buyu: '✦' }[k] || '★') + '</i>';
-      el.innerHTML = `<div class="pencere actOdul"><div class="actUst">ACT ${ROMA(a)} TAMAMLANDI</div><h2>ACT ÖDÜLÜ</h2><div class="ipucu">Kalıcı bir güç seç. Sırada <b>ACT ${ROMA(a + 1)}</b> var: düşmanlar daha da güçleniyor${a === 1 ? ' ve <b>Kalkanlı Orklar</b> geliyor' : a === 2 ? ' ve <b>Şamanlar</b> geliyor' : a === 3 ? ' ve <b>Bölünen Devler</b> geliyor' : ''}.</div><div class="actKartlar">` +
+      el.innerHTML = `<div class="pencere actOdul"><div class="actUst">ACT ${ROMA(a)} TAMAMLANDI</div><h2>ACT ÖDÜLÜ</h2><div class="ipucu">Kalıcı bir güç seç. Sırada <b>ACT ${ROMA(a + 1)}</b> var: düşmanlar daha da güçleniyor${a === 1 ? ' ve <b>Buz Pehlivanlar</b> geliyor' : a === 2 ? ' ve <b>Büyücü Soytarılar</b> geliyor' : a === 3 ? ' ve <b>Bölünen Pehlivanlar</b> geliyor' : ''}.</div><div class="actKartlar">` +
         o.actTeklif.map(k => { const A = CK.ACT_ODUL[k], n = sahip.filter(x => x === k).length; return `<button class="actKart" data-ao="${k}">${ik(k)}<b>${A.ad}${n ? ' II' : ''}</b><span>${A.acik}</span></button>`; }).join('') + '</div>' +
         (sahip.length ? `<div class="ipucu actSahip">Sahip olduklarım: ${sahip.map(k => CK.ACT_ODUL[k].ad).join(' · ')}</div>` : '') + '</div>';
       el.querySelectorAll('[data-ao]').forEach(b => b.onclick = () => { const k = b.dataset.ao; if (CK.actSec(o, k)) { ses('kur'); konfetiAt(30); yaz(`<b style="color:#f2c14e">Act ödülü: ${CK.ACT_ODUL[k].ad}</b>`); ciz(); } });

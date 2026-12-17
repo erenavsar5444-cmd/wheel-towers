@@ -114,8 +114,9 @@
       const gr = g.createLinearGradient(x0, y0, x0 + Math.cos(a) * L, y0 + Math.sin(a) * L); gr.addColorStop(0, 'rgba(255,240,200,.16)'); gr.addColorStop(1, 'rgba(255,240,200,0)');
       g.fillStyle = gr; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + Math.cos(a - 0.07) * L, y0 + Math.sin(a - 0.07) * L); g.lineTo(x0 + Math.cos(a + 0.07) * L, y0 + Math.sin(a + 0.07) * L); g.closePath(); g.fill();
     }
+    const meydan = (document.documentElement.dataset.act || 'gece') === 'gece';   // çadıra bağlı ışıklar yalnız Ana Meydan haritasında
     // atlıkarınca: dönen ampul halkası
-    { const cx = 193, cy = 262, rx = 38, ry = 14, n = 18, ad = t / 140;
+    if (meydan) { const cx = 193, cy = 262, rx = 38, ry = 14, n = 18, ad = t / 140;
       for (let i = 0; i < n; i++) { const a = i / n * 6.283 + t / 900, x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry, on = (i + (ad | 0)) % 3 === 0;
         const gr = g.createRadialGradient(x, y, 0, x, y, on ? 7 : 4); gr.addColorStop(0, on ? 'rgba(255,245,200,.95)' : 'rgba(255,170,80,.45)'); gr.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gr; g.fillRect(x - 7, y - 7, 14, 14); } }
     // havai fişek: arada bir gökyüzünde patlar
@@ -126,7 +127,7 @@
     for (let i = FISEK.length - 1; i >= 0; i--) if (FISEK[i].t > 1.4) FISEK.splice(i, 1);
     g.globalCompositeOperation = 'source-over';
     // çadır tepelerinde dalgalanan flamalar
-    for (const [x, y, c] of [[60, 130, '#ff3d5a'], [290, 46, '#ffd23a'], [192, 228, '#3ad8ff'], [362, 322, '#ff3d5a'], [16, 342, '#7aff6a'], [50, 462, '#d06aff']]) {
+    if (meydan) for (const [x, y, c] of [[60, 130, '#ff3d5a'], [290, 46, '#ffd23a'], [192, 228, '#3ad8ff'], [362, 322, '#ff3d5a'], [16, 342, '#7aff6a'], [50, 462, '#d06aff']]) {
       const w = Math.sin(t / 160 + x) * 2.2;
       g.strokeStyle = '#3a2a1a'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 13); g.stroke();
       g.fillStyle = c; g.beginPath(); g.moveTo(x, y - 13); g.quadraticCurveTo(x + 6, y - 13 + w, x + 12, y - 10 + w * 1.4); g.quadraticCurveTo(x + 6, y - 8 + w, x, y - 7); g.closePath(); g.fill();
@@ -134,7 +135,7 @@
     }
     // çadır saçaklarında kovalayan renkli ampuller
     g.globalCompositeOperation = 'lighter';
-    for (const [cx, cy, rx, ry, a0, a1, n] of [[60, 198, 58, 12, 0.1, 3.0, 16], [348, 398, 52, 12, 0.2, 3.0, 14], [292, 96, 50, 10, 0.1, 3.0, 14]]) {
+    if (meydan) for (const [cx, cy, rx, ry, a0, a1, n] of [[60, 198, 58, 12, 0.1, 3.0, 16], [348, 398, 52, 12, 0.2, 3.0, 14], [292, 96, 50, 10, 0.1, 3.0, 14]]) {
       for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * i / (n - 1), x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry, ad = Math.floor(t / 180), on = (i + ad) % 3 === 0;
         const c = ['255,80,110', '255,215,80', '90,220,255'][(i + ad) % 3];
         const gr = g.createRadialGradient(x, y, 0, x, y, on ? 6 : 3); gr.addColorStop(0, `rgba(${c},${on ? 0.95 : 0.5})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(x - 6, y - 6, 12, 12); }

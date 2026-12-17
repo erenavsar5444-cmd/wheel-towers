@@ -62,15 +62,15 @@
 
   // ---------- düşmanlar ----------
   const DUSMAN = {
-    goblin: { ad: 'Goblin', hp: 30, hiz: 25, zirh: 0, odul: 1, can: 1, mal: 1 },
-    kurt:   { ad: 'Kurt',   hp: 22, hiz: 46, zirh: 0, odul: 1, can: 1, mal: 1.2 },
-    ork:    { ad: 'Zırhlı Ork', hp: 85, hiz: 19, zirh: 4, odul: 2, can: 2, mal: 2.6 },
-    kalkan: { ad: 'Kalkanlı Ork', hp: 70, hiz: 19, zirh: 2, odul: 3, can: 2, mal: 2.8, kalkan: 0.7 },   // Act II+: önce buz kalkanı erir (kuleler yarım, büyü/top/yetenek iki kat)
-    saman:  { ad: 'Şaman', hp: 45, hiz: 21, zirh: 0, odul: 3, can: 1, mal: 2.6, sifa: true },             // Act III+: yakındakileri iyileştirir
-    bolunen:{ ad: 'Bölünen Dev', hp: 120, hiz: 17, zirh: 3, odul: 3, can: 3, mal: 3.4, bol: true },        // Act IV+: ölünce iki goblin çıkarır
-    trol:   { ad: 'Dev Trol', hp: 380, hiz: 14, zirh: 2, odul: 15, can: 6, boss: true },
-    lich:   { ad: 'Lich', hp: 455, hiz: 16, zirh: 4, odul: 20, can: 5, boss: true },
-    ejder:  { ad: 'Ejderha', hp: 750, hiz: 16, zirh: 5, odul: 40, can: 10, boss: true },
+    goblin: { ad: 'Soytarı', hp: 30, hiz: 25, zirh: 0, odul: 1, can: 1, mal: 1 },
+    kurt:   { ad: 'Çılgın At', hp: 22, hiz: 46, zirh: 0, odul: 1, can: 1, mal: 1.2 },
+    ork:    { ad: 'Sirk Pehlivanı', hp: 85, hiz: 19, zirh: 4, odul: 2, can: 2, mal: 2.6 },
+    kalkan: { ad: 'Buz Pehlivan', hp: 70, hiz: 19, zirh: 2, odul: 3, can: 2, mal: 2.8, kalkan: 0.7 },   // Act II+: önce buz kalkanı erir (kuleler yarım, büyü/top/yetenek iki kat)
+    saman:  { ad: 'Büyücü Soytarı', hp: 45, hiz: 21, zirh: 0, odul: 3, can: 1, mal: 2.6, sifa: true },             // Act III+: yakındakileri iyileştirir
+    bolunen:{ ad: 'Bölünen Pehlivan', hp: 120, hiz: 17, zirh: 3, odul: 3, can: 3, mal: 3.4, bol: true },        // Act IV+: ölünce iki goblin çıkarır
+    trol:   { ad: 'Dev Palyaço', hp: 380, hiz: 14, zirh: 2, odul: 15, can: 6, boss: true },
+    lich:   { ad: 'Hayalet Sunucu', hp: 455, hiz: 16, zirh: 4, odul: 20, can: 5, boss: true },
+    ejder:  { ad: 'Fener Ejderi', hp: 750, hiz: 16, zirh: 5, odul: 40, can: 10, boss: true },
   };
   const SON_DALGA = 20;
   const DALGA_KAT = (_env.CK_DK || '1.8,2.5,4.5,8.0,7.23,10.5,18,24,28,6.8,27.48,26.46,23.05,25.98,6.6,21.56,17.29,18.57,13.34,3.3').split(',').filter(Boolean).map(Number);   // dalga başına zorluk çarpanı (simle kalibre)

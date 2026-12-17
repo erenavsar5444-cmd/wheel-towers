@@ -768,6 +768,15 @@
   /* dokunmatik (tablet + telefon): klavye kısayol etiketleri (1-5, A S D F, B) görünmesin */
   @media (pointer: coarse) { #tusAlan kbd, .yetBar kbd, .buffSatir kbd, .kitapTus kbd, .yetSatir kbd, .yet kbd, .barYuva kbd { display:none !important; } }
   html.hd #carkKutu > canvas.carkCanli { display:block; position:absolute !important; inset:0; width:100%; height:100%; z-index:0 !important; border-radius:8px; pointer-events:none; }
+  /* İSTİSNASIZ bütün yazılar: renk değiştiren neon ışıltı body'den miras alınır (kendi gölgesi olanlar da) */
+  @keyframes neonHepsi {
+    0%,100% { text-shadow:0 1px 0 #000, 0 0 2px #fff, 0 0 7px #ff3d5a, 0 0 14px #ff3d5a88; }
+    25% { text-shadow:0 1px 0 #000, 0 0 2px #fff, 0 0 7px #ffd23a, 0 0 14px #ffd23a88; }
+    50% { text-shadow:0 1px 0 #000, 0 0 2px #fff, 0 0 7px #3ad8ff, 0 0 14px #3ad8ff88; }
+    75% { text-shadow:0 1px 0 #000, 0 0 2px #fff, 0 0 7px #ff5ae0, 0 0 14px #ff5ae088; }
+  }
+  html.hd body { animation:neonHepsi 4s linear infinite; }
+  html.hd body *:not(canvas):not(img):not(svg) { text-shadow:inherit !important; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet">
 </head>
@@ -798,11 +807,11 @@
 <div id="dondur"><div class="tel"></div><b>Telefonu yatay çevir</b><button id="bDikey">Dikey devam et</button></div><div id="tt"></div><div id="gecis"></div>
 <div id="yukle"><img class="yLogoImg" src="img/logo.png?v=3" alt="Wheel Towers"><div class="yBar"><i></i></div><span>YÜKLENİYOR</span></div>
 <script src="js/ses.js?v=23"></script>
-<script src="js/cekirdek.js?v=29"></script>
-<script src="js/hd.js?v=14"></script>
+<script src="js/cekirdek.js?v=30"></script>
+<script src="js/hd.js?v=15"></script>
 <script src="js/yetenek_efekt.js?v=3"></script>
 <script src="js/carkcanli.js?v=2"></script>
-<script src="js/arayuz.js?v=108"></script>
+<script src="js/arayuz.js?v=109"></script>
 <script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
