@@ -43,7 +43,7 @@ var OLCEK = 1;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].forEach(a => yukle(a, `img/${a}.png`));
-  if (window.HD) { yukle('cark_bant', 'img/hd/cark_bant.png'); yukle('cark_sabit', 'img/hd/cark_sabit.png'); yukle('zumrut', 'img/hd/zumrut.png'); }
+  if (window.HD) { yukle('cark_jant', 'img/hd/cark_jant.png'); yukle('cark_gobek', 'img/hd/cark_gobek.png'); yukle('cark_kabin', 'img/hd/cark_kabin.png'); yukle('cark_doku', 'img/hd/cark_doku.jpg'); yukle('cark_bant', 'img/hd/cark_bant.png'); yukle('cark_sabit', 'img/hd/cark_sabit.png'); yukle('zumrut', 'img/hd/zumrut.png'); }
   if (window.HD) ['kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi'].forEach(a => yukle(a, 'img/hd/' + a + '.png'));
   if (window.HD) { yukle('kale_on', 'img/hd/kale_on.png'); yukle('balista', 'img/hd/balista.png'); const z = yukle('zemin_hd', 'img/hd/zemin.png'); z.onload = () => window.hdIsikBul(z, 384, HH); }
   ['ok', 'tas'].forEach(a => yukle('m_' + a, `img/mermi/${a}.png`));
@@ -708,6 +708,16 @@ var OLCEK = 1;
     cg.strokeStyle = '#2e323c'; cg.lineWidth = 7; for (const y of [520, 580]) { const t = (y - CM) / (610 - CM), dx = 6 + 144 * t; cg.beginPath(); cg.moveTo(CM - dx, y); cg.lineTo(CM + dx, y); cg.stroke(); }
     cg.restore();
     const R1 = 188, R2 = 240, isil = cd ? 1 : 0.6 + 0.3 * Math.sin(simdi / 450);
+    if (hazir(RES.cark_jant)) {   // resim jant (ComfyUI): döner; üstünde ampul ışıkları kovalar
+      cg.beginPath(); cg.arc(CM, CM, R2 + 4, 0, 6.283); cg.arc(CM, CM, R1 - 6, 6.283, 0, true); cg.fillStyle = 'rgba(10,4,12,.55)'; cg.fill();
+      cg.translate(CM, CM); cg.rotate(-don); const JS = 528; cg.drawImage(RES.cark_jant, -JS / 2, -JS / 2, JS, JS);
+      const N = 40, adim = Math.floor(simdi / (cd ? 55 : 170)), bek = o.st && o.st.cark && o.st.cark.durum === 'bekle', hepsi = bek && Math.floor(simdi / 160) % 2 === 0;
+      cg.globalCompositeOperation = 'lighter';
+      for (const [r, kay] of [[188, 0], [229, 0.5]]) for (let i = 0; i < N; i++) { const on = bek ? hepsi : (i + adim) % 5 < 2; if (!on) continue;
+        const a = (i + kay) / N * 6.283, x = Math.cos(a) * r, y = Math.sin(a) * r, hg = cg.createRadialGradient(x, y, 0, x, y, 16);
+        hg.addColorStop(0, `rgba(255,236,170,${0.75 * isil})`); hg.addColorStop(1, 'rgba(255,140,40,0)'); cg.fillStyle = hg; cg.fillRect(x - 16, y - 16, 32, 32); }
+      cg.globalCompositeOperation = 'source-over';
+    } else {
     // kafes zemini
     cg.beginPath(); cg.arc(CM, CM, R2 + 4, 0, 6.283); cg.arc(CM, CM, R1, 6.283, 0, true); cg.fillStyle = 'rgba(18,8,20,.88)'; cg.fill();
     cg.translate(CM, CM); cg.rotate(-don);
@@ -722,12 +732,14 @@ var OLCEK = 1;
     for (let i = 0; i < N; i++) { const a = i / N * 6.283, r = i % 2 ? R2 - 4 : R1 + 4, x = Math.cos(a) * r, y = Math.sin(a) * r, on = bek ? hepsi : (i + adim) % 4 < 2;
       cg.fillStyle = on ? '#fff6d0' : '#5a3a18'; cg.beginPath(); cg.arc(x, y, on ? 5 : 4, 0, 6.283); cg.fill();
       if (on) { cg.save(); cg.globalCompositeOperation = 'lighter'; const hg = cg.createRadialGradient(x, y, 0, x, y, 18); hg.addColorStop(0, `rgba(255,220,130,${0.8 * isil})`); hg.addColorStop(1, 'rgba(255,120,30,0)'); cg.fillStyle = hg; cg.fillRect(x - 18, y - 18, 36, 36); cg.restore(); } }
+    }
     cg.setTransform(1.6, 0, 0, 1.6, 0, 0);
     // kabinler: jantta asılı, hep dik
     const RENKK = ['#d8283a', '#f2c14e', '#22a89a', '#8a3ac8', '#ff7a2a', '#3a7ad8'];
     for (let i = 0; i < 12; i++) {
       const a = i / 12 * 6.283 - don, px = CM + Math.cos(a) * R2, py = CM + Math.sin(a) * R2, sal = Math.sin(simdi / 520 + i * 1.7) * (cd ? 0.16 : 0.06);
       cg.save(); cg.translate(px, py); cg.rotate(sal);
+      if (hazir(RES.cark_kabin)) { const K = RES.cark_kabin, kw = 26, kh = kw * K.naturalHeight / K.naturalWidth; cg.shadowColor = 'rgba(0,0,0,.6)'; cg.shadowBlur = 6; cg.shadowOffsetY = 3; cg.drawImage(K, -kw / 2, -3, kw, kh); cg.restore(); continue; }
       cg.strokeStyle = '#c9a24a'; cg.lineWidth = 2.5; cg.beginPath(); cg.moveTo(0, 0); cg.lineTo(0, 10); cg.stroke();
       cg.fillStyle = '#f2c14e'; cg.beginPath(); cg.arc(0, 0, 3.5, 0, 6.283); cg.fill();
       const c = RENKK[i % RENKK.length];
@@ -840,6 +852,10 @@ var OLCEK = 1;
       const a0 = (i / n - aci) * Math.PI * 2 - Math.PI / 2, a1 = ((i + 1) / n - aci) * Math.PI * 2 - Math.PI / 2;
       const tur = o.cark[i];
       cg.fillStyle = RENK[tur]; cg.beginPath(); cg.moveTo(CM, CM); cg.arc(CM, CM, ic, a0, a1); cg.closePath(); cg.fill();
+      if (window.HD) { cg.save(); cg.clip();   // boyalı derinlik: dönen kadife doku + merkezden kenara ışık
+        if (hazir(RES.cark_doku)) { cg.globalCompositeOperation = 'overlay'; cg.globalAlpha = 0.75; cg.translate(CM, CM); cg.rotate(-aci * Math.PI * 2); cg.drawImage(RES.cark_doku, -ic, -ic, ic * 2, ic * 2); cg.setTransform(1.6, 0, 0, 1.6, 0, 0); cg.globalAlpha = 1; }
+        cg.globalCompositeOperation = 'source-over'; const dg = cg.createRadialGradient(CM, CM - 30, 20, CM, CM, ic); dg.addColorStop(0, 'rgba(255,240,210,.22)'); dg.addColorStop(0.55, 'rgba(0,0,0,0)'); dg.addColorStop(1, 'rgba(10,0,10,.5)'); cg.fillStyle = dg; cg.fillRect(CM - ic, CM - ic, ic * 2, ic * 2);
+        cg.restore(); }
       if (o.st && o.st.aktif && ((o.st.aktif[tur] && o.st.aktif[tur].t > 0))) { cg.fillStyle = `rgba(255,240,180,${0.12 + 0.08 * Math.sin(simdi / 120)})`; cg.fill(); }
       if (i === parla) { cg.fillStyle = `rgba(255,255,220,${0.25 + 0.2 * Math.sin(simdi / 80)})`; cg.fill(); }
       if (silModu || (secTeklif != null && o.cark.length >= CK.dilimMax(o))) { cg.fillStyle = 'rgba(0,0,0,.0)'; }
@@ -940,7 +956,10 @@ var OLCEK = 1;
     const durum = o.st ? o.st.cark.durum : '';
     if (window.HD) {   // bilgisayar göbeği: seçilebilir vektör tasarım (?gobek=a|b|c|d)
       const guc = tutT != null ? gucSimdi() : 0, nb = 0.5 + 0.5 * Math.sin(simdi / (durum === 'don' ? 110 : 600)), parl = Math.min(1.4, 0.55 + 0.3 * nb + guc * 0.7 + (durum === 'don' ? 0.3 : 0));
-      hdGobek(GOBEK, parl, simdi);
+      if (hazir(RES.cark_gobek)) {   // resim göbek (ComfyUI): çarkla döner, gücle parlar
+        cg.save(); cg.shadowColor = 'rgba(0,0,0,.7)'; cg.shadowBlur = 14; cg.shadowOffsetY = 4; cg.translate(CM, CM); cg.rotate(-aci * Math.PI * 2); cg.drawImage(RES.cark_gobek, -56, -56, 112, 112); cg.restore();
+        cg.save(); cg.globalCompositeOperation = 'lighter'; const hg = cg.createRadialGradient(CM, CM, 2, CM, CM, 40); hg.addColorStop(0, `rgba(255,230,160,${0.55 * parl})`); hg.addColorStop(1, 'rgba(255,140,40,0)'); cg.fillStyle = hg; cg.beginPath(); cg.arc(CM, CM, 40, 0, 6.283); cg.fill(); cg.restore();
+      } else hdGobek(GOBEK, parl, simdi);
     } else if (hazir(RES.zumrut)) {
       cg.save(); cg.translate(CM, CM); cg.scale(0.68, 0.68); cg.translate(-CM, -CM);   // zümrüt küçültüldü
       // göbek: içinde ışık yanan zümrüt (basılı tutunca daha parlak, dönerken nabız)
