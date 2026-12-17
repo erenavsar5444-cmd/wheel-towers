@@ -1228,6 +1228,7 @@ var OLCEK = 1;
   }
   // ---------- bilgisayar ana menüsü: boyalı sahne, kıvılcımlar, sis, fareyle derinlik ----------
   let hdMenuAnim = 0;
+  function kurulu() { return matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true; }
   function hdMenuCiz(el) {
     const kl = kayitListe(), anahtar = 'm' + kl.length + '|' + enIyi + '|' + (window.SES && SES.acik) + '|' + (window.SES && SES.muzikAcik);
     if (el.dataset.hdMenu === anahtar && el.classList.contains('hdMenu')) return;
@@ -1245,7 +1246,7 @@ var OLCEK = 1;
         </nav>
       </div>
       <div class="hmKart"><div class="hmKartB">EN İYİ KOŞU</div><div class="hmKartD">${enIyi ? enIyiYazi('DALGA ') : '—'}</div><div class="hmKartA">${enIyi ? (enIyi >= 20 ? 'Sonsuz mod açık' : '20. dalgayı geç, Sonsuz modu aç') : 'İlk koşun seni bekliyor'}</div></div>
-      <div class="hmAltBar"><button id="hmSes" title="Sesler">${window.SES && SES.acik ? '🔊' : '🔈'} SES</button><button id="hmMuz" title="Müzik">♪ ${window.SES && SES.muzikAcik ? 'AÇIK' : 'KAPALI'}</button>${tamDestek ? '<button id="hmTam" title="Tam ekran">⛶ TAM EKRAN</button>' : ''}<span>v1.0</span></div>`;
+      <div class="hmAltBar"><button id="hmSes" title="Sesler">${window.SES && SES.acik ? '🔊' : '🔈'} SES</button><button id="hmMuz" title="Müzik">♪ ${window.SES && SES.muzikAcik ? 'AÇIK' : 'KAPALI'}</button>${tamDestek ? '<button id="hmTam" title="Tam ekran">⛶ TAM EKRAN</button>' : ''}${kurulu() ? '' : '<button id="hmKur" class="hmKurTus" title="Uygulama olarak kur: adres çubuğu olmadan tam ekran açılır">📲 KUR</button>'}<span>v1.0 · ${window.HD ? "HD" : "MOBİL"} · ${innerWidth}×${innerHeight}</span></div>`;
     const tikla = () => ses('kur');
     $('bOyna').onclick = () => { tikla(); gecis(() => { baslikAcik = false; ciz(); }); };
     $('bNasil').onclick = () => { baslikAcik = false; ogretici = true; ciz(); };
@@ -1254,6 +1255,10 @@ var OLCEK = 1;
     $('hmSes').onclick = () => { SES.sesAc(!SES.acik); sesTus(); ciz(); };
     $('hmMuz').onclick = () => { SES.muzikAc(!SES.muzikAcik); sesTus(); ciz(); };
     if ($('hmTam')) $('hmTam').onclick = () => $('bTam').onclick();
+    if ($('hmKur')) $('hmKur').onclick = () => { if (window.__kurIstem) { window.__kurIstem.prompt(); window.__kurIstem.userChoice.then(() => { window.__kurIstem = null; ciz(); }).catch(() => {}); }
+      else { const k = document.createElement('div'); k.className = 'hmBilgi'; const ios = /iPad|iPhone|Macintosh/.test(navigator.userAgent);
+        k.innerHTML = '<b>UYGULAMA OLARAK KUR</b><p>' + (ios ? 'Safari\'de <b>Paylaş ⬆</b> düğmesine dokun → <b>Ana Ekrana Ekle</b>.' : 'Chrome\'da sağ üstteki <b>⋮</b> menüsüne dokun → <b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>.') + '</p><p>Sonra oyunu ana ekrandaki <b>Wheel Towers</b> simgesinden aç: adres çubuğu olmadan, tam ekran açılır.</p><button>TAMAM</button>';
+        k.querySelector('button').onclick = () => k.remove(); $('ortu').appendChild(k); } };
     el.querySelectorAll('.hmTus').forEach(b => b.onmouseenter = () => ses('uzer'));
     // kıvılcım + fareyle derinlik
     const kv = el.querySelector('.hmKivilcim'), kg = kv.getContext('2d'), sahne = el.querySelector('.hmSahne'), P = [];
@@ -1280,7 +1285,7 @@ var OLCEK = 1;
     hdMenuAnim = requestAnimationFrame(kare);
   }
   // yatay telefonda dükkan paneli açılır pencere: dalga bitince açılır, kapatılabilir, dalga başlayınca kapanır
-  var yatayTel = matchMedia('(orientation: landscape) and (max-height: 520px)');
+  var yatayTel = matchMedia('(orientation: landscape) and (max-height: 520px) and (max-width: 940px)');
   var panelAcik = true, oncekiFaz = null;
   function ciz() {
     if (o.faz !== oncekiFaz) { if (o.faz === 'savas') panelAcik = false; else if ((o.faz === 'dukkan' || o.faz === 'hazir') && oncekiFaz === 'savas') panelAcik = true; oncekiFaz = o.faz; }
@@ -1352,7 +1357,7 @@ var OLCEK = 1;
   function olcekle() {
     const w = innerWidth, h = innerHeight; let z = 1;
     if (w > h && h < 390) z = Math.max(0.55, h / 390);
-    if (window.HD && w > h && h >= 390) z = Math.max(0.7, Math.min(2.6, h / 860, w / 1500));   // bilgisayar: her şey ekranla birlikte büyür
+    if (window.HD && w > h) z = Math.max(0.45, Math.min(2.6, h / 860, w / 1500));   // bilgisayar: her şey ekranla birlikte büyür
     if (window.HD && w <= h) z = Math.max(0.5, Math.min(2.6, w / 900, h / 1300));   // dik tablet
     document.documentElement.classList.toggle('dikey', !!window.HD && w <= h);
     OLCEK = z; document.documentElement.style.zoom = z === 1 ? '' : z;

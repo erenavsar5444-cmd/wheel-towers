@@ -2,10 +2,18 @@
 // HD: harita tuvali 2 kat çözünürlük, ComfyUI'den gelen HD zemin + altta büyük kale,
 // meşale / kristal ışıkları zemin resminden otomatik bulunur ve canlı efektle çizilir.
 (function () {
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__kurIstem = e; });   // Android: KUR düğmesi kurulum penceresini açsın
   const masa = ((innerWidth >= 900 && innerHeight >= 560) || Math.min(screen.width, screen.height) >= 600) && !/[?&]hd=0/.test(location.search);   // bilgisayar ve tablet (her yönde); telefonlar eski sürümde kalır
   window.HD = masa || /[?&]hd=1/.test(location.search);
   if (!window.HD) return;
   document.documentElement.classList.add('hd');
+  // HD açıkken telefon ekran kuralları (alçak yatay / dik / dar) hiç devreye girmesin: tablette eski telefon görünümü karışmasın
+  function telefonKurallariniKapat() {
+    const TEL = /max-height:\s*5[26]0px|max-aspect-ratio|max-width:\s*5[46]0px/;
+    for (const ss of document.styleSheets) { let kur; try { kur = ss.cssRules; } catch (e) { continue; }
+      for (const r of kur) if (r.media && TEL.test(r.media.mediaText)) r.media.mediaText = 'not all'; }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', telefonKurallariniKapat); else telefonKurallariniKapat();
   // bilgisayar: hiçbir şey pikselli olmasın — tuvallerde yumuşatma hep açık, yazılar piksel olmayan yazı tipiyle
   (function () {
     const P = CanvasRenderingContext2D.prototype, d = Object.getOwnPropertyDescriptor(P, 'imageSmoothingEnabled');

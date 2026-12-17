@@ -275,7 +275,7 @@
     .yet img { width:24px; height:24px; } .yet kbd { display:none; }
   }
   /* YATAY TELEFON: masaüstündeki gibi üç sütun — harita | çark | bilgi+dükkan */
-  @media (orientation: landscape) and (max-height: 520px) {
+  @media (orientation: landscape) and (max-height: 520px) and (max-width: 940px) {
     #ekran { padding:4px; gap:6px; justify-content:flex-start; }
     .kutu { border-width:11px; border-image-width:11px; padding:2px 4px; }
     #harita { border-width:11px; border-image-width:11px; height:calc(100% - 22px); box-shadow:3px 3px 0 #0008; }
@@ -298,7 +298,7 @@
   }
   #bTam { display:none; } body.tamVar #bTam { display:inline-block; }
   #dondur { display:none; }
-  @media (orientation: portrait) and (pointer: coarse) and (max-width: 600px) {
+  @media (orientation: portrait) and (pointer: coarse) and (max-width: 540px) {
     body.dondurGoster #dondur { position:fixed; inset:0; z-index:95; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:#0b0716ee; color:#def8fd; font-size:16px; text-align:center; }
     #dondur .tel { width:56px; height:90px; border:4px solid #a0eafa; border-radius:8px; box-shadow:0 0 18px #a86bff88; animation:telDon 1.8s ease-in-out infinite; }
     #dondur button { margin-top:6px; font-size:12px; opacity:.8; }
@@ -308,7 +308,7 @@
   #carkKutu { border:26px solid transparent !important; border-image:url(img/cerceve_cark.png?v=2) 36 / 26px round !important; }
   @media (max-aspect-ratio:1/1) { #carkKutu { border-width:16px !important; border-image-width:16px !important; } }
   @media (min-aspect-ratio:3/2) and (min-width:1000px) and (min-height:561px) { #carkKutu { border-width:22px !important; border-image-width:22px !important; } }
-  @media (orientation: landscape) and (max-height: 520px) { #carkKutu { border-width:15px !important; border-image-width:15px !important; } }
+  @media (orientation: landscape) and (max-height: 520px) and (max-width: 940px) { #carkKutu { border-width:15px !important; border-image-width:15px !important; } }
   /* oynat: ortada yalnızca kırmızı yakut, yazı/simge yok */
   button.yuvTus b, button.yuvTus small { display:none; }
   button.yuvTus:not(:disabled) { animation:yakutNabiz 1.4s ease-in-out infinite; }
@@ -321,7 +321,7 @@
 
   /* yatay telefon: harita solda, çark + oynat sağda; dükkan açılır pencere */
   #bDukkan, .panelKapa { display:none; }
-  @media (orientation: landscape) and (max-height: 520px) {
+  @media (orientation: landscape) and (max-height: 520px) and (max-width: 940px) {
     #yan { display:flex !important; flex-direction:column; flex:1 1 auto; gap:6px; }
     #ust { order:0; justify-content:space-between !important; }
     #carkKutu { order:1; flex:1 1 0; min-height:0; flex-direction:row !important; align-items:center; justify-content:flex-end; gap:18px !important; padding-right:14px; grid-column:auto; grid-row:auto; }
@@ -342,7 +342,7 @@
     #bDukkan { font-size:11px; padding:3px 8px; }
   }
   /* yatay telefon: bilgi çubuğu çark çerçevesinin soluna dikey; çark tam yükseklik */
-  @media (orientation: landscape) and (max-height: 520px) {
+  @media (orientation: landscape) and (max-height: 520px) and (max-width: 940px) {
     #yan { position:relative; }
     #carkKutu { flex:1 1 auto !important; height:100%; box-sizing:border-box; padding-left:104px !important; }
     #ust { position:absolute; left:18px; top:18px; bottom:18px; width:100px; z-index:3; display:flex; flex-direction:column !important; flex-wrap:nowrap !important; justify-content:center !important; align-items:flex-start !important; gap:12px !important; border:none !important; border-image:none !important; background:none !important; box-shadow:none !important; padding:0 !important; }
@@ -350,7 +350,7 @@
     #ust button { font-size:11px !important; padding:4px 8px !important; }
   }
   /* yatay telefon, savaş: çevirme tuşu yok; çark kutunun tam ortasında, yetenekler sağ kenarda */
-  @media (orientation: landscape) and (max-height: 520px) {
+  @media (orientation: landscape) and (max-height: 520px) and (max-width: 940px) {
     body.savasta #carkKutu { justify-content:center !important; padding-right:104px !important; }
     body.savasta #cark { max-width:calc(100% - 100px) !important; }   /* sağdaki yetenek sütununa değmesin */
     body.savasta #tusAlan { position:absolute; right:10px; top:0; bottom:0; display:flex !important; flex-direction:column; justify-content:center; z-index:2; }
@@ -359,7 +359,7 @@
   /* bilgisayar HD: harita altta büyük kale için daha uzun */
   html.hd #harita { aspect-ratio:384/654 !important; }
   /* 12 yetenek: yatay telefonda 4 sütun küçük simge */
-  @media (orientation: landscape) and (max-height: 520px) { .yetSatir, body.savasta .yetSatir { grid-template-columns:repeat(4, 31px) !important; gap:2px !important; } .yet img { width:20px !important; height:20px !important; } .yet small { display:none; } }
+  @media (orientation: landscape) and (max-height: 520px) and (max-width: 940px) { .yetSatir, body.savasta .yetSatir { grid-template-columns:repeat(4, 31px) !important; gap:2px !important; } .yet img { width:20px !important; height:20px !important; } .yet small { display:none; } }
   /* bilgisayar: gotik / orta çağ tema (telefon eski haliyle kalır) */
   html.hd #harita, html.hd .kutu, html.hd .pencere, html.hd #carkKutu { border-image-source:var(--cerc, url(img/hd/cerceve_got.png?v=1)) !important; }
   html.hd .kart, html.hd .kayitS, html.hd .istat div, html.hd .surguler, html.hd .dgrid .kart, html.hd #tt, html.hd #panel button.dukTus { border-image-source:var(--cercKk, url(img/hd/cerceve_got_kk.png?v=1)) !important; }
@@ -752,6 +752,11 @@
   html.hd.dikey body.savasta #ekran #panel { display:block !important; grid-column:1 !important; grid-row:3 !important; padding:18px !important; }
   html.hd.dikey body #ekran #panel { display:block !important; max-height:none !important; }
   html.hd.dikey body.savasta #ekran #tusAlan { grid-column:2 !important; grid-row:3 !important; align-self:stretch !important; justify-self:stretch !important; margin:0 !important; width:auto !important; }
+  html.hd .hmAltBar button.hmKurTus { background:linear-gradient(180deg,#c81e2c,#7a0e1a) !important; color:#fff6dc !important; border:1.5px solid #f2c14e !important; animation:neonNabiz 1.4s ease-in-out infinite; }
+  html.hd .hmBilgi { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:50; width:min(520px,90%); padding:22px 26px; text-align:center; color:#fff3d6; background:linear-gradient(180deg,#2a0812f2,#12040af2); border:2px solid #f2c14e; border-radius:12px; box-shadow:0 0 40px #ff3d5a66, 0 20px 60px #000c; }
+  html.hd .hmBilgi > b { display:block; font-size:22px; letter-spacing:.15em; margin-bottom:10px; animation:neonRenk 4s linear infinite; }
+  html.hd .hmBilgi p { font-size:16px; line-height:1.5; margin:8px 0; } html.hd .hmBilgi p b { color:#ffd77a; }
+  html.hd .hmBilgi button { margin-top:10px; padding:8px 26px; font-size:16px; color:#fff6dc; background:linear-gradient(180deg,#c81e2c,#7a0e1a); border:1.5px solid #f2c14e; border-radius:6px; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet">
 </head>
@@ -783,9 +788,9 @@
 <div id="yukle"><img class="yLogoImg" src="img/logo.png?v=3" alt="Wheel Towers"><div class="yBar"><i></i></div><span>YÜKLENİYOR</span></div>
 <script src="js/ses.js?v=23"></script>
 <script src="js/cekirdek.js?v=29"></script>
-<script src="js/hd.js?v=12"></script>
+<script src="js/hd.js?v=14"></script>
 <script src="js/yetenek_efekt.js?v=3"></script>
-<script src="js/arayuz.js?v=103"></script>
+<script src="js/arayuz.js?v=106"></script>
 <script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
