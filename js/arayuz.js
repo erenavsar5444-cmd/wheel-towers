@@ -241,7 +241,7 @@ var OLCEK = 1;
     o = JSON.parse(k.veri); o.rng = CK.rngYap(Date.now() % 1e9);
     if (o.canMax < CK.AYAR.can) { o.can += CK.AYAR.can - o.canMax; o.canMax = CK.AYAR.can; }   // eski kayıtlar yeni kale canına yükselsin olum = k.olum || 0; kayitlar = {}; kayitlar[o.dalga] = k.veri;
     efekt = []; atesP = []; canIz.clear(); secTeklif = null; silModu = false; secYuva = null; hedefYet = null; tutT = null; savasta = false; gosAltin = null; durdu = false;
-    gecis(() => { baslikAcik = false; kayitEkran = false; $('carkYazi').textContent = ''; ciz(); afis('WAVE ' + o.dalga, '', '#f2c14e', 1800); });
+    gecis(() => { baslikAcik = false; kayitEkran = false; $('carkYazi').textContent = ''; ciz(); afis('DALGA ' + o.dalga, '', '#f2c14e', 1800); });
   }
   const tarihYaz = t => { const d = new Date(t); return d.toLocaleDateString('tr-TR') + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); };
   function yeniOyun() {
@@ -422,8 +422,8 @@ var OLCEK = 1;
       olum++; yaz(`<span style="color:#ff6a5a">Kale düştü! Dalga ${s.dalga}${o.sonsuz ? ' (sonsuz mod)' : ''}.</span>`);
       kaydet(s.dalga);
     } else if (o.faz === 'kazandi') { yaz('<b style="color:#f2c14e">20 DALGA GEÇİLDİ! ZAFER!</b>'); kaydet(21); }
-    else if (o.faz === 'act') { afis('ACT ' + ROMA(s.act) + ' CLEARED', 'Kale onarıldı · ödülünü seç', '#f2c14e', 2600); konfetiAt(70); kaydet(s.dalga + 1); yaz(`<b style="color:#f2c14e">ACT ${ROMA(s.act)} TAMAMLANDI!</b>` + (s.actSifa ? ` Kale +${s.actSifa} can onarıldı.` : '')); }
-    else { afis(s.kacan ? 'WAVE CLEARED' : 'PERFECT WAVE', '', s.kacan ? '#f2c14e' : '#57c785', 1900); if (!s.kacan) konfetiAt(40); }
+    else if (o.faz === 'act') { afis('ACT ' + ROMA(s.act) + ' TAMAMLANDI', 'Kale onarıldı · ödülünü seç', '#f2c14e', 2600); konfetiAt(70); kaydet(s.dalga + 1); yaz(`<b style="color:#f2c14e">ACT ${ROMA(s.act)} TAMAMLANDI!</b>` + (s.actSifa ? ` Kale +${s.actSifa} can onarıldı.` : '')); }
+    else { afis(s.kacan ? 'DALGA TEMİZLENDİ' : 'KUSURSUZ DALGA', '', s.kacan ? '#f2c14e' : '#57c785', 1900); if (!s.kacan) konfetiAt(40); }
     if (o.faz !== 'bitti' && o.faz !== 'kazandi') yaz(`Dalga ${s.dalga}: ${s.olen} düşman öldü` + (s.kacan ? `, <span style="color:#ff6a5a">${s.kacan} kaçtı (−${s.canKaybi} can)</span>` : ', kusursuz! +3 altın') + `. Gelir +${s.gelir}.`);
     $('carkYazi').textContent = ''; ciz();
   }
@@ -978,7 +978,7 @@ var OLCEK = 1;
     bar.forEach((ad, i) => {
       h += `<div class="barYuva${kitapSec ? ' bekle' : ''}" data-yuva="${i}">` + (ad && CK.YETENEK[ad] ? yetTus(ad, i + 1, 'slot') : `<button class="yet slot bos"><kbd>${i + 1}</kbd><small>boş</small></button>`) + '</div>';
     });
-    h += `<button class="kitapTus${kitapAcik ? ' acik' : ''}" title="Büyü kitabı: alan büyülerini 1-5 yuvalarına diz">📖<small>KİTAP</small></button></div>`;
+    h += `<button class="kitapTus${kitapAcik ? ' acik' : ''}" title="Büyü kitabı: alan büyülerini 1-5 yuvalarına diz">📖<small>${window.HD ? "BÜYÜ KİTABI · B" : "KİTAP"}</small></button></div>`;
     h += '<div class="buffSatir">' + BUFF_YET().map((ad, i) => yetTus(ad, BUFF_TUS[i] || '', 'buff')).join('') + '</div>';
     if (kitapAcik) {
       h += `<div class="kitap"><div class="kitapIc">`;
@@ -1288,7 +1288,7 @@ var OLCEK = 1;
     if (w > h && h < 390) z = Math.max(0.55, h / 390);
     if (window.HD && w > h && h >= 390) z = Math.max(0.7, Math.min(2.6, h / 860, w / 1500));   // bilgisayar: her şey ekranla birlikte büyür
     OLCEK = z; document.documentElement.style.zoom = z === 1 ? '' : z;
-    document.documentElement.style.setProperty('--H', (h / z) + 'px');
+    document.documentElement.style.setProperty('--H', (h / z) + 'px'); document.documentElement.style.setProperty('--W', (w / z) + 'px');
     // çark boyutu sabit: yön değişmedikçe yalnızca küçülebilir (adres çubuğu gidip gelince büyüyüp küçülmesin)
     const yon = w > h ? 'y' : 'd';
     if (yon !== carkYon) { carkYon = yon; carkEkran = Infinity; }
