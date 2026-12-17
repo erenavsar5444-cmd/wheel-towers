@@ -53,7 +53,7 @@
     if (!KC) { KC = document.createElement('canvas'); KC.width = 384; KC.height = H; kg = KC.getContext('2d'); }
     // 1) karanlık katman, ışık kaynaklarında delik
     kg.globalCompositeOperation = 'source-over'; kg.clearRect(0, 0, 384, H);
-    const ay = 0.62 + 0.06 * Math.sin(t * 0.0004);   // bulutların ay ışığını örtüp açması
+    const ay = 0.10 + 0.04 * Math.sin(t * 0.0004);   // bulutların ay ışığını örtüp açması
     kg.fillStyle = `rgba(3,4,14,${ay})`; kg.fillRect(0, 0, 384, H);
     kg.globalCompositeOperation = 'destination-out';
     const delik = (x, y, r, k) => { const gr = kg.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(0,0,0,${k})`); gr.addColorStop(0.5, `rgba(0,0,0,${k * 0.6})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); kg.fillStyle = gr; kg.fillRect(x - r, y - r, r * 2, r * 2); };
@@ -93,9 +93,46 @@
     }
     g.restore();
   }
+  // ---- lunapark canlılığı: atlıkarınca ışıkları, balonlar, ışıldaklar, havai fişek, konfeti ----
+  const BALON = [], FISEK = [], KONF = Array.from({ length: 26 }, () => ({ x: Math.random() * 384, y: Math.random() * 640, f: Math.random() * 99, c: ['#ff3d5a', '#ffd23a', '#3ad8ff', '#7aff6a', '#d06aff'][Math.random() * 5 | 0] }));
+  let canliOnce = 0;
+  function lunaCanli(g, t) {
+    const H = window.HH_HD || 654, dt = Math.min(0.05, (t - canliOnce) / 1000 || 0.016); canliOnce = t;
+    g.save();
+    // ışıldaklar: kapıdan gökyüzüne iki hüzme
+    g.globalCompositeOperation = 'lighter';
+    for (const [k, hz] of [[-1, 0.00037], [1, 0.00029]]) {
+      const a = -Math.PI / 2 + Math.sin(t * hz + k) * 0.55, x0 = 192 + k * 70, y0 = H - 40, L = 640;
+      const gr = g.createLinearGradient(x0, y0, x0 + Math.cos(a) * L, y0 + Math.sin(a) * L); gr.addColorStop(0, 'rgba(255,240,200,.16)'); gr.addColorStop(1, 'rgba(255,240,200,0)');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + Math.cos(a - 0.07) * L, y0 + Math.sin(a - 0.07) * L); g.lineTo(x0 + Math.cos(a + 0.07) * L, y0 + Math.sin(a + 0.07) * L); g.closePath(); g.fill();
+    }
+    // atlıkarınca: dönen ampul halkası
+    { const cx = 193, cy = 262, rx = 38, ry = 14, n = 18, ad = t / 140;
+      for (let i = 0; i < n; i++) { const a = i / n * 6.283 + t / 900, x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry, on = (i + (ad | 0)) % 3 === 0;
+        const gr = g.createRadialGradient(x, y, 0, x, y, on ? 7 : 4); gr.addColorStop(0, on ? 'rgba(255,245,200,.95)' : 'rgba(255,170,80,.45)'); gr.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gr; g.fillRect(x - 7, y - 7, 14, 14); } }
+    // havai fişek: arada bir gökyüzünde patlar
+    if (Math.random() < dt * 0.35) { const x = 40 + Math.random() * 304, y = 30 + Math.random() * 90, c = ['255,80,110', '255,210,70', '90,220,255', '150,255,120', '210,120,255'][Math.random() * 5 | 0];
+      for (let i = 0; i < 34; i++) { const a = i / 34 * 6.283, v = 30 + Math.random() * 25; FISEK.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, c }); } }
+    for (const p of FISEK) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 22 * dt; p.vx *= 0.985; const q = 1 - p.t / 1.4;
+      g.fillStyle = `rgba(${p.c},${Math.max(0, q)})`; g.beginPath(); g.arc(p.x, p.y, 1.4, 0, 6.283); g.fill(); }
+    for (let i = FISEK.length - 1; i >= 0; i--) if (FISEK[i].t > 1.4) FISEK.splice(i, 1);
+    g.globalCompositeOperation = 'source-over';
+    // balonlar: aşağıdan yükselir, sallanır
+    if (BALON.length < 5 && Math.random() < dt * 0.5) BALON.push({ x: 20 + Math.random() * 344, y: H + 20, v: 14 + Math.random() * 10, f: Math.random() * 9, c: ['#ff3d5a', '#ffd23a', '#3ab8ff', '#5ae06a', '#c86aff'][Math.random() * 5 | 0] });
+    for (const b of BALON) { b.y -= b.v * dt; b.f += dt; const x = b.x + Math.sin(b.f * 1.3) * 6;
+      g.strokeStyle = 'rgba(230,230,230,.5)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(x, b.y + 8); g.quadraticCurveTo(x + Math.sin(b.f * 2) * 4, b.y + 16, x, b.y + 24); g.stroke();
+      const gr = g.createRadialGradient(x - 2, b.y - 3, 0.5, x, b.y, 8); gr.addColorStop(0, '#ffffffcc'); gr.addColorStop(0.3, b.c); gr.addColorStop(1, '#00000088');
+      g.fillStyle = gr; g.beginPath(); g.ellipse(x, b.y, 6, 7.5, 0, 0, 6.283); g.fill(); }
+    for (let i = BALON.length - 1; i >= 0; i--) if (BALON[i].y < -30) BALON.splice(i, 1);
+    // konfeti
+    for (const k of KONF) { k.f += dt; k.y += 12 * dt; k.x += Math.sin(k.f * 2) * 10 * dt; if (k.y > H + 4) { k.y = -4; k.x = Math.random() * 384; }
+      g.save(); g.translate(k.x, k.y); g.rotate(k.f * 3); g.fillStyle = k.c; g.globalAlpha = 0.75; g.fillRect(-1.5, -0.8, 3, 1.6 * Math.abs(Math.sin(k.f * 4)) + 0.4); g.restore(); }
+    g.restore();
+  }
   // her karede zeminin üstüne ışık efektleri
   window.hdEfekt = function (g, t, o) {
     atmosfer(g, t, o);
+    lunaCanli(g, t);
     if (!ISIK.length) return;
     g.save(); g.globalCompositeOperation = 'lighter';
     for (const L of ISIK) {
