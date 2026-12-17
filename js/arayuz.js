@@ -404,7 +404,7 @@ var OLCEK = 1;
     const dt = Math.min(0.1, (simdi - onceki) / 1000); onceki = simdi;
     if (o && o.faz === 'savas') {
       savasta = true;
-      birikim += durdu ? 0 : dt * hiz;
+      birikim += durdu ? 0 : dt * hiz * OYUN_TEMPO;
       while (birikim >= 0.02 && o.faz === 'savas') { CK.adim(o, 0.02); birikim -= 0.02; }
       olaylariIsle();
       if (o.faz === 'savas') {
@@ -602,6 +602,27 @@ var OLCEK = 1;
     g.restore();
   }
   function yolCiz() { g.beginPath(); CK.YOL.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); }
+  const OYUN_TEMPO = 0.75;   // bütün oyun saati yavaşlatıldı (düşman da kule de) → denge aynı, oyun daha sakin
+  // bacak düzeni: kalça yüksekliği (resmin üstünden oran), bacak dilimleri [x0, x1, faz], adım boyu (yol birimi), salınım açısı
+  const BACAK = {
+    goblin: { k: 0.80, b: [[0.15, 0.56, 0], [0.56, 1, Math.PI]], adim: 15, a: 0.42 },
+    kurt:   { k: 0.63, b: [[0, 0.27, 0], [0.27, 0.5, Math.PI], [0.5, 0.665, Math.PI], [0.665, 1, 0]], adim: 22, a: 0.45 },
+    ork:    { k: 0.75, b: [[0, 0.41, 0], [0.41, 0.74, Math.PI]], adim: 15, a: 0.34 },
+    trol:   { k: 0.79, b: [[0, 0.52, 0], [0.52, 1, Math.PI]], adim: 18, a: 0.26 },
+  };
+  const boyOran = H => Math.max(1.4, H.h * 0.04);
+  function bacakliCiz(img, B, w, boy, ph) {
+    const hy = -boy + B.k * boy;
+    g.save(); g.beginPath(); g.rect(-w, -boy * 1.5, w * 2, boy * 2);   // gövde: bacak dilimleri hariç (evenodd delik)
+    B.b.forEach(([a, b]) => g.rect(-w / 2 + a * w, hy, (b - a) * w, boy));
+    g.clip('evenodd'); g.drawImage(img, -w / 2, -boy, w, boy); g.restore();
+    B.b.forEach(([a, b, f]) => {
+      const sx = a * img.naturalWidth, sw = (b - a) * img.naturalWidth, sy = B.k * img.naturalHeight, sh = img.naturalHeight - sy;
+      const s = Math.sin(ph + f), aci = s * B.a, kalk = Math.max(0, -Math.cos(ph + f)) * boy * 0.05;   // öne savrulan ayak hafif kalkar
+      g.save(); g.translate(-w / 2 + (a + b) / 2 * w, hy - kalk); g.rotate(aci);
+      g.drawImage(img, sx, sy, sw, sh, -(b - a) / 2 * w, 0, (b - a) * w, boy * (1 - B.k)); g.restore();
+    });
+  }
   function dusmanCiz(e, simdi) {
     const A = animAl(e.tur), D = CK.DUSMAN[e.tur];
     const olc = D.boss ? 0.9 : e.tur === 'ork' || e.tur === 'kalkan' ? 0.75 : e.tur === 'bolunen' ? 0.92 : 1;
@@ -619,11 +640,19 @@ var OLCEK = 1;
       };
       let w, boy;
       if (HDS) {   // tek kare: yürürken seker ve hafifçe sallanır; uçanlar süzülür
-        const ucan = HDS.b === 'lich' || HDS.b === 'ejder', ph = simdi / (HDS.b === 'kurt' ? 65 : 105) * (e.yavas > 0 ? 0.5 : 1) + e.id * 1.7;
-        const zip = ucan ? 4 + Math.sin(ph * 0.45) * 3 : Math.abs(Math.sin(ph)) * 2.6, egik = ucan ? Math.sin(ph * 0.45) * 0.03 : Math.sin(ph) * 0.075;
+        const ucan = HDS.b === 'lich' || HDS.b === 'ejder', B = BACAK[HDS.b];
+        // yüz: o anki gerçek gidiş yönüne bakar, dönüşte yumuşakça (yarım saniyede) çevrilir
+        { const dx = CK.yolNokta(e.s + 5)[0] - CK.yolNokta(Math.max(0, e.s - 5))[0]; if (Math.abs(dx) > 1.2) e._hy = Math.sign(dx); else if (e._hy == null) e._hy = e.yon || 1;
+          e._fx = e._fx == null ? e._hy : e._fx + (e._hy - e._fx) * 0.16; }
+        // adım fazı katedilen yola bağlı: ayak kaymaz, yavaşlayınca adımlar da yavaşlar
+        const ph = B ? e.s / B.adim * Math.PI * 2 + e.id * 1.7 : simdi / 105 + e.id * 1.7;
+        const zip = ucan ? 4 + Math.sin(ph * 0.45) * 3 : Math.abs(Math.cos(ph)) * (B ? boyOran(HDS) : 2.6), egik = ucan ? Math.sin(ph * 0.45) * 0.03 : Math.sin(ph) * 0.035;
         boy = HDS.h; w = boy * HDS.i.naturalWidth / HDS.i.naturalHeight;
-        g.save(); g.translate(e.x, e.y - zip); if (e.yon < 0) g.scale(-1, 1); g.rotate(egik); g.scale(1 + Math.abs(Math.sin(ph)) * 0.03, 1 - Math.abs(Math.sin(ph)) * 0.03);
-        filtre(); g.imageSmoothingEnabled = true; g.drawImage(HDS.i, -w / 2, -boy, w, boy); g.restore(); g.imageSmoothingEnabled = false;
+        const fx = Math.abs(e._fx) < 0.12 ? 0.12 * Math.sign(e._fx || 1) : e._fx;
+        g.save(); g.translate(e.x, e.y - zip); g.scale(fx, 1); g.rotate(egik);
+        filtre(); g.imageSmoothingEnabled = true;
+        if (B) bacakliCiz(HDS.i, B, w, boy, ph); else g.drawImage(HDS.i, -w / 2, -boy, w, boy);
+        g.restore(); g.imageSmoothingEnabled = false;
         boy += zip;
       } else {
         const kare = Math.floor(simdi / (e.yavas > 0 ? 160 : 80) + e.id * 3) % A.n; w = A.w * olc; const h = A.h * olc;

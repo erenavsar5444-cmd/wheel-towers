@@ -740,7 +740,7 @@
   /* dönme dolabın arkası: lunapark manzarası (renkli ışık zemini kalktı) */
   html.hd #carkKutu > canvas.carkFon { display:block !important; opacity:0; transition:opacity .5s; }
   html.hd body.kutlama #carkKutu > canvas.carkFon { opacity:1; transition:opacity .15s; }
-  html.hd #carkKutu { background:radial-gradient(ellipse at 50% 45%, #0000 0 38%, #0a0410aa 75%, #050208 100%), url(img/hd/cark_arka.jpg?v=2) center 35%/cover no-repeat, #0a0410 !important; }
+  html.hd #carkKutu { background:radial-gradient(ellipse at 50% 45%, #0000 0 45%, #0a041055 80%, #050208cc 100%), url(img/hd/cark_arka.jpg?v=3) center 35%/cover no-repeat, #0a0410 !important; }
   /* ===== DİK TABLET: üstte harita + dönme dolap yan yana, altta dalga bilgisi ve büyüler ===== */
   html.hd.dikey body #ekran { grid-template-columns:minmax(0,.62fr) minmax(0,1fr) !important; grid-template-rows:46px auto minmax(0,1fr) !important; gap:12px !important; padding:10px 12px 12px !important; }
   html.hd.dikey body #ekran #ust { grid-column:1 / -1 !important; grid-row:1 !important; }
@@ -767,6 +767,7 @@
   html.yetYan body.savasta #ekran #tusAlan { margin:0 !important; justify-self:stretch !important; width:auto !important; max-width:100% !important; box-sizing:border-box !important; }
   /* dokunmatik (tablet + telefon): klavye kısayol etiketleri (1-5, A S D F, B) görünmesin */
   @media (pointer: coarse) { #tusAlan kbd, .yetBar kbd, .buffSatir kbd, .kitapTus kbd, .yetSatir kbd, .yet kbd, .barYuva kbd { display:none !important; } }
+  html.hd #carkKutu > canvas.carkCanli { display:block; position:absolute !important; inset:0; width:100%; height:100%; z-index:0 !important; border-radius:8px; pointer-events:none; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet">
 </head>
@@ -800,7 +801,8 @@
 <script src="js/cekirdek.js?v=29"></script>
 <script src="js/hd.js?v=14"></script>
 <script src="js/yetenek_efekt.js?v=3"></script>
-<script src="js/arayuz.js?v=107"></script>
+<script src="js/carkcanli.js?v=2"></script>
+<script src="js/arayuz.js?v=108"></script>
 <script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
