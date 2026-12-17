@@ -64,7 +64,7 @@ var OLCEK = 1;
   const YOL_GOMULU = true;   // gece haritası: patika zemin resmine işli
   const hazir = i => i && i.complete && i.naturalWidth > 0;
   const RENK = { ok: '#3d6e3a', alev: '#9a3b22', buz: '#2a6488', top: '#5e5242', simsek: '#4b4aa6', atesok: '#7e2a1e', buzok: '#1f5576', kaya: '#45434e', altin: '#9c7a22', hepsi: '#5e3592', bos: '#141a28' };
-  const DIL_AD = { ok: 'OK', alev: 'ALEV', buz: 'BUZ', top: 'TOP', simsek: 'ŞİMŞEK', atesok: 'ATEŞ OKU', buzok: 'BUZ OKU', kaya: 'KAYA',  altin: 'ALTIN', hepsi: 'HEPSİ', bos: '—' };
+  const DIL_AD = { ok: 'DART', alev: 'ALEV', buz: 'BUZ', top: 'TOP', simsek: 'ŞİMŞEK', atesok: 'ATEŞ OKU', buzok: 'BUZ OKU', kaya: 'KAYA',  altin: 'ALTIN', hepsi: 'HEPSİ', bos: '—' };
 
   // ---------- efektler ----------
   let efekt = [];
@@ -419,10 +419,10 @@ var OLCEK = 1;
     const s = o.sonuc;
     ses(o.faz === 'bitti' ? 'yenilgi' : o.faz === 'kazandi' ? 'zafer' : 'dalga');
     if (o.faz === 'bitti') {
-      olum++; yaz(`<span style="color:#ff6a5a">Kale düştü! Dalga ${s.dalga}${o.sonsuz ? ' (sonsuz mod)' : ''}.</span>`);
+      olum++; yaz(`<span style="color:#ff6a5a">Lunapark düştü! Dalga ${s.dalga}${o.sonsuz ? ' (sonsuz mod)' : ''}.</span>`);
       kaydet(s.dalga);
     } else if (o.faz === 'kazandi') { yaz('<b style="color:#f2c14e">20 DALGA GEÇİLDİ! ZAFER!</b>'); kaydet(21); }
-    else if (o.faz === 'act') { afis('ACT ' + ROMA(s.act) + ' TAMAMLANDI', 'Kale onarıldı · ödülünü seç', '#f2c14e', 2600); konfetiAt(70); kaydet(s.dalga + 1); yaz(`<b style="color:#f2c14e">ACT ${ROMA(s.act)} TAMAMLANDI!</b>` + (s.actSifa ? ` Kale +${s.actSifa} can onarıldı.` : '')); }
+    else if (o.faz === 'act') { afis('ACT ' + ROMA(s.act) + ' TAMAMLANDI', 'Kapı onarıldı · ödülünü seç', '#f2c14e', 2600); konfetiAt(70); kaydet(s.dalga + 1); yaz(`<b style="color:#f2c14e">ACT ${ROMA(s.act)} TAMAMLANDI!</b>` + (s.actSifa ? ` Kapı +${s.actSifa} can onarıldı.` : '')); }
     else { afis(s.kacan ? 'DALGA TEMİZLENDİ' : 'KUSURSUZ DALGA', '', s.kacan ? '#f2c14e' : '#57c785', 1900); if (!s.kacan) konfetiAt(40); }
     if (o.faz !== 'bitti' && o.faz !== 'kazandi') yaz(`Dalga ${s.dalga}: ${s.olen} düşman öldü` + (s.kacan ? `, <span style="color:#ff6a5a">${s.kacan} kaçtı (−${s.canKaybi} can)</span>` : ', kusursuz! +3 altın') + `. Gelir +${s.gelir}.`);
     $('carkYazi').textContent = ''; ciz();
@@ -978,7 +978,7 @@ var OLCEK = 1;
     bar.forEach((ad, i) => {
       h += `<div class="barYuva${kitapSec ? ' bekle' : ''}" data-yuva="${i}">` + (ad && CK.YETENEK[ad] ? yetTus(ad, i + 1, 'slot') : `<button class="yet slot bos"><kbd>${i + 1}</kbd><small>boş</small></button>`) + '</div>';
     });
-    h += `<button class="kitapTus${kitapAcik ? ' acik' : ''}" title="Büyü kitabı: alan büyülerini 1-5 yuvalarına diz">📖<small>${window.HD ? "BÜYÜ KİTABI · B" : "KİTAP"}</small></button></div>`;
+    h += `<button class="kitapTus${kitapAcik ? ' acik' : ''}" title="Büyü kitabı: alan büyülerini 1-5 yuvalarına diz">${window.HD ? `<img src="img/hd/kitap.png" alt="Büyü kitabı"><kbd>B</kbd>` : "📖<small>KİTAP</small>"}</button></div>`;
     h += '<div class="buffSatir">' + BUFF_YET().map((ad, i) => yetTus(ad, BUFF_TUS[i] || '', 'buff')).join('') + '</div>';
     if (kitapAcik) {
       h += `<div class="kitap"><div class="kitapIc">`;
@@ -1070,7 +1070,7 @@ var OLCEK = 1;
         const ac = t.tur === 'altin' ? '+3 altın verir' : t.tur === 'hepsi' ? 'Bütün kuleler ateş eder' : CK.DILIM[t.tur].buyu ? CK.DILIM[t.tur].acik : CK.KULE[t.tur].ad + ' kulelerin ateş eder';
         return `<div class="kart${t.satildi ? ' satildi' : o.altin < t.fiyat ? ' pahali' : ''}${secTeklif === i ? ' secili' : ''}" data-dil="${i}" title="${DIL_AD[t.tur]}: ${ac}"><div class="yuvarlak">${dilimResim(t.tur) ? `<img src="${dilimResim(t.tur)}?v=${SURUM}" alt="">` : ''}</div><div class="fiyat">${t.fiyat}</div></div>`;
       }).join('') + '</div>';
-      h += `<div class="dukAlt"><button class="dukTus" id="bYenile" title="Teklifleri yenile" ${o.altin < o.dukkan.yenile ? 'disabled' : ''}><i class="ik">↻</i><span class="ad">YENİLE</span><span class="fy"><img src="img/ikon/altin.png" alt="">${o.dukkan.yenile}</span></button><button class="dukTus${silModu ? ' secik' : ''}" id="bSil" title="Çarktan dilim sil" ${o.altin < CK.silFiyati(o) || o.cark.length <= 3 ? 'disabled' : ''}><i class="ik">✂</i><span class="ad">${silModu ? 'VAZGEÇ' : 'SİL'}</span><span class="fy"><img src="img/ikon/altin.png" alt="">${CK.silFiyati(o)}</span></button>${o.dalga > 10 ? `<button class="dukTus" id="bOnar" title="Kaleyi 1 can onar (fiyat her Act'te sıfırlanır)" ${o.can >= o.canMax || o.altin < CK.onarFiyati(o) ? 'disabled' : ''}><i class="ik">♜</i><span class="ad">ONAR</span><span class="fy"><img src="img/ikon/altin.png" alt="">${CK.onarFiyati(o)}</span></button>` : ''}</div>`;
+      h += `<div class="dukAlt"><button class="dukTus" id="bYenile" title="Teklifleri yenile" ${o.altin < o.dukkan.yenile ? 'disabled' : ''}><i class="ik">↻</i><span class="ad">YENİLE</span><span class="fy"><img src="img/ikon/altin.png" alt="">${o.dukkan.yenile}</span></button><button class="dukTus${silModu ? ' secik' : ''}" id="bSil" title="Çarktan dilim sil" ${o.altin < CK.silFiyati(o) || o.cark.length <= 3 ? 'disabled' : ''}><i class="ik">✂</i><span class="ad">${silModu ? 'VAZGEÇ' : 'SİL'}</span><span class="fy"><img src="img/ikon/altin.png" alt="">${CK.silFiyati(o)}</span></button>${o.dalga > 10 ? `<button class="dukTus" id="bOnar" title="Kapıyı 1 can onar (fiyat her Act'te sıfırlanır)" ${o.can >= o.canMax || o.altin < CK.onarFiyati(o) ? 'disabled' : ''}><i class="ik">♜</i><span class="ad">ONAR</span><span class="fy"><img src="img/ikon/altin.png" alt="">${CK.onarFiyati(o)}</span></button>` : ''}</div>`;
       if (silModu) h += `<div class="ipucu ipucuKutu yesil">▸ Çarkta silinecek dilime dokun</div>`;
       else if (secTeklif != null) h += `<div class="ipucu ipucuKutu yesil">▸ ${o.cark.length < CK.dilimMax(o) ? 'Çarkta yeşil <b>+</b> noktaya dokun. Aynıları yan yana: ZİNCİR!' : 'Çark dolu: değiştirmek istediğin dilime dokun.'}</div>`;
     }
@@ -1084,7 +1084,7 @@ var OLCEK = 1;
     if ($('bSat')) $('bSat').onclick = () => { if (CK.kuleSat(o, secYuva)) { yaz('Kule satıldı.'); secYuva = null; } ciz(); };
     p.querySelectorAll('[data-dil]').forEach(k => k.onclick = () => { const i = +k.dataset.dil, t = o.dukkan.teklif[i]; if (t.satildi || o.altin < t.fiyat) return; secTeklif = secTeklif === i ? null : i; silModu = false; secYuva = null; if (secTeklif != null && yatayTel.matches) panelAcik = false; ciz(); });
     if ($('bSil')) $('bSil').onclick = () => { silModu = !silModu; secTeklif = null; if (silModu && yatayTel.matches) panelAcik = false; ciz(); };
-    if ($('bOnar')) $('bOnar').onclick = () => { if (CK.kaleOnar(o)) { ses('kur'); yaz('Kale onarıldı: +1 can.'); } ciz(); };
+    if ($('bOnar')) $('bOnar').onclick = () => { if (CK.kaleOnar(o)) { ses('kur'); yaz('Kapı onarıldı: +1 can.'); } ciz(); };
     if ($('bYenile')) $('bYenile').onclick = () => { if (CK.dukkanYenile(o)) yaz('Teklifler yenilendi.'); ciz(); };
   }
   function ortuCiz() {
@@ -1142,7 +1142,7 @@ var OLCEK = 1;
     } else if (baslikAcik) {
       if (window.HD) { hdMenuCiz(el); return; }
       el.className = 'acik baslikOrtu';
-      el.innerHTML = `<div class="baslik"><img class="logoImg" src="${window.HD ? 'img/hd/logo.png' : 'img/logo.png'}?v=${SURUM}" alt="Wheel Towers"><div class="altLogo">ÇARKI ÇEVİR · KULELERİ ATEŞLE · KALEYİ KORU</div>
+      el.innerHTML = `<div class="baslik"><img class="logoImg" src="${window.HD ? 'img/hd/logo.png' : 'img/logo.png'}?v=${SURUM}" alt="Wheel Towers"><div class="altLogo">ÇARKI ÇEVİR · MAKİNELERİ ATEŞLE · LUNAPARKI KORU</div>
         <button class="ana dev nabiz" id="bOyna">▶ YENİ OYUN</button>${kayitListe().length ? `<button id="bDevamK" class="ikinci devamK">⟲ DEVAM ET <small>Dalga ${kayitListe()[0].dalga}</small></button><button id="bKayitlar" class="ikinci">Kayıtlar (${kayitListe().length})</button>` : ""}<button id="bNasil" class="ikinci">Nasıl oynanır?</button>
         <div class="ipucu rekor">${enIyi ? 'EN İYİ: ' + enIyiYazi('DALGA ') : 'İlk oyunun! 20 dalga seni bekliyor.'}</div></div>`;
       $('bOyna').onclick = () => { gecis(() => { baslikAcik = false; ciz(); }); ses('kur'); };
@@ -1152,7 +1152,7 @@ var OLCEK = 1;
     } else if (ogretici) {
       el.className = 'acik';
       el.innerHTML = `<div class="pencere"><h2>ÇARK KULELERİ</h2><div style="text-align:left;line-height:1.5">` +
-        `<p><b>1.</b> Düşmanlar yoldan kaleye yürür. Kuleler <b>kendi kendine ateş etmez</b>: ÇARK hangi dilimde durursa o kuleler <b>3.5 sn boyunca</b> sürekli ateş eder. Ateş Oku, Buz Oku, Kaya Yağmuru gibi <b>büyü dilimleri</b> kule istemez.</p>` +
+        `<p><b>1.</b> Canavarlar yoldan lunaparkın giriş kapısına yürür. Kuleler <b>kendi kendine ateş etmez</b>: ÇARK hangi dilimde durursa o kuleler <b>3.5 sn boyunca</b> sürekli ateş eder. Ateş Oku, Buz Oku, Kaya Yağmuru gibi <b>büyü dilimleri</b> kule istemez.</p>` +
         `<p><b>2.</b> Çarkı <b>basılı tut ve bırak</b> (Boşluk ya da dokun). Basılıyken güç halkası dolar-boşalır, <b>beyaz ok</b> çarkın nerede duracağını gösterir. Doğru anda doğru kuleyi ateşle!</p>` +
         `<p><b>GÜÇ ve YETENEKLER:</b> isabetli atış ve zincir güç doldurur. Meteor, Kilit, Çifte Tur ile başlarsın; Buz Fırtınası, Barikat ve Sur Onarımı ilerledikçe açılır. Kısayollar: <b>1 2 3</b> ve <b>Q W E</b>.</p>` +
         `<p><b>3.</b> Yan yana aynı dilimler <b>ZİNCİR</b> yapar, hasar artar. Dalga arasında kule kur, güçlendir, çarkına dilim ekle ve boş dilimleri sil.</p>` +
@@ -1170,7 +1170,7 @@ var OLCEK = 1;
     el.innerHTML = `<div class="hmSahne"><div class="hmArka"></div><canvas class="hmKivilcim"></canvas><div class="hmSis"></div><div class="hmIsik"></div><div class="hmVinyet"></div></div>
       <div class="hmSol">
         <img class="hmLogo" src="img/hd/logo.png?v=${SURUM}" alt="Wheel Towers">
-        <div class="hmAlt">ÇARKI ÇEVİR · KULELERİ ATEŞLE · KALEYİ KORU</div>
+        <div class="hmAlt">ÇARKI ÇEVİR · MAKİNELERİ ATEŞLE · LUNAPARKI KORU</div>
         <nav class="hmTuslar">
           ${son ? `<button class="hmTus hmAna" id="bDevamK"><span>DEVAM ET</span><small>${String(son.ad).replace(/</g, '&lt;')} · Dalga ${son.dalga}</small></button>` : ''}
           <button class="hmTus${son ? '' : ' hmAna'}" id="bOyna"><span>YENİ OYUN</span><small>Act I'den başla</small></button>

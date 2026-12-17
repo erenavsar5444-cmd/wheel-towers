@@ -31,11 +31,11 @@
 
   // ---------- kuleler ----------
   const KULE = {
-    ok:   { ad: 'Okçu Kulesi',  dilim: 'OK',   hasar: 3, hiz: 0.7, menzil: 125, renk: '#7cc35a', acik: 'Menzildeki en öndeki düşmana güçlü bir ok atar.' },
-    alev: { ad: 'Alev Kulesi',  dilim: 'ALEV', hasar: 2.8, hiz: 1.1, menzil: 78,  yanma: 2.5, yanmaSure: 3, renk: '#e8743a', acik: 'Menzildeki BÜTÜN düşmanları yakar; yanma 3 sn sürer.' },
-    buz:  { ad: 'Buz Kulesi',   dilim: 'BUZ',  hasar: 1.6, hiz: 1.3, menzil: 100, yavas: 0.5, yavasSure: 2.5, renk: '#6cc8f0', acik: 'Menzildeki bütün düşmanları yarı hıza düşürür.' },
-    top:  { ad: 'Top Kulesi',   dilim: 'TOP',  hasar: 13, hiz: 1.5, menzil: 160, alan: 38, renk: '#b9a07a', acik: 'Uzağa gülle atar; çarptığı yerdeki herkese vurur. Zırhı deler.' },
-    simsek: { ad: 'Şimşek Kulesi', dilim: 'ŞİMŞEK', hasar: 4.5, hiz: 1.2, menzil: 115, sicrama: 8, renk: '#8fa8ff', acik: 'Zincir şimşek: en öndekine çarpar, sonra yakındaki 8 düşmana sıçrar.' },
+    ok:   { ad: 'Dart Tezgâhı',  dilim: 'DART',   hasar: 3, hiz: 0.7, menzil: 125, renk: '#7cc35a', acik: 'Menzildeki en öndeki canavara güçlü bir dart fırlatır.' },
+    alev: { ad: 'Ateş Palyaçosu',  dilim: 'ALEV', hasar: 2.8, hiz: 1.1, menzil: 78,  yanma: 2.5, yanmaSure: 3, renk: '#e8743a', acik: 'Menzildeki BÜTÜN düşmanları yakar; yanma 3 sn sürer.' },
+    buz:  { ad: 'Dondurma Makinesi',   dilim: 'BUZ',  hasar: 1.6, hiz: 1.3, menzil: 100, yavas: 0.5, yavasSure: 2.5, renk: '#6cc8f0', acik: 'Menzildeki bütün düşmanları yarı hıza düşürür.' },
+    top:  { ad: 'Sirk Topu',   dilim: 'TOP',  hasar: 13, hiz: 1.5, menzil: 160, alan: 38, renk: '#b9a07a', acik: 'Uzağa gülle atar; çarptığı yerdeki herkese vurur. Zırhı deler.' },
+    simsek: { ad: 'Elektrik Bobini', dilim: 'ŞİMŞEK', hasar: 4.5, hiz: 1.2, menzil: 115, sicrama: 8, renk: '#8fa8ff', acik: 'Zincir şimşek: en öndekine çarpar, sonra yakındaki 8 düşmana sıçrar.' },
   };
   const KULE_SEV = [1, 1.9, 3.2, 4.4, 5.7];   // ★4 ve ★5 yalnız sonsuz modda
   const HK = sayi('CK_HK', 2);   // kule hasar çarpanı (denge)
@@ -46,13 +46,13 @@
 
   // ---------- çark dilimleri ----------
   const DILIM = {
-    ok: { ad: 'Ok' }, alev: { ad: 'Alev' }, buz: { ad: 'Buz' }, top: { ad: 'Top' }, simsek: { ad: 'Şimşek' },
+    ok: { ad: 'Dart' }, alev: { ad: 'Alev' }, buz: { ad: 'Buz' }, top: { ad: 'Top' }, simsek: { ad: 'Şimşek' },
     // büyü dilimleri: kule istemez, kaleden haritanın her yerine atılır
-    atesok: { ad: 'Ateş Oku', buyu: true, acik: 'Kale en öndeki 3 düşmana ateş oku atar: hasar + 3 sn yanma.' },
-    buzok:  { ad: 'Buz Oku',  buyu: true, acik: 'Kale en öndeki 3 düşmana buz oku atar: hasar + yavaşlatır + kırılgan yapar.' },
+    atesok: { ad: 'Ateş Oku', buyu: true, acik: 'Kapı en öndeki 3 düşmana ateş oku atar: hasar + 3 sn yanma.' },
+    buzok:  { ad: 'Buz Oku',  buyu: true, acik: 'Kapı en öndeki 3 düşmana buz oku atar: hasar + yavaşlatır + kırılgan yapar.' },
     kaya:   { ad: 'Kaya Yağmuru', buyu: true, acik: 'Düşmanların üstüne 10 kaya yağar: alana hasar, zırhı deler.' },
     altin: { ad: 'Altın', acik: '+3 altın' },
-    hepsi: { ad: 'JACKPOT', acik: 'Bütün kuleler ×1.5 ateş eder' },
+    hepsi: { ad: 'JACKPOT', acik: 'Bütün makineler ×1.5 ateş eder' },
     bos: { ad: 'Boş', acik: 'Hiçbir şey olmaz' },
   };
   const DILIM_FIYAT = { ok: 6, alev: 7, buz: 6, top: 8, simsek: 8, altin: 6, hepsi: 18, atesok: 9, buzok: 9, kaya: 11 };
@@ -137,7 +137,7 @@
   // ---------- ACT ÖDÜLLERİ: her 10 dalgada bir, 3 seçenekten biri, kalıcı ----------
   const ACT_ODUL = {
     menzil: { ad: 'Keskin Göz',    acik: 'Bütün kulelerin menzili +%12.' },
-    kale:   { ad: 'Sağlam Kale',   acik: 'En fazla can +3 ve kale tamamen onarılır.' },
+    kale:   { ad: 'Sağlam Kapı',   acik: 'En fazla can +3 ve kapı tamamen onarılır.' },
     genis:  { ad: 'Geniş Çark',    acik: 'Çarka 2 dilim daha sığar.' },
     guc:    { ad: 'Güç Kaynağı',   acik: 'Güç ×1.5 hızlı dolar: yetenekler daha sık gelir.' },
     buyu:   { ad: 'Büyü Ustalığı', acik: 'Büyü dilimleri ve bütün yetenekler +%40 hasar.' },
@@ -160,7 +160,7 @@
     cifte:   { ad: 'Çifte Tur',     guc: 50, acilis: 1,  acik: '7 sn boyunca gelen her dilimin etkisi İKİ KAT sürer (kuleler 7 sn ateş eder, büyüler iki kat vurur).' },
     firtina: { ad: 'Buz Fırtınası', guc: 35, acilis: 4,  acik: '6 sn kar fırtınası: haritadaki (sonradan gelen dahil) herkes yarı hız, %25 fazla hasar alır ve üşür.' },
     barikat: { ad: 'Dikenli Barikat', guc: 30, hedef: true, acilis: 7, acik: 'Yola 6 sn dikenli barikat: düşmanlar takılır ve takılan her düşman diken hasarı alır.' },
-    onarim:  { ad: 'Sur Onarımı',   guc: 100, acilis: 11, acik: 'Kale +1 can kazanır (dalga başına bir kez).' },
+    onarim:  { ad: 'Kapı Onarımı',   guc: 100, acilis: 11, acik: 'Kapı +1 can kazanır (dalga başına bir kez).' },
     okyagmuru: { ad: 'Ok Yağmuru',   guc: 40, hedef: true, alan: 60, acilis: 2,  acik: 'Dokunduğun bölgeye 3 sn boyunca 36 ok yağar; bölgedeki herkes delik deşik olur.' },
     zehir:     { ad: 'Zehir Bulutu', guc: 45, hedef: true, alan: 55, acilis: 3,  acik: '6 sn yeşil zehir bulutu: içindeki herkes zırhı yok sayan zehir hasarı alır, çıkınca da 2 sn zehirli kalır.' },
     karadelik: { ad: 'Kara Delik',   guc: 55, hedef: true, alan: 50, acilis: 5,  acik: '3.5 sn kara delik: çevresindeki düşmanları geri çeker, yavaşlatır ve ezer. Boss yarı etkilenir.' },

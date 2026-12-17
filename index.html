@@ -673,6 +673,17 @@
   html.hd #harita { padding:24px !important; }
   html.hd #carkKutu { padding:24px !important; }
   html.hd #panel, html.yetYan body.savasta #tusAlan { padding:30px 24px !important; }
+  /* büyü kitabı: kutu yok, yalnızca parlayan kitap simgesi */
+  html.yetYan body.savasta .yetBar > .kitapTus { background:none !important; border:0 !important; box-shadow:none !important; height:auto !important; padding:0 !important; position:relative; justify-content:center; }
+  html.hd .kitapTus img { height:64px; width:auto; filter:drop-shadow(0 4px 8px #000) drop-shadow(0 0 10px #ffb04a66); transition:transform .15s, filter .15s; }
+  html.hd .kitapTus:hover img, html.hd .kitapTus.acik img { transform:scale(1.08) rotate(-2deg); filter:drop-shadow(0 4px 8px #000) drop-shadow(0 0 18px #ffcf6acc); }
+  html.hd .kitapTus kbd { position:absolute; right:calc(50% - 64px); bottom:0; font-size:12px; padding:0 6px; background:#000d; color:#ffd77a; border:1px solid #c99a4a; border-radius:3px; }
+  /* ampuller daha çok ışıldasın: geniş hale + güçlü parıltı */
+  html.hd #harita::before, html.hd #carkKutu::before, html.hd #panel::before, html.yetYan body.savasta #tusAlan::before {
+    background-image:radial-gradient(circle at 25% 25%, #ffffff 0 3.5px, #fff3b0 5px, #ffc040 7px, rgba(255,150,40,.75) 9px, rgba(255,120,30,.35) 13px, rgba(255,90,20,0) 19px), radial-gradient(circle at 75% 75%, #ffffff 0 3.5px, #fff3b0 5px, #ffc040 7px, rgba(255,150,40,.75) 9px, rgba(255,120,30,.35) 13px, rgba(255,90,20,0) 19px) !important; }
+  html.hd #harita::after, html.hd #carkKutu::after, html.hd #panel::after, html.yetYan body.savasta #tusAlan::after {
+    background-image:radial-gradient(circle at 75% 25%, #ffffff 0 3.5px, #fff3b0 5px, #ffc040 7px, rgba(255,150,40,.75) 9px, rgba(255,120,30,.35) 13px, rgba(255,90,20,0) 19px), radial-gradient(circle at 25% 75%, #ffffff 0 3.5px, #fff3b0 5px, #ffc040 7px, rgba(255,150,40,.75) 9px, rgba(255,120,30,.35) 13px, rgba(255,90,20,0) 19px) !important; }
+  @keyframes ampul { 0% { opacity:1; filter:drop-shadow(0 0 5px #ffd27a) drop-shadow(0 0 12px #ff9a2a) brightness(1.25); } 50% { opacity:.22; filter:none; } }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet">
 </head>
@@ -706,7 +717,7 @@
 <script src="js/cekirdek.js?v=29"></script>
 <script src="js/hd.js?v=6"></script>
 <script src="js/yetenek_efekt.js?v=3"></script>
-<script src="js/arayuz.js?v=93"></script>
+<script src="js/arayuz.js?v=94"></script>
 <script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
