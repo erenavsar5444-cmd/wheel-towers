@@ -117,6 +117,21 @@
       g.fillStyle = `rgba(${p.c},${Math.max(0, q)})`; g.beginPath(); g.arc(p.x, p.y, 1.4, 0, 6.283); g.fill(); }
     for (let i = FISEK.length - 1; i >= 0; i--) if (FISEK[i].t > 1.4) FISEK.splice(i, 1);
     g.globalCompositeOperation = 'source-over';
+    // çadır tepelerinde dalgalanan flamalar
+    for (const [x, y, c] of [[60, 130, '#ff3d5a'], [290, 46, '#ffd23a'], [192, 228, '#3ad8ff'], [362, 322, '#ff3d5a'], [16, 342, '#7aff6a'], [50, 462, '#d06aff']]) {
+      const w = Math.sin(t / 160 + x) * 2.2;
+      g.strokeStyle = '#3a2a1a'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 13); g.stroke();
+      g.fillStyle = c; g.beginPath(); g.moveTo(x, y - 13); g.quadraticCurveTo(x + 6, y - 13 + w, x + 12, y - 10 + w * 1.4); g.quadraticCurveTo(x + 6, y - 8 + w, x, y - 7); g.closePath(); g.fill();
+      g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(x, y - 13.5, 1.3, 0, 6.283); g.fill();
+    }
+    // çadır saçaklarında kovalayan renkli ampuller
+    g.globalCompositeOperation = 'lighter';
+    for (const [cx, cy, rx, ry, a0, a1, n] of [[60, 198, 58, 12, 0.1, 3.0, 16], [348, 398, 52, 12, 0.2, 3.0, 14], [292, 96, 50, 10, 0.1, 3.0, 14]]) {
+      for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * i / (n - 1), x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry, ad = Math.floor(t / 180), on = (i + ad) % 3 === 0;
+        const c = ['255,80,110', '255,215,80', '90,220,255'][(i + ad) % 3];
+        const gr = g.createRadialGradient(x, y, 0, x, y, on ? 6 : 3); gr.addColorStop(0, `rgba(${c},${on ? 0.95 : 0.5})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(x - 6, y - 6, 12, 12); }
+    }
+    g.globalCompositeOperation = 'source-over';
     // balonlar: aşağıdan yükselir, sallanır
     if (BALON.length < 5 && Math.random() < dt * 0.5) BALON.push({ x: 20 + Math.random() * 344, y: H + 20, v: 14 + Math.random() * 10, f: Math.random() * 9, c: ['#ff3d5a', '#ffd23a', '#3ab8ff', '#5ae06a', '#c86aff'][Math.random() * 5 | 0] });
     for (const b of BALON) { b.y -= b.v * dt; b.f += dt; const x = b.x + Math.sin(b.f * 1.3) * 6;
