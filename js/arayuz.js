@@ -1002,7 +1002,7 @@ var OLCEK = 1;
     const el = $('tusAlan'); let h = '';
     if (o.faz === 'savas') {
       h = `<div id="yetler"></div>`;   // çevirme tuşu yok: çarka dokun ya da Boşluk (basılı tut, bırak)
-    } else if (window.HD && (o.faz === 'hazir' || o.faz === 'dukkan')) h = `<div class="baslaIpucu"><kbd>BOŞLUK</kbd> ya da <b>ÇARKA TIKLA</b> · dalgayı başlat</div>`;
+    } else if (window.HD && (o.faz === 'hazir' || o.faz === 'dukkan')) h = matchMedia("(pointer: coarse)").matches ? `<div class="baslaIpucu"><b>ÇARKA DOKUN</b> · dalgayı başlat</div>` : `<div class="baslaIpucu"><kbd>BOŞLUK</kbd> ya da <b>ÇARKA TIKLA</b> · dalgayı başlat</div>`;
     else if (o.faz === 'hazir') h = `<button class="ana yuvTus" id="bBasla" title="Dalgayı başlat (Enter)"><b>▶</b></button>`;
     else if (o.faz === 'dukkan') h = `<button class="ana yuvTus" id="bHazir" title="Hazırım (Enter)"><b>▶</b></button>`;
     if (h === sonTus) return; sonTus = h; el.innerHTML = h;
