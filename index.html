@@ -448,6 +448,19 @@
   html.hd .kitapYet small { color:#7a4a2a !important; font-size:9px !important; }
   html.hd .kitapYet.sec { background:#c0301a33 !important; outline:2px solid #8a1a10; box-shadow:none !important; }
   html.hd .kitapYet.kilitli img { filter:grayscale(1) sepia(.6) brightness(.8) !important; }
+  /* ---- Act ödülü ---- */
+  .actEt { font-size:.62em; color:#f5c451; letter-spacing:1px; margin-left:4px; opacity:.85; }
+  .pencere.actOdul { max-width:640px; }
+  .actUst { font:bold 13px "Pixelify Sans", monospace; color:#f5c451; letter-spacing:3px; text-shadow:0 0 8px #ff8a2a; }
+  .actKartlar { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0 6px; }
+  .actKart { display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px !important; min-height:150px; background:radial-gradient(ellipse at 50% 0,#4a1a1e,#160a0c 75%) !important; border:2px solid #8a6a3a !important; color:#f3e3c0; text-align:center; transition:transform .12s, box-shadow .12s; }
+  .actKart:hover { transform:translateY(-4px); box-shadow:0 0 18px #f5c45188, inset 0 0 12px #f5c45133; border-color:#f5c451 !important; }
+  .actKart img { width:48px; height:48px; image-rendering:pixelated; filter:drop-shadow(0 0 6px #f5c45188); }
+  .actKart i { font-style:normal; font-size:36px; line-height:48px; color:#f5c451; text-shadow:0 0 10px #ff8a2a; }
+  .actKart b { color:#ffd27a; font-size:15px; }
+  .actKart span { font-size:12px; opacity:.85; line-height:1.3; }
+  .actSahip { font-size:11px; opacity:.75; }
+  @media (max-width:560px) { .actKartlar { grid-template-columns:1fr; } .actKart { min-height:0; flex-direction:row; text-align:left; } .actKart img, .actKart i { width:36px; height:36px; font-size:26px; line-height:36px; } }
 </style>
 </head>
 <body>
@@ -477,10 +490,10 @@
 <div id="dondur"><div class="tel"></div><b>Telefonu yatay çevir</b><button id="bDikey">Dikey devam et</button></div><div id="tt"></div><div id="gecis"></div>
 <div id="yukle"><img class="yLogoImg" src="img/logo.png?v=3" alt="Wheel Towers"><div class="yBar"><i></i></div><span>YÜKLENİYOR</span></div>
 <script src="js/ses.js?v=23"></script>
-<script src="js/cekirdek.js?v=28"></script>
+<script src="js/cekirdek.js?v=29"></script>
 <script src="js/hd.js?v=4"></script>
 <script src="js/yetenek_efekt.js?v=3"></script>
-<script src="js/arayuz.js?v=74"></script>
+<script src="js/arayuz.js?v=76"></script>
 <script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

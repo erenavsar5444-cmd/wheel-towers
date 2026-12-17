@@ -65,6 +65,9 @@
     goblin: { ad: 'Goblin', hp: 30, hiz: 25, zirh: 0, odul: 1, can: 1, mal: 1 },
     kurt:   { ad: 'Kurt',   hp: 22, hiz: 46, zirh: 0, odul: 1, can: 1, mal: 1.2 },
     ork:    { ad: 'Zırhlı Ork', hp: 85, hiz: 19, zirh: 4, odul: 2, can: 2, mal: 2.6 },
+    kalkan: { ad: 'Kalkanlı Ork', hp: 70, hiz: 19, zirh: 2, odul: 3, can: 2, mal: 2.8, kalkan: 0.7 },   // Act II+: önce buz kalkanı erir (kuleler yarım, büyü/top/yetenek iki kat)
+    saman:  { ad: 'Şaman', hp: 45, hiz: 21, zirh: 0, odul: 3, can: 1, mal: 2.6, sifa: true },             // Act III+: yakındakileri iyileştirir
+    bolunen:{ ad: 'Bölünen Dev', hp: 120, hiz: 17, zirh: 3, odul: 3, can: 3, mal: 3.4, bol: true },        // Act IV+: ölünce iki goblin çıkarır
     trol:   { ad: 'Dev Trol', hp: 380, hiz: 14, zirh: 2, odul: 15, can: 6, boss: true },
     lich:   { ad: 'Lich', hp: 455, hiz: 16, zirh: 4, odul: 20, can: 5, boss: true },
     ejder:  { ad: 'Ejderha', hp: 750, hiz: 16, zirh: 5, odul: 40, can: 10, boss: true },
@@ -131,6 +134,24 @@
   };
   const E = (o, k) => o.emanet.includes(k);
 
+  // ---------- ACT ÖDÜLLERİ: her 10 dalgada bir, 3 seçenekten biri, kalıcı ----------
+  const ACT_ODUL = {
+    menzil: { ad: 'Keskin Göz',    acik: 'Bütün kulelerin menzili +%12.' },
+    kale:   { ad: 'Sağlam Kale',   acik: 'En fazla can +3 ve kale tamamen onarılır.' },
+    genis:  { ad: 'Geniş Çark',    acik: 'Çarka 2 dilim daha sığar.' },
+    guc:    { ad: 'Güç Kaynağı',   acik: 'Güç ×1.5 hızlı dolar: yetenekler daha sık gelir.' },
+    buyu:   { ad: 'Büyü Ustalığı', acik: 'Büyü dilimleri ve bütün yetenekler +%40 hasar.' },
+  };
+  Object.keys(KULE).forEach(t => { ACT_ODUL['usta_' + t] = { ad: KULE[t].ad.replace(' Kulesi', '') + ' Ustalığı', acik: KULE[t].ad + ' +%40 hasar.', tur: t }; });
+  const AO = (o, k) => (o.actOdul || []).filter(x => x === k).length;
+  const ustaK = (o, t) => 1 + 0.4 * AO(o, 'usta_' + t);
+  const menzilK = o => 1 + 0.12 * AO(o, 'menzil');
+  const buyuK = o => 1 + 0.4 * AO(o, 'buyu');
+  const dilimMax = o => DILIM_MAX + 2 * AO(o, 'genis');
+  const actNo = w => Math.ceil(w / 10);
+  const ACT_BOY = 10;
+  const YENI = { kalkan: sayi('CK_YK', 0.13), saman: sayi('CK_YS', 0.06), bolunen: sayi('CK_YB', 0.08) };   // yeni düşman oranları
+
   // ---------- aktif yetenekler: GÜÇ ile kullanılır (iyi çevirme ve zincir güç doldurur) ----------
   const GUC_MAX = 100;
   const YETENEK = {
@@ -148,7 +169,7 @@
     donma:     { ad: 'Buzul Patlaması', guc: 50, hedef: true, alan: 55, acilis: 13, acik: 'Anında buz patlaması: bölgedeki herkes 2.5 sn donar (boss 1 sn), hasar alır ve kırılganlaşır.' },
   };
   const yetenekAcik = (o, ad) => YETENEK[ad] && YETENEK[ad].acilis <= o.dalga;
-  const gucEkle = (o, n) => { o.guc = Math.min(GUC_MAX, o.guc + n); };
+  const gucEkle = (o, n) => { o.guc = Math.min(GUC_MAX, o.guc + n * (AO(o, 'guc') ? 1.5 : 1)); };
   function yolaEnYakin(x, y) {   // dokunulan noktaya en yakın yol mesafesi
     let en = 0, ed = 1e9;
     for (let s = 0; s <= YOL_TOP; s += 4) { const [px, py] = yolNokta(s), d = Math.hypot(px - x, py - y); if (d < ed) { ed = d; en = s; } }
@@ -169,7 +190,7 @@
       st.alan = st.alan || [];
       const A = { ad, x, y, r: Y.alan, sure: { okyagmuru: 3, zehir: 6, karadelik: 3.5, yildirim: 1.8, cehennem: 5, donma: 0.6 }[ad], cd: 0 };
       A.t = A.sure; st.alan.push(A);
-      if (ad === 'donma') st.dusman.forEach(e => { if (e.hp > 0 && Math.hypot(e.x - x, e.y - y) <= A.r) { e.donuk = Math.max(e.donuk || 0, DUSMAN[e.tur].boss ? 1 : 2.5); e.kirilgan = Math.max(e.kirilgan || 0, 3); hasarVer(o, st, e, 8 * HK * Math.pow(AYAR.hpC, o.dalga - 1), true); st.olaylar.push({ tip: 'alanVur', ad, x: e.x, y: e.y }); } });
+      if (ad === 'donma') st.dusman.forEach(e => { if (e.hp > 0 && Math.hypot(e.x - x, e.y - y) <= A.r) { e.donuk = Math.max(e.donuk || 0, DUSMAN[e.tur].boss ? 1 : 2.5); e.kirilgan = Math.max(e.kirilgan || 0, 3); hasarVer(o, st, e, 8 * HK * Math.pow(AYAR.hpC, o.dalga - 1) * buyuK(o), true); st.olaylar.push({ tip: 'alanVur', ad, x: e.x, y: e.y }); } });
       st.olaylar.push({ tip: 'alanBasla', ad, x, y, r: A.r });
     } else if (ad === 'barikat') {
       const yy = yolaEnYakin(x, y); if (yy.d > 40) return false;
@@ -208,6 +229,7 @@
     if (B) butce *= 0.55;
     while (butce > 0.5) {
       let t = sec(r, turler); if (t === 'ork' && r() < 0.35) t = 'goblin';
+      if (w > 10 && r() < YENI.kalkan) t = 'kalkan'; else if (w > 20 && r() < YENI.saman) t = 'saman'; else if (w > 30 && r() < YENI.bolunen) t = 'bolunen';
       l.push(t); butce -= DUSMAN[t].mal;
     }
     // gruplar: aynı türden kümeler (kurt sürüsü vb.)
@@ -265,6 +287,11 @@
   function hasarVer(o, st, e, d, zirhDel, kaynak) {
     if (e.hp <= 0) return 0;
     if (kaynak) d *= direncK(st, kaynak);
+    if (e.kalkan > 0) {   // kalkan önce erir: kule vuruşu yarım, top/büyü/yetenek/yanma iki kat
+      const m = kaynak && kaynak !== 'top' ? 0.5 : 2, h0 = d * m;
+      if (h0 < e.kalkan) { e.kalkan -= h0; return h0; }
+      d = (h0 - e.kalkan) / m; e.kalkan = 0; st.olaylar.push({ tip: 'kalkanKir', id: e.id, x: e.x, y: e.y });
+    }
     const z = zirhDel ? 0 : DUSMAN[e.tur].zirh + (st.kat ? st.kat.zirh : 0);
     const h = Math.max(d * 0.25, d - z) * (e.kirilgan > 0 ? 1.25 : 1);
     e.hp -= h;
@@ -276,6 +303,10 @@
     const od = DUSMAN[e.tur].odul + (E(o, 'ganimet') ? 1 : 0);
     st.altin += od; o.altin += od;
     st.olaylar.push({ tip: 'olum', id: e.id, x: e.x, y: e.y, altin: od, tur: e.tur, yon: e.yon < 0 ? -1 : 1 });
+    if (DUSMAN[e.tur].bol) {
+      for (let i = 0; i < 2; i++) { const hp = DUSMAN.goblin.hp * st.hpK * st.kat.hp * 1.2, s = Math.max(0, e.s - 4 - i * 12), [x, y] = yolNokta(s); st.dusman.push({ id: st.yeni(), tur: 'goblin', hp, hpMax: hp, s, x, y, yavas: 0, yanma: 0, yanmaH: 0, yon: e.yon }); }
+      st.olaylar.push({ tip: 'bolun', x: e.x, y: e.y });
+    }
     if (E(o, 'kivilcim') && e.yanma > 0) st.dusman.forEach(b => { if (b.hp > 0 && b !== e && Math.hypot(b.x - e.x, b.y - e.y) < 40) { b.yanma = 2; b.yanmaH = Math.max(b.yanmaH || 0, e.yanmaH || 2); } });
   }
   const menzilde = (st, k, m) => st.dusman.filter(e => e.hp > 0 && e.s > 0 && Math.hypot(e.x - k[0], e.y - k[1]) <= m);
@@ -288,7 +319,7 @@
     if (tur === 'bos') return sonuc;
     if (tur === 'altin') { const a = (E(o, 'altinCark') ? 6 : 3) * zk; st.altin += Math.round(a); o.altin += Math.round(a); sonuc.altin = Math.round(a); return sonuc; }
     if (DILIM[tur] && DILIM[tur].buyu) {
-      const B = HK * (1 + 0.12 * (o.dalga - 1)) * zk, canli = st.dusman.filter(e => e.hp > 0 && e.s > 0);
+      const B = HK * (1 + 0.12 * (o.dalga - 1)) * zk * buyuK(o), canli = st.dusman.filter(e => e.hp > 0 && e.s > 0);
       if (!canli.length) return sonuc;
       sonuc.atis = 1; const kat = st.cifteVur ? 2 : 1;
       if (tur === 'kaya') { st.yagmur = st.yagmur || []; for (let k = 0; k < 10 * kat; k++) st.yagmur.push({ kaya: true, d: 5.4 * B, t: 0.15 + k * 0.25 }); }
@@ -308,8 +339,8 @@
   }
   // tek kule tek atış (aktifken hızına göre tekrar tekrar çağrılır)
   function kuleAtes(o, st, k, yi, zk) {
-    const K = KULE[k.tur], yer = YUVA[yi], d = HK * K.hasar * KULE_SEV[k.sev - 1] * zk;
-    const hed = menzilde(st, yer, K.menzil);
+    const K = KULE[k.tur], yer = YUVA[yi], uk = ustaK(o, k.tur), d = HK * K.hasar * KULE_SEV[k.sev - 1] * zk * uk, mz = K.menzil * menzilK(o);
+    const hed = menzilde(st, yer, mz);
     if (!hed.length) return false;
     if (k.tur === 'ok') {
       const e = hed.reduce((a, b) => (b.s > a.s ? b : a));
@@ -318,12 +349,12 @@
       st.olaylar.push({ tip: 'ok', yuva: yi, id: e.id, x: e.x, y: e.y });
     } else if (k.tur === 'alev') {
       const dr = direncK(st, 'alev');
-      hed.forEach(e => { hasarVer(o, st, e, d, false, 'alev'); e.yanma = K.yanmaSure; e.yanmaH = Math.max(e.yanmaH || 0, HK * K.yanma * KULE_SEV[k.sev - 1] * zk * dr); });
-      st.olaylar.push({ tip: 'alev', yuva: yi, menzil: K.menzil, hed: hed.map(e => [e.x, e.y]) });
+      hed.forEach(e => { hasarVer(o, st, e, d, false, 'alev'); e.yanma = K.yanmaSure; e.yanmaH = Math.max(e.yanmaH || 0, HK * K.yanma * KULE_SEV[k.sev - 1] * zk * dr * uk); });
+      st.olaylar.push({ tip: 'alev', yuva: yi, menzil: mz, hed: hed.map(e => [e.x, e.y]) });
     } else if (k.tur === 'buz') {
       const dr = direncK(st, 'buz') < 1;   // buza dirençli düşman buz kulesiyle yavaşlamaz
       hed.forEach(e => { hasarVer(o, st, e, d, false, 'buz'); if (!dr) e.yavas = Math.max(e.yavas || 0, K.yavasSure * (0.8 + 0.2 * k.sev)); });
-      st.olaylar.push({ tip: 'buz', yuva: yi, menzil: K.menzil, hed: hed.map(e => [e.x, e.y]) });
+      st.olaylar.push({ tip: 'buz', yuva: yi, menzil: mz, hed: hed.map(e => [e.x, e.y]) });
     } else if (k.tur === 'simsek') {
       let e = hed.reduce((a, b) => (b.s > a.s ? b : a)), dd = d; const vur = [e], yol = [[yer[0], yer[1] - 30], [e.x, e.y - 10]];
       hasarVer(o, st, e, dd, false, 'simsek');
@@ -352,10 +383,12 @@
       const { tur } = st.sira.shift(), D = DUSMAN[tur];
       const hp = D.hp * st.hpK * (D.boss ? st.kat.boss : st.kat.hp);
       const [x, y] = yolNokta(0);
-      st.dusman.push({ id: st.yeni(), tur, hp, hpMax: hp, s: 0, x, y, yavas: 0, yanma: 0, yanmaH: 0, yon: 0 });
+      const yd = { id: st.yeni(), tur, hp, hpMax: hp, s: 0, x, y, yavas: 0, yanma: 0, yanmaH: 0, yon: 0 };
+      if (D.kalkan) yd.kalkan = yd.kalkanMax = hp * D.kalkan;
+      st.dusman.push(yd);
     }
     // süreli yetenekler
-    const gK = HK * Math.pow(AYAR.hpC, o.dalga - 1);
+    const gK = HK * Math.pow(AYAR.hpC, o.dalga - 1) * buyuK(o);
     if (st.yagmur && st.yagmur.length) {
       for (const m of st.yagmur) {
         if ((m.t -= dt) > 0 || m.vurdu) continue;
@@ -408,6 +441,10 @@
       if (e.yavas > 0) e.yavas -= dt;
       if (e.kirilgan > 0) e.kirilgan -= dt;
       if (e.donuk > 0) e.donuk -= dt;
+      if (D.sifa) {
+        e.sifaCd = (e.sifaCd == null ? 1 : e.sifaCd) - dt;
+        if (e.sifaCd <= 0) { e.sifaCd = 2.5; let n = 0; st.dusman.forEach(b => { if (b !== e && b.hp > 0 && b.hp < b.hpMax && !(b.sifaT > st.t) && Math.hypot(b.x - e.x, b.y - e.y) < 60) { b.hp = Math.min(b.hpMax, b.hp + b.hpMax * 0.06); b.sifaT = st.t + 2.5; n++; } }); if (n) st.olaylar.push({ tip: 'sifa', x: e.x, y: e.y, r: 60 }); }
+      }
       const ileri = e.donuk > 0 ? 0 : D.hiz * st.kat.hiz * (e.yavas > 0 ? 0.5 : 1) * dt;
       if (st.barikat && e.s <= st.barikat.s && e.s + ileri > st.barikat.s - 6) {
         e.s = Math.max(e.s, Math.min(e.s + ileri, st.barikat.s - 6));
@@ -477,8 +514,13 @@
     const gelir = 5 + Math.floor(w / 2) + (st.kacan === 0 ? 3 : 0);
     o.altin += gelir; st.gelir = gelir;
     o.sonuc = { dalga: w, olen: st.olen, kacan: st.kacan, canKaybi: st.canKaybi, gelir, kusursuz: st.kacan === 0 };
-    if (w >= SON_DALGA && !o.sonsuz) { o.faz = 'kazandi'; return; }
     o.dalga++;
+    if (w % ACT_BOY === 0) {   // ACT SONU: kale eksik canının yarısını kazanır, kalıcı ödül seçilir
+      if (w >= SON_DALGA) o.sonsuz = true;
+      const ek = Math.ceil((o.canMax - o.can) / 2); o.can += ek; o.sonuc.act = actNo(w); o.sonuc.actSifa = ek; o.onarSay = 0;
+      const t = actTeklifYap(o);
+      if (t.length) { o.actTeklif = t; o.faz = 'act'; dukkanYap(o); return; }
+    }
     sonrakiFaz(o, bossTur(w) || w === 2);
   }
   function sonrakiFaz(o, emanetVar) {   // boss sonrası (ve 2. dalga sonrası ilk emanet) emanet seçimi; havuz bittiyse doğrudan dükkân
@@ -495,6 +537,20 @@
     o.sonsuz = true; o.dalga = SON_DALGA + 1;
     sonrakiFaz(o, true);
     return true;
+  }
+  function actTeklifYap(o) {   // en az biri kurduğun kule türünün ustalığı (build'i yönlendirir)
+    const usta = [...new Set(o.kuleler.filter(Boolean).map(k => k.tur))].map(t => 'usta_' + t).filter(k => AO(o, k) < 2);
+    const genel = ['menzil', 'kale', 'genis', 'guc', 'buyu'].filter(k => AO(o, k) < (k === 'kale' ? 3 : 2)), t = [];
+    if (usta.length) t.push(usta.splice(Math.floor(o.rng() * usta.length), 1)[0]);
+    const h = genel.concat(usta);
+    while (t.length < 3 && h.length) t.push(h.splice(Math.floor(o.rng() * h.length), 1)[0]);
+    return t;
+  }
+  function actSec(o, k) {
+    if (o.faz !== 'act' || !o.actTeklif || !o.actTeklif.includes(k)) return false;
+    (o.actOdul = o.actOdul || []).push(k);
+    if (k === 'kale') { o.canMax += 3; o.can = o.canMax; }
+    o.actTeklif = null; o.faz = 'dukkan'; return true;
   }
   function emanetSec(o, k) {
     if (o.faz !== 'emanet' || !o.emanetTeklif.includes(k)) return false;
@@ -513,7 +569,7 @@
   // teklif ti'yi çarkta konum'a (0..n) ekle
   function dilimAl(o, ti, konum) {
     if (!alisverisFaz(o)) return false;
-    const t = o.dukkan.teklif[ti]; if (!t || t.satildi || o.altin < t.fiyat || o.cark.length >= DILIM_MAX) return false;
+    const t = o.dukkan.teklif[ti]; if (!t || t.satildi || o.altin < t.fiyat || o.cark.length >= dilimMax(o)) return false;
     o.altin -= t.fiyat; t.satildi = true;
     o.cark.splice(Math.max(0, Math.min(o.cark.length, konum)), 0, t.tur);
     return true;
@@ -538,7 +594,7 @@
     const f = kurFiyati(o, tur); if (o.altin < f) return false;
     o.altin -= f; o.kuleler[yi] = { tur, sev: 1 };
     // kulenin dilimi çarkta yoksa bedava eklenir (boş dilimin yerine ya da sona)
-    if (!o.cark.includes(tur)) { const b = o.cark.indexOf('bos'); if (b >= 0) o.cark[b] = tur; else if (o.cark.length < DILIM_MAX) o.cark.push(tur); }
+    if (!o.cark.includes(tur)) { const b = o.cark.indexOf('bos'); if (b >= 0) o.cark[b] = tur; else if (o.cark.length < dilimMax(o)) o.cark.push(tur); }
     return true;
   }
   function kuleYukselt(o, yi) {
@@ -551,10 +607,16 @@
     const k = o.kuleler[yi]; if (!alisverisFaz(o) || !k) return false;
     o.altin += satFiyati(k); o.kuleler[yi] = null; return true;
   }
+  const onarFiyati = o => 25 + 15 * (o.onarSay || 0);   // her Act'te sıfırlanır
+  function kaleOnar(o) {
+    if (!alisverisFaz(o) || o.can >= o.canMax) return false;
+    const f = onarFiyati(o); if (o.altin < f) return false;
+    o.altin -= f; o.can++; o.onarSay = (o.onarSay || 0) + 1; return true;
+  }
   function dukkanBitir(o) { if (o.faz !== 'dukkan') return false; o.faz = 'hazir'; o.st = null; return true; }
 
   const API = {
-    rngYap, yeniOyun, dalgaListe, dalgaKat, dalgaDirenc, bossTur, sonsuzMu, sonsuzaDevam, SONSUZ, dalgaBasla, adim, cevir, cevirTahmin, gucMesafe, yetenekKullan, yetenekAcik, yolaEnYakin, YETENEK, GUC_MAX, aciDilim, zincirBoyu, emanetSec,
+    rngYap, yeniOyun, dalgaListe, dalgaKat, dalgaDirenc, bossTur, sonsuzMu, sonsuzaDevam, SONSUZ, dalgaBasla, adim, cevir, cevirTahmin, gucMesafe, yetenekKullan, yetenekAcik, yolaEnYakin, YETENEK, GUC_MAX, aciDilim, zincirBoyu, emanetSec, actSec, ACT_ODUL, AO, actNo, menzilK, ustaK, buyuK, dilimMax, kaleOnar, onarFiyati,
     dilimAl, dilimDegistir, dilimSil, dukkanYenile, kuleKur, kuleYukselt, kuleSat, dukkanBitir, kurFiyati, yukseltFiyati, silFiyati, satFiyati,
     yolNokta, YOL, YOL_HAM, YOL_TOP, YUVA, KULE, KULE_SEV, HK, KULE_FIYAT, DILIM, DILIM_FIYAT, DILIM_MAX, DUSMAN, BOSS, SON_DALGA, AYAR, EMANET, menzilde,
   };
