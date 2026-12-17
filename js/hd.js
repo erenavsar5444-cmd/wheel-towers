@@ -2,7 +2,7 @@
 // HD: harita tuvali 2 kat çözünürlük, ComfyUI'den gelen HD zemin + altta büyük kale,
 // meşale / kristal ışıkları zemin resminden otomatik bulunur ve canlı efektle çizilir.
 (function () {
-  const masa = innerWidth >= 900 && innerHeight >= 560 && !/[?&]hd=0/.test(location.search);   // bilgisayar ve yatay tablet; telefonlar eski sürümde kalır
+  const masa = ((innerWidth >= 900 && innerHeight >= 560) || Math.min(screen.width, screen.height) >= 600) && !/[?&]hd=0/.test(location.search);   // bilgisayar ve tablet (her yönde); telefonlar eski sürümde kalır
   window.HD = masa || /[?&]hd=1/.test(location.search);
   if (!window.HD) return;
   document.documentElement.classList.add('hd');

@@ -1353,6 +1353,8 @@ var OLCEK = 1;
     const w = innerWidth, h = innerHeight; let z = 1;
     if (w > h && h < 390) z = Math.max(0.55, h / 390);
     if (window.HD && w > h && h >= 390) z = Math.max(0.7, Math.min(2.6, h / 860, w / 1500));   // bilgisayar: her şey ekranla birlikte büyür
+    if (window.HD && w <= h) z = Math.max(0.5, Math.min(2.6, w / 900, h / 1300));   // dik tablet
+    document.documentElement.classList.toggle('dikey', !!window.HD && w <= h);
     OLCEK = z; document.documentElement.style.zoom = z === 1 ? '' : z;
     document.documentElement.style.setProperty('--H', (h / z) + 'px'); document.documentElement.style.setProperty('--W', (w / z) + 'px');
     // çark boyutu sabit: yön değişmedikçe yalnızca küçülebilir (adres çubuğu gidip gelince büyüyüp küçülmesin)

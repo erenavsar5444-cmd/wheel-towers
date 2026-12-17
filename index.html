@@ -741,6 +741,17 @@
   html.hd #carkKutu > canvas.carkFon { display:block !important; opacity:0; transition:opacity .5s; }
   html.hd body.kutlama #carkKutu > canvas.carkFon { opacity:1; transition:opacity .15s; }
   html.hd #carkKutu { background:radial-gradient(ellipse at 50% 45%, #0000 0 38%, #0a0410aa 75%, #050208 100%), url(img/hd/cark_arka.jpg?v=2) center 35%/cover no-repeat, #0a0410 !important; }
+  /* ===== DİK TABLET: üstte harita + dönme dolap yan yana, altta dalga bilgisi ve büyüler ===== */
+  html.hd.dikey body #ekran { grid-template-columns:minmax(0,.62fr) minmax(0,1fr) !important; grid-template-rows:46px auto minmax(0,1fr) !important; gap:12px !important; padding:10px 12px 12px !important; }
+  html.hd.dikey body #ekran #ust { grid-column:1 / -1 !important; grid-row:1 !important; }
+  html.hd.dikey body #ekran #harita { grid-column:1 !important; grid-row:2 !important; box-sizing:border-box !important; min-width:0 !important; max-width:100% !important; width:100% !important; height:auto !important; align-self:start; }
+  html.hd.dikey body #ekran #carkKutu { grid-column:2 !important; grid-row:2 !important; align-self:stretch; padding:10px !important; }
+  html.hd.dikey body #ekran #cark { width:100% !important; height:auto !important; max-width:none !important; }
+  html.hd.dikey body #ekran #panel { grid-column:1 / -1 !important; grid-row:3 !important; transform:none !important; opacity:1 !important; pointer-events:auto !important; }
+  html.hd.dikey body #ekran #tusAlan { grid-column:2 !important; grid-row:2 !important; align-self:end !important; justify-self:center !important; margin:0 0 18px 0 !important; z-index:6; }
+  html.hd.dikey body.savasta #ekran #panel { display:block !important; grid-column:1 !important; grid-row:3 !important; padding:18px !important; }
+  html.hd.dikey body #ekran #panel { display:block !important; max-height:none !important; }
+  html.hd.dikey body.savasta #ekran #tusAlan { grid-column:2 !important; grid-row:3 !important; align-self:stretch !important; justify-self:stretch !important; margin:0 !important; width:auto !important; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet">
 </head>
@@ -772,9 +783,9 @@
 <div id="yukle"><img class="yLogoImg" src="img/logo.png?v=3" alt="Wheel Towers"><div class="yBar"><i></i></div><span>YÜKLENİYOR</span></div>
 <script src="js/ses.js?v=23"></script>
 <script src="js/cekirdek.js?v=29"></script>
-<script src="js/hd.js?v=11"></script>
+<script src="js/hd.js?v=12"></script>
 <script src="js/yetenek_efekt.js?v=3"></script>
-<script src="js/arayuz.js?v=102"></script>
+<script src="js/arayuz.js?v=103"></script>
 <script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
