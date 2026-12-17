@@ -339,6 +339,9 @@ var OLCEK = 1;
     if (CK.yetenekKullan(o, ad)) yetCiz();
   }
   function dukkanBitir() { if (o.faz === 'dukkan') { CK.dukkanBitir(o); ciz(); } }
+  // bilgisayar: START tuşu yok — Boşluk ya da çarka tıklama dalgayı başlatır (kart seçiliyken / silme modunda değil)
+  function hdBaslatabilir() { return window.HD && (o.faz === 'hazir' || o.faz === 'dukkan') && !baslikAcik && !ogretici && !durdu && !kayitEkran && secTeklif == null && !silModu && !hedefYet && !$('ortu').classList.contains('acik'); }
+  function hdBaslat() { if (!hdBaslatabilir()) return false; if (o.faz === 'dukkan') { CK.dukkanBitir(o); } if (o.faz === 'hazir') dalgaBaslat(); ciz(); return true; }
 
   // ---------- olayları efekte çevir ----------
   function olaylariIsle() {
@@ -894,7 +897,7 @@ var OLCEK = 1;
     }
     ciz();
   }
-  carkT.addEventListener('pointerdown', ev => { if (o.faz === 'savas') { ev.preventDefault(); bas(); } else carkTik(ev); });
+  carkT.addEventListener('pointerdown', ev => { if (o.faz === 'savas') { ev.preventDefault(); bas(); } else if (hdBaslat()) ev.preventDefault(); else carkTik(ev); });
   window.addEventListener('pointerup', () => birak());
   window.addEventListener('pointercancel', () => birak());
 
@@ -933,8 +936,9 @@ var OLCEK = 1;
     const el = $('tusAlan'); let h = '';
     if (o.faz === 'savas') {
       h = `<div id="yetler"></div>`;   // çevirme tuşu yok: çarka dokun ya da Boşluk (basılı tut, bırak)
-    } else if (o.faz === 'hazir') h = `<button class="ana yuvTus" id="bBasla" title="Dalgayı başlat (Enter)"><b>${window.HD ? 'START' : '▶'}</b></button>`;
-    else if (o.faz === 'dukkan') h = `<button class="ana yuvTus" id="bHazir" title="Hazırım (Enter)"><b>${window.HD ? 'START' : '▶'}</b></button>`;
+    } else if (window.HD && (o.faz === 'hazir' || o.faz === 'dukkan')) h = `<div class="baslaIpucu"><kbd>BOŞLUK</kbd> ya da <b>ÇARKA TIKLA</b> · dalgayı başlat</div>`;
+    else if (o.faz === 'hazir') h = `<button class="ana yuvTus" id="bBasla" title="Dalgayı başlat (Enter)"><b>▶</b></button>`;
+    else if (o.faz === 'dukkan') h = `<button class="ana yuvTus" id="bHazir" title="Hazırım (Enter)"><b>▶</b></button>`;
     if (h === sonTus) return; sonTus = h; el.innerHTML = h;
     if ($('bDur')) $('bDur').addEventListener('pointerdown', ev => { ev.preventDefault(); bas(); });
     sonYet = ''; yetCiz();
@@ -1254,7 +1258,7 @@ var OLCEK = 1;
     if (ev.repeat || (ev.target && ev.target.tagName === 'INPUT' && ev.target.type !== 'range')) return;
     if (ev.code === 'Escape' || ev.code === 'KeyP') { if (!baslikAcik && !ogretici && o.faz !== 'bitti' && o.faz !== 'kazandi' && o.faz !== 'emanet' && o.faz !== 'act') { durdu = !durdu; ciz(); } return; }
     if (durdu) return;
-    if (ev.code === 'Space') { ev.preventDefault(); bas(); }
+    if (ev.code === 'Space') { ev.preventDefault(); if (o.faz === 'savas') bas(); else hdBaslat(); }
     else if (window.HD && /^Digit[1-5]$/.test(ev.code)) { if (o.faz === 'savas') { const ad = bar[+ev.code[5] - 1]; if (ad && CK.YETENEK[ad]) yetenekTik(ad); } }
     else if (window.HD && ['KeyA', 'KeyS', 'KeyD', 'KeyF'].includes(ev.code)) { const ad = BUFF_YET()[['KeyA', 'KeyS', 'KeyD', 'KeyF'].indexOf(ev.code)]; if (ad && o.faz === 'savas') yetenekTik(ad); }
     else if (window.HD && ev.code === 'KeyB') { kitapAcik = !kitapAcik; kitapSec = null; sonYet = ''; yetCiz(); }
