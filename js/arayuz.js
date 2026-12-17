@@ -6,7 +6,7 @@ var OLCEK = 1;
   const tuval = $('tuval'), g = tuval.getContext('2d');
   const carkT = $('cark'), cg = carkT.getContext('2d');
   const OL = window.HD ? 2 : 1, HH = window.HD ? 654 : 594;   // HD: bilgisayarda 2x tuval + altta büyük kale
-  if (window.HD) { const tv = document.getElementById('tuval'); tv.width = 384 * OL; tv.height = HH * OL; }
+  if (window.HD) { const tv = document.getElementById('tuval'); tv.width = 384 * OL; tv.height = HH * OL; carkT.width = carkT.height = 600; }
   g.imageSmoothingEnabled = false;
   let o = null, hiz = 1, secTeklif = null, silModu = false, secYuva = null, enIyi = +(localStorage.getItem('ck_enIyi') || 0);
   const gunluk = [];
@@ -604,8 +604,8 @@ var OLCEK = 1;
   let bantAci = 0, carkAlev = [], carkAlevT = 0;
   function carkCiz(simdi) {
     const n = o.cark.length, aci = o.st ? o.st.cark.aci : (o.carkAci || 0);
-    cg.setTransform(1 / 3, 0, 0, 1 / 3, 0, 0);   // çark 200 px gerçek çözünürlükte: piksel görünüm
-    cg.imageSmoothingEnabled = false;
+    if (window.HD) { cg.setTransform(1, 0, 0, 1, 0, 0); cg.imageSmoothingEnabled = false; }   // bilgisayar: çark 600 px tam çözünürlük
+    else { cg.setTransform(1 / 3, 0, 0, 1 / 3, 0, 0); cg.imageSmoothingEnabled = false; }   // telefon: 200 px piksel görünüm
     cg.clearRect(0, 0, 600, 600);
     const ic = 174;   // dilimler alev halkasının iç boşluğuna oturur
     cg.fillStyle = '#0a0d1a'; cg.beginPath(); cg.arc(CM, CM, ic + 6, 0, Math.PI * 2); cg.fill();
@@ -1068,6 +1068,7 @@ var OLCEK = 1;
   function olcekle() {
     const w = innerWidth, h = innerHeight; let z = 1;
     if (w > h && h < 390) z = Math.max(0.55, h / 390);
+    if (window.HD && w > h && h >= 390) z = Math.max(0.7, Math.min(2.6, h / 860, w / 1500));   // bilgisayar: her şey ekranla birlikte büyür
     OLCEK = z; document.documentElement.style.zoom = z === 1 ? '' : z;
     document.documentElement.style.setProperty('--H', (h / z) + 'px');
     // çark boyutu sabit: yön değişmedikçe yalnızca küçülebilir (adres çubuğu gidip gelince büyüyüp küçülmesin)
