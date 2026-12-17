@@ -786,6 +786,17 @@
   html.hd::after { content:''; position:fixed; inset:-50%; pointer-events:none; z-index:9001; background:url(img/hd/gren.png) repeat; opacity:.07; mix-blend-mode:overlay; animation:gren .9s steps(4) infinite; }
   @keyframes gren { 0% { transform:translate(0,0); } 25% { transform:translate(-7%,4%); } 50% { transform:translate(5%,-6%); } 75% { transform:translate(-3%,8%); } 100% { transform:translate(0,0); } }
   html.hd #harita #tuval, html.hd #carkKutu > canvas#cark { filter:saturate(1.06) contrast(1.04); }
+  /* ===== PİKSEL MODU (js/piksel.js html.piksel ekler): A'dan Z'ye piksel ===== */
+  html.piksel, html.piksel * { font-family:"Pixelify Sans", monospace !important; image-rendering:pixelated !important; }
+  html.piksel *, html.piksel *::before, html.piksel *::after { border-radius:0 !important; image-rendering:pixelated !important; }
+  @keyframes neonPiksel { 0%,24% { text-shadow:2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 3px 3px 0 #ff3d5a, -1px -1px 0 #ff3d5a88; } 25%,49% { text-shadow:2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 3px 3px 0 #ffd23a, -1px -1px 0 #ffd23a88; } 50%,74% { text-shadow:2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 3px 3px 0 #3ad8ff, -1px -1px 0 #3ad8ff88; } 75%,100% { text-shadow:2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 3px 3px 0 #ff5ae0, -1px -1px 0 #ff5ae088; } }
+  html.piksel body { animation:neonPiksel 2s steps(1) infinite !important; }
+  html.piksel body::before { background:url(img/px/oyun_arka.png?v=1) center/cover !important; image-rendering:pixelated; }
+  html.piksel .hmArka { background-image:url(img/px/menu_arka.png?v=1) !important; image-rendering:pixelated; }
+  html.piksel #carkKutu { background:radial-gradient(ellipse at 50% 45%, #0000 0 45%, #0a041055 80%, #050208cc 100%), url(img/px/cark_arka.png?v=1) center 35%/cover no-repeat, #0a0410 !important; image-rendering:pixelated; }
+  html.piksel .kitap { background-image:url(img/px/kitap.png?v=1) !important; }
+  html.piksel::after { display:none; }   /* film greni piksel görünümü bozar */
+  html.piksel #harita, html.piksel .kutu, html.piksel #carkKutu { box-shadow:inset 0 0 0 3px #000, 0 0 0 3px #000, 6px 6px 0 #0008 !important; backdrop-filter:none !important; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet">
 </head>
@@ -817,6 +828,7 @@
 <div id="yukle"><img class="yLogoImg" src="img/logo.png?v=3" alt="Wheel Towers"><div class="yBar"><i></i></div><span>YÜKLENİYOR</span></div>
 <script src="js/ses.js?v=26"></script>
 <script src="js/cekirdek.js?v=30"></script>
+<script src="js/piksel.js?v=5"></script>
 <script src="js/hd.js?v=16"></script>
 <script src="js/yetenek_efekt.js?v=3"></script>
 <script src="js/carkcanli.js?v=2"></script>
