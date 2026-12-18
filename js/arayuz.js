@@ -39,13 +39,13 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 39;
+  const SURUM = 40;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
-  ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].forEach(a => yukle(a, `img/${a}.png`));
+  ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].filter(a => !(window.YATAY && window.HD && ['zemin', 'toprak', 'kapi', 'sur'].includes(a))).forEach(a => yukle(a, `img/${a}.png`));
   if (window.HD) { yukle('cark_jant', 'img/hd/cark_jant.png'); yukle('cark_gobek', 'img/hd/cark_gobek.png'); yukle('cark_kabin', 'img/hd/cark_kabin.png'); yukle('cark_doku', 'img/hd/cark_doku.jpg'); yukle('cark_bant', 'img/hd/cark_bant.png'); yukle('cark_sabit', 'img/hd/cark_sabit.png'); yukle('zumrut', 'img/hd/zumrut.png'); }
   if (window.HD) ['kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi'].forEach(a => yukle(a, 'img/hd/' + a + '.png'));
-  if (window.HD) { yukle('kale_on', 'img/hd/kale_on.png'); yukle('balista', 'img/hd/balista.png'); if (window.YATAY) yukle('zemin_yatay', 'img/hd/yatay_gece.png'); const z = yukle('zemin_hd', 'img/hd/zemin.png'); z.onload = () => window.hdIsikBul(z, 384, HH); }
+  if (window.HD) { yukle('kale_on', 'img/hd/kale_on.png'); yukle('balista', 'img/hd/balista.png'); if (window.YATAY) yukle('zemin_yatay', 'img/hd/yatay_gece.jpg'); else { const z = yukle('zemin_hd', 'img/hd/zemin.png'); z.onload = () => window.hdIsikBul(z, 384, HH); } }
   ['ok', 'tas'].forEach(a => yukle('m_' + a, `img/mermi/${a}.png`));
   yukle('altin', 'img/ikon/altin.png'); yukle('bos', 'img/ikon/bos.png');
   const ANIM = {};
@@ -303,6 +303,7 @@ var OLCEK = 1;
     s.setProperty('--actIsik', ACT_ISIK[t][0]); s.setProperty('--actIsik2', ACT_ISIK[t][1]);
     document.documentElement.dataset.act = t;
   }
+  const HDZ = () => window.YATAY ? RES.zemin_yatay : RES.zemin_hd;   // bu modun asıl harita resmi
   function actZemin() {
     if (window.YATAY) { const z = RES.zemin_yatay; actArayuz(actTema()[0]); if (isikTema !== 'yatay' && hazir(z) && window.hdIsikBul) { isikTema = 'yatay'; window.hdIsikBul(z, TW, HH); } return z; }   // yatay harita: şimdilik bütün Act'ler aynı zemin
     const t = actTema()[0]; actArayuz(t);
@@ -446,7 +447,7 @@ var OLCEK = 1;
     if (sarsinti > 0) { g.translate((Math.random() - .5) * sarsinti * 2, (Math.random() - .5) * sarsinti * 2); sarsinti *= 0.85; if (sarsinti < .3) sarsinti = 0; }
     g.scale(OL, OL); g.translate(EK, 0);
     // zemin
-    if (window.HD && hazir(RES.zemin_hd)) { const z = actZemin(); if (!hazir(z)) { g.fillStyle = '#16261a'; g.fillRect(-EK, 0, TW, HH); } else if (window.YATAY && z.naturalWidth / z.naturalHeight > 2.5) g.drawImage(z, -EK, 0, TW, HH); else if (window.YATAY) { g.fillStyle = '#16261a'; g.fillRect(-EK, 0, TW, HH); g.drawImage(z, 0, 0, HW, HH); } else g.drawImage(z, 0, 0, HW, HH); } else if (hazir(RES.zemin)) g.drawImage(RES.zemin, 0, 0, HW, 594); else { g.fillStyle = '#3d6b2c'; g.fillRect(-EK, 0, TW, HH); }
+    if (window.HD && hazir(HDZ())) { const z = actZemin(); if (!hazir(z)) { g.fillStyle = '#16261a'; g.fillRect(-EK, 0, TW, HH); } else if (window.YATAY && z.naturalWidth / z.naturalHeight > 2.5) g.drawImage(z, -EK, 0, TW, HH); else if (window.YATAY) { g.fillStyle = '#16261a'; g.fillRect(-EK, 0, TW, HH); g.drawImage(z, 0, 0, HW, HH); } else g.drawImage(z, 0, 0, HW, HH); } else if (hazir(RES.zemin)) g.drawImage(RES.zemin, 0, 0, HW, 594); else { g.fillStyle = '#3d6b2c'; g.fillRect(-EK, 0, TW, HH); }
     // yol: toprak dokusuyla kalın çizgi
     g.imageSmoothingEnabled = false;
     if (!YOL_GOMULU) {   // yol zemin resminin içinde değilse elle çiz
@@ -460,7 +461,7 @@ var OLCEK = 1;
     const vg = g.createRadialGradient(HW / 2, HH * 0.43, 160, HW / 2, HH * 0.45, 420); vg.addColorStop(0, 'rgba(5,10,25,0)'); vg.addColorStop(1, 'rgba(5,10,25,.55)');
     g.fillStyle = vg; g.fillRect(-EK, 0, TW, HH);
     // kale kapısı
-    if (window.HD && hazir(RES.zemin_hd)) {} else if (hazir(RES.sur)) { const w = 384, h = w * RES.sur.naturalHeight / RES.sur.naturalWidth; g.drawImage(RES.sur, 0, 594 - h + 2, w, h); }
+    if (window.HD && hazir(HDZ())) {} else if (hazir(RES.sur)) { const w = 384, h = w * RES.sur.naturalHeight / RES.sur.naturalWidth; g.drawImage(RES.sur, 0, 594 - h + 2, w, h); }
     else if (hazir(RES.kapi)) { const w = 150, h = w * RES.kapi.naturalHeight / RES.kapi.naturalWidth; g.drawImage(RES.kapi, 192 - w / 2, 594 - h + 4, w, h); }
     // yuvalar ve kuleler (y'ye göre sırala)
     const sira = CK.YUVA.map((p, i) => i).sort((a, b) => CK.YUVA[a][1] - CK.YUVA[b][1]);

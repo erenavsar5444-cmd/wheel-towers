@@ -887,7 +887,19 @@
 <script src="js/hd.js?v=18"></script>
 <script src="js/yetenek_efekt.js?v=4"></script>
 <script src="js/carkcanli.js?v=3"></script>
-<script src="js/arayuz.js?v=129"></script>
-<script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<script src="js/arayuz.js?v=130"></script>
+<script>/* eski önbellek temizliği (bir kez): eski sürüm dar haritayı/eski kodu vermesin; sonra yeni hızlı önbellek kurulur */
+(async function () {
+  if (!('serviceWorker' in navigator) || !isSecureContext) return;
+  try {
+    if (localStorage.getItem('ck_sw') !== '2') {
+      const r = await navigator.serviceWorker.getRegistrations(); await Promise.all(r.map(x => x.unregister()));
+      if (window.caches) { const k = await caches.keys(); await Promise.all(k.map(x => caches.delete(x))); }
+      localStorage.setItem('ck_sw', '2');
+      if (r.length) { location.reload(); return; }
+    }
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  } catch (e) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+})();</script>
 </body>
 </html>
