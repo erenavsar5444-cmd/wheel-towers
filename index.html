@@ -55,11 +55,16 @@
   #gecis { position:fixed; inset:0; z-index:95; pointer-events:none; opacity:0; background:#05070d; }
   #gecis.kapan { animation:gKapan .38s steps(6) forwards; } #gecis.acil { animation:gKapan .42s steps(6) reverse forwards; }
   @keyframes gKapan { from { opacity:0; clip-path:circle(0% at 50% 50%); } to { opacity:1; clip-path:circle(75% at 50% 50%); } }
-  #yukle { position:fixed; inset:0; z-index:100; background:#05070d; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; transition:opacity .4s steps(4); }
+  #yukle { position:fixed; inset:0; z-index:100; background:radial-gradient(ellipse at 50% 42%, #2a0f3a99, #05020af0 72%), url(img/hd/menu_arka.jpg?v=1) center/cover, #05020a; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; transition:opacity .45s ease; font-family:"Cinzel", serif; }
+  #yukle .yLogoImg { width:min(540px, 82vw); max-height:44vh; object-fit:contain; filter:drop-shadow(0 0 22px #ff3a2a77) drop-shadow(0 6px 0 #000); }
+  #yukle .yIpucu { max-width:min(560px, 86vw); text-align:center; font-size:13px; line-height:1.4; color:#e8d4f0; text-shadow:0 1px 2px #000; opacity:.9; }
+  #yukle .yIpucu b { color:#ffd25a; letter-spacing:.12em; }
+  @keyframes yukSerit { to { background-position:34px 0; } }
   #yukle.bitti { opacity:0; pointer-events:none; }
   .yLogo { font-size:42px; font-weight:700; color:#ffd34a; letter-spacing:4px; text-shadow:0 4px 0 #c07a1c, 4px 4px 0 #0c2328, -4px 4px 0 #0c2328; }
-  .yBar { width:280px; height:18px; background:#000; border:3px solid var(--cizgi); box-shadow:0 0 0 2px #000; } .yBar i { display:block; height:100%; width:0; background:repeating-linear-gradient(90deg,#f2c14e 0 10px,#b0701c 10px 12px); }
-  #yukle span { font-size:13px; letter-spacing:3px; color:var(--soluk); }
+  .yBar { width:min(460px, 80vw); height:24px; box-sizing:border-box; padding:4px; border-radius:14px; background:#12060f; border:2px solid #f5c451; box-shadow:0 0 0 3px #3a0f14, 0 0 22px #ffb02a55, inset 0 2px 8px #000; overflow:hidden; }
+  .yBar i { display:block; height:100%; width:0; border-radius:9px; background:repeating-linear-gradient(-45deg,#ff3d5a 0 12px,#ffd25a 12px 24px); box-shadow:0 0 12px #ffb02a; transition:width .25s ease; animation:yukSerit .8s linear infinite; }
+  #yukle span { font-size:16px; font-weight:700; letter-spacing:.28em; color:#ffd25a; text-shadow:0 0 10px #ff8a2a, 0 2px 0 #000; }
   .surguler { display:flex; flex-direction:column; gap:6px; padding:8px; background:#05070d; border:2px solid var(--cizgi); }
   .surguler label { display:grid; grid-template-columns:70px 1fr 34px; align-items:center; gap:8px; font-size:13px; text-align:left; } .surguler b { color:var(--altin); text-align:right; }
   input[type=range] { -webkit-appearance:none; appearance:none; height:12px; background:#1a2540; border:2px solid #000; box-shadow:inset 0 2px 0 #0008; cursor:pointer; }
@@ -830,6 +835,10 @@
   html.hd.yatay .kitapYet.sec { background:#ffcf5a55 !important; box-shadow:0 0 0 2px #b8741a inset !important; }
   html.hd.yatay .kitapYet.kilitli { opacity:.5; filter:grayscale(.8); }
   html.hd.yatay .kitapIpucu { font-size:13px; bottom:9%; left:14%; right:16%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:4px 10px; }
+  /* kalıcı kule: satış yok */
+  .yBtn.yKalici { cursor:default; pointer-events:none; opacity:.85; filter:saturate(.6); }
+  .yBtn.yKalici b { font-size:18px; } .yBtn.yKalici .yF { font-size:9px !important; letter-spacing:.05em; }
+  .kaliciEt { display:inline-flex; align-items:center; padding:4px 10px; font-size:12px; color:#ffd25a; border:1px solid #c79a4a; border-radius:8px; background:#2a0c10; }
   /* ===== PİKSEL MODU (js/piksel.js html.piksel ekler): A'dan Z'ye piksel ===== */
   html.piksel, html.piksel * { font-family:"Pixelify Sans", monospace !important; image-rendering:pixelated !important; }
   html.piksel *, html.piksel *::before, html.piksel *::after { border-radius:0 !important; image-rendering:pixelated !important; }
@@ -869,15 +878,16 @@
 </div>
 <div id="ortu"></div>
 <div id="dondur"><div class="tel"></div><b>Telefonu yatay çevir</b><button id="bDikey">Dikey devam et</button></div><div id="tt"></div><div id="gecis"></div>
-<div id="yukle"><img class="yLogoImg" src="img/logo.png?v=3" alt="Wheel Towers"><div class="yBar"><i></i></div><span>YÜKLENİYOR</span></div>
+<div id="yukle"><img class="yLogoImg" src="img/hd/logo.png?v=35" alt="Wheel Towers"><div class="yBar"><i></i></div><span>LUNAPARK HAZIRLANIYOR</span><small class="yIpucu"></small></div>
+<script>/* yükleme ekranı: her açılışta bir ipucu */ (function(){ const L=['Çarkı çevir, gelen makineleri yuvalara kur.','Kuleler yuvaya bir kez kurulur — yeni oyuna kadar yerinden oynamaz, yeri iyi seç.','Büyü kitabını <b>B</b> ile aç, büyüleri 1–5 yuvalarına diz.','Boss dalgalarından önce gücünü biriktir: meteor tek başına bir sürüyü siler.','Yavaşlatan buz makinesi, ateşle birlikte en güçlü ikilidir.','Canavarlar dev palyaçonun ağzından çıkar — ilk virajı iyi koru.']; const e=document.querySelector('#yukle .yIpucu'); if(e) e.innerHTML='<b>İPUCU</b> · '+L[Math.floor(Math.random()*L.length)]; })();</script>
 <script src="js/ses.js?v=26"></script>
 <script>/* bilgisayar/tablet: harita yatay (yol soldan sağa), harita üstte */ window.YATAY = (((innerWidth >= 900 && innerHeight >= 560) || Math.min(screen.width, screen.height) >= 600) && !/[?&]hd=0/.test(location.search) || /[?&]hd=1/.test(location.search)) && !/[?&]yatay=0/.test(location.search); if (window.YATAY) document.documentElement.classList.add('yatay');</script>
-<script src="js/cekirdek.js?v=33"></script>
+<script src="js/cekirdek.js?v=34"></script>
 <script src="js/piksel.js?v=6"></script>
 <script src="js/hd.js?v=18"></script>
 <script src="js/yetenek_efekt.js?v=4"></script>
 <script src="js/carkcanli.js?v=3"></script>
-<script src="js/arayuz.js?v=128"></script>
+<script src="js/arayuz.js?v=129"></script>
 <script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

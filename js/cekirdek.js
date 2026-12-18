@@ -607,10 +607,8 @@
     o.altin -= f; k.sev++; return true;
   }
   const satFiyati = k => Math.floor((KULE_FIYAT[k.tur] + SEV_FIYAT.slice(0, k.sev - 1).reduce((a, b) => a + b, 0)) * 0.5);
-  function kuleSat(o, yi) {
-    const k = o.kuleler[yi]; if (!alisverisFaz(o) || !k) return false;
-    o.altin += satFiyati(k); o.kuleler[yi] = null; return true;
-  }
+  // kuleler kalıcı: bir kez kurulan kule yeni oyuna kadar satılamaz ve değiştirilemez (oyun daha zor, yer seçimi önemli)
+  function kuleSat(o, yi) { return false; }
   const onarFiyati = o => 25 + 15 * (o.onarSay || 0);   // her Act'te sıfırlanır
   function kaleOnar(o) {
     if (!alisverisFaz(o) || o.can >= o.canMax) return false;

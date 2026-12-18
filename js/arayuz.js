@@ -39,7 +39,7 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 38;
+  const SURUM = 39;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].forEach(a => yukle(a, `img/${a}.png`));
@@ -1194,7 +1194,7 @@ var OLCEK = 1;
           const f = CK.yukseltFiyati(k, o), K = CK.KULE[k.tur];
           h += `<div class="bas"><h3>${K.ad} <span class="yildiz">${'★'.repeat(k.sev)}</span></h3><button class="kucuk" id="bKapat">✕</button></div>
             <div class="ipucu detay">Hasar <b>${Math.round(K.hasar * CK.HK * CK.KULE_SEV[k.sev - 1])}</b> · Menzil <b>${Math.round(K.menzil * CK.menzilK(o))}</b> · Atış ${K.hiz} sn — ${K.acik}</div>
-            <div class="satir"><button id="bYuk" class="ana" ${!f || o.altin < f ? 'disabled' : ''}>${f ? `Güçlendir ★${k.sev + 1} · ${f}` : 'En üst seviye'}</button><button id="bSat">Sat</button></div>`;
+            <div class="satir"><button id="bYuk" class="ana" ${!f || o.altin < f ? 'disabled' : ''}>${f ? `Güçlendir ★${k.sev + 1} · ${f}` : 'En üst seviye'}</button><span class="kaliciEt" title="Kurulan kule yeni oyuna kadar satılamaz">🔒 KALICI</span></div>`;
         }
       } else if (!o.kuleler.some(k => k)) h += `<div class="ipucu ipucuKutu">▸ Haritada <b>+</b> yuvaya dokun</div>`;
       h += `<div class="bas"><h3>ÇARK DİLİMİ <small>${o.cark.length}/${CK.dilimMax(o)}</small></h3></div><div class="dgrid">` + o.dukkan.teklif.map((t, i) => {
@@ -1212,7 +1212,6 @@ var OLCEK = 1;
     p.querySelectorAll('[data-ac]').forEach(k => k.onmouseenter = () => { const d = $('pDetay'); if (d) d.textContent = k.dataset.ac; });
     if ($('bKapat')) $('bKapat').onclick = () => { secYuva = null; ciz(); };
     if ($('bYuk')) $('bYuk').onclick = () => { if (CK.kuleYukselt(o, secYuva)) yaz('Kule güçlendi.'); ciz(); };
-    if ($('bSat')) $('bSat').onclick = () => { if (CK.kuleSat(o, secYuva)) { yaz('Kule satıldı.'); secYuva = null; } ciz(); };
     p.querySelectorAll('[data-dil]').forEach(k => k.onclick = () => { const i = +k.dataset.dil, t = o.dukkan.teklif[i]; if (t.satildi || o.altin < t.fiyat) return; secTeklif = secTeklif === i ? null : i; silModu = false; secYuva = null; if (secTeklif != null && yatayTel.matches) panelAcik = false; ciz(); });
     if ($('bSil')) $('bSil').onclick = () => { silModu = !silModu; secTeklif = null; if (silModu && yatayTel.matches) panelAcik = false; ciz(); };
     if ($('bOnar')) $('bOnar').onclick = () => { if (CK.kaleOnar(o)) { ses('kur'); yaz('Kapı onarıldı: +1 can.'); } ciz(); };
@@ -1374,14 +1373,13 @@ var OLCEK = 1;
     } else {
       const f = CK.yukseltFiyati(k, o);
       h += `<button class="yBtn yYuk${!f || o.altin < f ? ' pahali' : ''}" data-yis="yuk" style="${yer(-Math.PI / 2, R)}" title="Güçlendir"><b>${f ? '★' + (k.sev + 1) : 'MAX'}</b>${f ? `<span class="yF">${f}</span>` : ''}</button>`;
-      h += `<button class="yBtn ySat" data-yis="sat" style="${yer(Math.PI / 2, R)}" title="Sat"><b>SAT</b><span class="yF yArti">+${CK.satFiyati(k)}</span></button>`;
+      h += `<div class="yBtn yKalici" style="${yer(Math.PI / 2, R)}" title="Kurulan kule yeni oyuna kadar satılamaz ve değiştirilemez"><b>🔒</b><span class="yF">KALICI</span></div>`;
     }
     yMenu.innerHTML = h; yMenu.className = 'acik';
     yMenu.querySelectorAll('[data-ykur]').forEach(b => b.onpointerdown = ev => { ev.stopPropagation(); ev.preventDefault(); const t = b.dataset.ykur, vardi = o.cark.includes(t);
       if (CK.kuleKur(o, secYuva, t)) { ses('kur'); yaz(`${CK.KULE[t].ad} kuruldu.` + (!vardi && o.cark.includes(t) ? ` Çarka bedava ${DIL_AD[t]} dilimi eklendi.` : '')); const [x, y] = CK.YUVA[secYuva]; patlat(x, y - 10, 22, PAL_ALTIN, 70, 0.6, 3, true); secYuva = null; } else ses('bos'); ciz(); });
     yMenu.querySelectorAll('[data-yis]').forEach(b => b.onpointerdown = ev => { ev.stopPropagation(); ev.preventDefault();
       if (b.dataset.yis === 'yuk') { if (CK.kuleYukselt(o, secYuva)) { ses('kur'); yaz('Kule güçlendi.'); const [x, y] = CK.YUVA[secYuva]; patlat(x, y - 20, 26, PAL_MOR, 80, 0.7, 3, true); } else ses('bos'); }
-      else if (CK.kuleSat(o, secYuva)) { ses('altin'); yaz('Kule satıldı.'); secYuva = null; }
       ciz(); });
   }
   addEventListener('resize', () => yuvaMenuCiz());
@@ -1452,7 +1450,7 @@ var OLCEK = 1;
   document.addEventListener('mousemove', ev => { if (!tt.className) return; const w = tt.offsetWidth, h = tt.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 16; if (x + w > innerWidth - 4) x = ev.clientX - w - 10; if (y + h > innerHeight - 4) y = ev.clientY - h - 10; tt.style.transform = `translate(${x}px,${y}px)`; });
   document.addEventListener('mouseout', ev => { if (!ev.relatedTarget || !ev.relatedTarget.closest || !ev.relatedTarget.closest('[data-tt]')) tt.className = ''; });
   // yükleme ekranı: görseller bitince açılır
-  { const yk = $('yukle'), t0 = performance.now(); const bak = () => { const l = Object.values(RES), n = l.filter(i => i.complete).length, q = l.length ? n / l.length : 1; yk.querySelector('i').style.width = Math.round(q * 100) + '%'; yk.querySelector('span').textContent = 'YÜKLENİYOR ' + Math.round(q * 100) + '%'; if (q >= 1 && performance.now() - t0 > 500) { yk.classList.add('bitti'); setTimeout(() => yk.remove(), 400); } else setTimeout(bak, 60); }; bak(); }
+  { const yk = $('yukle'), t0 = performance.now(); const bak = () => { const l = Object.values(RES), n = l.filter(i => i.complete).length, q = l.length ? n / l.length : 1; yk.querySelector('i').style.width = Math.round(q * 100) + '%'; yk.querySelector('span').textContent = 'LUNAPARK HAZIRLANIYOR ' + Math.round(q * 100) + '%'; if (q >= 1 && performance.now() - t0 > 500) { yk.classList.add('bitti'); setTimeout(() => yk.remove(), 400); } else setTimeout(bak, 60); }; bak(); }
   yeniOyun();
   requestAnimationFrame(dongu);
   window.__ck = { o: () => o, ciz };
