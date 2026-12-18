@@ -40,7 +40,7 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 45;
+  const SURUM = 46;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].filter(a => !(window.YATAY && window.HD && ['zemin', 'toprak', 'kapi', 'sur'].includes(a))).forEach(a => yukle(a, `img/${a}.png`));
@@ -1033,10 +1033,14 @@ var OLCEK = 1;
       if (CK.dilimSil(o, i)) { yaz(`Çarktan ${DIL_AD[o.cark[i]] || ''} dilimi silindi.`); silModu = false; } else yaz('Silinemedi (en az 3 dilim kalmalı ya da altın yetmiyor).');
     } else if (o.cark.length < CK.dilimMax(o)) {
       const t = o.dukkan.teklif[secTeklif], konum = Math.round(p) % (n + 1);
-      if (CK.dilimAl(o, secTeklif, konum)) { yaz(`Çarka ${DIL_AD[t.tur]} dilimi eklendi.`); secTeklif = null; }
+      const neden = CK.dilimUygun(o, t.tur, konum, false);
+      if (neden) { yaz(`<span style="color:#ff8a7a">${neden}</span>`); afis('KONAMAZ', neden, '#ff6a5a', 1500); }
+      else if (CK.dilimAl(o, secTeklif, konum)) { yaz(`Çarka ${DIL_AD[t.tur]} dilimi eklendi.`); secTeklif = null; }
     } else {
       const t = o.dukkan.teklif[secTeklif], i = Math.floor(p) % n;
-      if (CK.dilimDegistir(o, secTeklif, i)) { yaz(`Bir dilim ${DIL_AD[t.tur]} oldu.`); secTeklif = null; }
+      const neden = CK.dilimUygun(o, t.tur, i, true);
+      if (neden) { yaz(`<span style="color:#ff8a7a">${neden}</span>`); afis('KONAMAZ', neden, '#ff6a5a', 1500); }
+      else if (CK.dilimDegistir(o, secTeklif, i)) { yaz(`Bir dilim ${DIL_AD[t.tur]} oldu.`); secTeklif = null; }
     }
     ciz();
   }

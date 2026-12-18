@@ -61,6 +61,20 @@
   };
   const DILIM_FIYAT = { ok: 6, alev: 7, buz: 6, top: 8, simsek: 8, altin: 6, hepsi: 18, atesok: 9, buzok: 9, kaya: 11 };
   const DILIM_MAX = 12;
+  // aynı dilimden sınır: güçlü dilimler (büyü, JACKPOT, altın) en çok 2-3 tane ve yan yana gelemez; makine dilimi en çok 4
+  const DILIM_SINIR = { kaya: 2, hepsi: 2, atesok: 2, buzok: 2, altin: 3 }, KULE_DILIM_SINIR = 4;
+  const yanYasak = t => t in DILIM_SINIR;
+  // tur dilimi konum'a eklenebilir mi (degis: o konumdaki dilimin yerine) → '' ya da neden
+  function dilimUygun(o, tur, konum, degis) {
+    const c = o.cark, n = c.length, sinir = DILIM_SINIR[tur] || KULE_DILIM_SINIR;
+    const say = c.filter(x => x === tur).length - (degis && c[konum] === tur ? 1 : 0) + 1;
+    if (say > sinir) return `Çarkta en çok ${sinir} ${DILIM[tur].ad} dilimi olabilir.`;
+    if (yanYasak(tur) && n) {
+      const sol = degis ? c[(konum - 1 + n) % n] : c[(konum - 1 + n) % n], sag = degis ? c[(konum + 1) % n] : c[konum % n];
+      if ((n > 1 || !degis) && (sol === tur || sag === tur)) return `İki ${DILIM[tur].ad} dilimi yan yana konamaz.`;
+    }
+    return '';
+  }
   // (kule kurulduğunda dilimi yoksa çarka bedava eklenir: bkz. kuleKur)
   const silFiyati = o => 5 + 2 * o.silSay;
 
@@ -96,7 +110,7 @@
   const bossTur = w => BOSS[w] || (sonsuzMu(w) && w % 5 === 0 ? SONSUZ.bossDon[(w / 5 - 5) % SONSUZ.bossDon.length] : null);
   // dalganın zorluğu: say = düşman sayısı çarpanı, hp = normal düşman canı çarpanı, boss = boss canı çarpanı
   // yatay haritada yol kıvrımları kulelere çok yakın (bir kule 2-3 yol parçasına birden vurur) → canavarlar daha dayanıklı (bot simiyle ayarlandı)
-  // zorluk seviyesi (o.zorluk): [başlangıç çarpanı, dalga başına artış]. İyi bot 20. dalgaya: kolay ~%72, normal ~%48, zor ~%18 (sim, 50 oyun)
+  // zorluk seviyesi (o.zorluk): [başlangıç çarpanı, dalga başına artış]. İyi bot 20. dalgaya: kolay ~%56, normal ~%30, zor ~%12 (sim, 50 oyun, dilim sınırıyla)
   const ZORLUK = { kolay: [1.15, 0.01], normal: [1.3, 0.02], zor: [1.5, 0.03] };
   const yatayK = (w, o) => { if (!YATAY) return 1; const z = ZORLUK[(o && o.zorluk) || _env.CK_ZOR || 'normal'] || ZORLUK.normal;
     const a = _env.CK_YZ0 ? [+_env.CK_YZ0, +(_env.CK_YZW || 0)] : z; return a[0] + a[1] * (Math.min(w, SON_DALGA) - 1); };
@@ -580,6 +594,7 @@
   function dilimAl(o, ti, konum) {
     if (!alisverisFaz(o)) return false;
     const t = o.dukkan.teklif[ti]; if (!t || t.satildi || o.altin < t.fiyat || o.cark.length >= dilimMax(o)) return false;
+    konum = Math.max(0, Math.min(o.cark.length, konum)); if (dilimUygun(o, t.tur, konum, false)) return false;
     o.altin -= t.fiyat; t.satildi = true;
     o.cark.splice(Math.max(0, Math.min(o.cark.length, konum)), 0, t.tur);
     return true;
@@ -587,7 +602,7 @@
   // teklif ti ile mevcut dilim i'yi değiştir (çark doluysa)
   function dilimDegistir(o, ti, i) {
     if (!alisverisFaz(o)) return false;
-    const t = o.dukkan.teklif[ti]; if (!t || t.satildi || o.altin < t.fiyat || i < 0 || i >= o.cark.length) return false;
+    const t = o.dukkan.teklif[ti]; if (!t || t.satildi || o.altin < t.fiyat || i < 0 || i >= o.cark.length || dilimUygun(o, t.tur, i, true)) return false;
     o.altin -= t.fiyat; t.satildi = true; o.cark[i] = t.tur; return true;
   }
   function dilimSil(o, i) {
@@ -626,7 +641,7 @@
   const API = {
     rngYap, yeniOyun, dalgaListe, dalgaKat, ZORLUK, dalgaDirenc, bossTur, sonsuzMu, sonsuzaDevam, SONSUZ, dalgaBasla, adim, cevir, cevirTahmin, gucMesafe, yetenekKullan, yetenekAcik, yolaEnYakin, YETENEK, GUC_MAX, aciDilim, zincirBoyu, emanetSec, actSec, ACT_ODUL, AO, actNo, menzilK, ustaK, buyuK, dilimMax, kaleOnar, onarFiyati,
     dilimAl, dilimDegistir, dilimSil, dukkanYenile, kuleKur, kuleYukselt, kuleSat, dukkanBitir, kurFiyati, yukseltFiyati, silFiyati, satFiyati,
-    yolNokta, YOL, YOL_HAM, YOL_TOP, YUVA, KULE, KULE_SEV, HK, KULE_FIYAT, DILIM, DILIM_FIYAT, DILIM_MAX, DUSMAN, BOSS, SON_DALGA, AYAR, EMANET, menzilde,
+    yolNokta, YOL, YOL_HAM, YOL_TOP, YUVA, KULE, KULE_SEV, HK, KULE_FIYAT, DILIM, DILIM_FIYAT, DILIM_MAX, DILIM_SINIR, dilimUygun, DUSMAN, BOSS, SON_DALGA, AYAR, EMANET, menzilde,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else kok.CK = API;
 })(typeof window !== 'undefined' ? window : globalThis);
