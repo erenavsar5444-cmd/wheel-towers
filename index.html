@@ -516,7 +516,7 @@
   /* ===== bilgisayar ana menüsü ===== */
   html.hd #ortu.hdMenu { background:#000 !important; display:block !important; overflow:hidden; }
   .hmSahne { position:absolute; inset:0; --px:0; --py:0; }
-  .hmArka { position:absolute; inset:-4%; background:url(img/hd/menu_arka.jpg?v=1) 60% 50%/cover; transform:translate(calc(var(--px) * -36px), calc(var(--py) * -22px)) scale(1.04); animation:hmNefes 26s ease-in-out infinite alternate; }
+  .hmArka { position:absolute; inset:-4%; background:url(img/hd/menu/menu_arka2.jpg?v=1) 60% 50%/cover; transform:translate(calc(var(--px) * -36px), calc(var(--py) * -22px)) scale(1.04); animation:hmNefes 26s ease-in-out infinite alternate; }
   @keyframes hmNefes { from { scale:1 } to { scale:1.06 } }
   .hmKivilcim { position:absolute; inset:0; width:100%; height:100%; transform:translate(calc(var(--px) * -60px), calc(var(--py) * -30px)); }
   .hmSis { position:absolute; inset:0; background:radial-gradient(ellipse 60% 30% at 30% 92%, #a0a0b822, transparent 70%), radial-gradient(ellipse 50% 25% at 80% 85%, #c0a0a01c, transparent 70%); background-size:180% 100%; animation:sisKay 22s linear infinite alternate; transform:translate(calc(var(--px) * -80px), 0); }
@@ -553,6 +553,27 @@
   .hmAltBar { position:absolute; left:6.5%; right:4%; bottom:3.2%; display:flex; gap:8px; align-items:center; }
   html.hd .hmAltBar button { background:#0c0608aa !important; border:1px solid #c9a24a55 !important; border-radius:4px; box-shadow:none !important; font-size:12px !important; padding:6px 12px !important; color:#d9c39a; letter-spacing:.12em; }
   html.hd .hmAltBar button:hover { border-color:#f5c451 !important; color:#fff1d6; }
+  /* ---- render menü: dans eden palyaço, ampullü tabela tuşlar, altın yazılar ---- */
+  .hmPalyaco { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  html.hd .hmTuslar { width:360px; gap:4px; }
+  html.hd .hmTus { align-items:center !important; justify-content:center; min-height:82px; padding:23px 44px 9px !important; gap:0 !important; text-align:center; border:none !important; border-radius:0 !important;
+    background:url(img/hd/menu/plaka.png?v=1) center/100% 100% no-repeat !important; box-shadow:none !important; filter:drop-shadow(0 6px 10px #000c) brightness(.92); transition:transform .18s, filter .18s; }
+  html.hd .hmTus::before { display:none; }
+  html.hd .hmTus span { font-size:22px !important; letter-spacing:.14em; background:linear-gradient(180deg,#fffbe6 0%,#ffe08a 38%,#d9a13a 55%,#8a5a12 62%,#ffd77a 100%); -webkit-background-clip:text; background-clip:text; color:transparent !important;
+    text-shadow:none !important; filter:drop-shadow(0 2px 0 #3a1500) drop-shadow(0 0 5px #000); }
+  html.hd .hmTus small { color:#f3dcb0 !important; font-size:11px !important; letter-spacing:.12em; text-shadow:0 1px 3px #000; opacity:.85; }
+  html.hd .hmTus:hover, html.hd .hmTus:focus-visible { transform:translateX(6px) scale(1.035); filter:drop-shadow(0 0 14px #ffb04acc) drop-shadow(0 6px 10px #000c) brightness(1.15); background:url(img/hd/menu/plaka.png?v=1) center/100% 100% no-repeat !important; }
+  html.hd .hmTus.hmAna { min-height:92px; background:url(img/hd/menu/plaka.png?v=1) center/100% 100% no-repeat !important; filter:drop-shadow(0 0 10px #ff6a3a88) drop-shadow(0 6px 10px #000c); animation:hmAnaNabiz 1.6s ease-in-out infinite; }
+  html.hd .hmTus.hmAna span { font-size:27px !important; }
+  html.hd .hmTus.hmAna:hover { background:url(img/hd/menu/plaka.png?v=1) center/100% 100% no-repeat !important; }
+  @keyframes hmAnaNabiz { 50% { filter:drop-shadow(0 0 18px #ffb04acc) drop-shadow(0 6px 10px #000c) brightness(1.08); } }
+  html.hd .hmTus.hmCik span { background:linear-gradient(180deg,#ffe6dc,#ff9a7a 45%,#b0301a 60%,#ffb39a); -webkit-background-clip:text; background-clip:text; }
+  html.hd .hmTus.hmCik { margin-top:4px; }
+  html.hd .hmZorB { text-align:center; width:100%; font-size:17px !important; background:linear-gradient(180deg,#fffbe6,#ffd06a 50%,#b07a1a); -webkit-background-clip:text; background-clip:text; color:transparent !important; filter:drop-shadow(0 2px 2px #000); }
+  .hmKart { background:url(img/hd/menu/plaka.png?v=1) center/100% 100% no-repeat !important; border:none !important; box-shadow:none !important; padding:31px 48px 21px !important; text-align:center; filter:drop-shadow(0 8px 14px #000c); backdrop-filter:none !important; bottom:6.5% !important; right:2.5% !important; min-width:300px !important; }
+  .hmKartD { background:linear-gradient(180deg,#fffbe6,#ffd06a 50%,#b07a1a); -webkit-background-clip:text; background-clip:text; color:transparent !important; filter:drop-shadow(0 2px 1px #000); text-shadow:none !important; }
+  .hmKartB { color:#ffe2a8 !important; } .hmKartA { color:#f3dcb0 !important; }
+  html.hd .hmAltBar button { background:linear-gradient(180deg,#5a141c,#2a080c) !important; border:1px solid #d9a13a !important; color:#ffe2a8 !important; box-shadow:inset 0 1px 0 #ffd77a55, 0 3px 8px #000a !important; }
   .hmAltBar span { margin-left:auto; font-family:"Segoe UI",system-ui,sans-serif; font-size:11px; color:#8a7a66; letter-spacing:.1em; }
   /* ===== bilgisayar: büyük yetenekler, iki yerleşim (A: yan sütun, B: alt çubuk) ===== */
   html.hd #ekran { grid-template-rows:46px minmax(0,1fr) auto !important; }
@@ -652,6 +673,11 @@
   html.hd body:not(.savasta) #tusAlan { justify-self:center !important; margin:0 0 22px 0 !important; pointer-events:none; }
   html.hd .baslaIpucu { padding:10px 22px; border-radius:30px; background:#0c0608d9; border:1.5px solid #c9a24aaa; color:#f1e6d2; font-size:16px; letter-spacing:.08em; box-shadow:0 6px 20px #000c, 0 0 18px #ffb04a33; animation:ipucuNabiz 1.4s ease-in-out infinite; white-space:nowrap; }
   html.hd .baslaIpucu b { color:#ffd27a; }
+  html.hd .baslaIpucu { position:relative; overflow:hidden; isolation:isolate; }
+  html.hd .baslaIpucu::after { content:''; position:absolute; inset:0; width:0; z-index:-1; background:linear-gradient(90deg,#c9a24a55,#ffd27aaa); box-shadow:0 0 14px #ffd27a; }
+  body.bosTut .baslaIpucu::after { width:100%; transition:width .8s linear; }
+  body.bosTut .baslaIpucu { animation:none; border-color:#ffd27a; }
+  html.hd .baslaIpucu.salla { animation:ipSalla .35s; } @keyframes ipSalla { 25% { transform:translateX(-5px); } 50% { transform:translateX(5px); } 75% { transform:translateX(-3px); } }
   html.hd .baslaIpucu kbd { font-family:inherit; padding:2px 10px; margin-right:4px; border:1px solid #ffd27a; border-radius:5px; background:#3a1418; color:#ffd27a; }
   @keyframes ipucuNabiz { 50% { box-shadow:0 6px 20px #000c, 0 0 30px #ffb04a88; border-color:#ffd27a; } }
   html.hd body:not(.savasta) #cark { cursor:pointer; }
@@ -896,14 +922,15 @@
 <div id="dondur"><div class="tel"></div><b>Telefonu yatay çevir</b><button id="bDikey">Dikey devam et</button></div><div id="tt"></div><div id="gecis"></div>
 <div id="yukle"><img class="yLogoImg" src="img/hd/logo.png?v=35" alt="Wheel Towers"><div class="yBar"><i></i></div><span>LUNAPARK HAZIRLANIYOR</span><small class="yIpucu"></small></div>
 <script>/* yükleme ekranı: her açılışta bir ipucu */ (function(){ const L=['Çarkı çevir, gelen makineleri yuvalara kur.','Kuleler yuvaya bir kez kurulur — yeni oyuna kadar yerinden oynamaz, yeri iyi seç.','Büyü kitabını <b>B</b> ile aç, büyüleri 1–5 yuvalarına diz.','Boss dalgalarından önce gücünü biriktir: meteor tek başına bir sürüyü siler.','Yavaşlatan buz makinesi, ateşle birlikte en güçlü ikilidir.','Canavarlar dev palyaçonun ağzından çıkar — ilk virajı iyi koru.']; const e=document.querySelector('#yukle .yIpucu'); if(e) e.innerHTML='<b>İPUCU</b> · '+L[Math.floor(Math.random()*L.length)]; })();</script>
-<script src="js/ses.js?v=27"></script>
+<script src="js/ses.js?v=29"></script>
 <script>/* bilgisayar/tablet: harita yatay (yol soldan sağa), harita üstte */ window.YATAY = (((innerWidth >= 900 && innerHeight >= 560) || Math.min(screen.width, screen.height) >= 600) && !/[?&]hd=0/.test(location.search) || /[?&]hd=1/.test(location.search)) && !/[?&]yatay=0/.test(location.search); if (window.YATAY) document.documentElement.classList.add('yatay');</script>
 <script src="js/cekirdek.js?v=36"></script>
 <script src="js/piksel.js?v=6"></script>
 <script src="js/hd.js?v=18"></script>
-<script src="js/yetenek_efekt.js?v=4"></script>
+<script src="js/vfx_hd.js?v=3"></script>
+<script src="js/yetenek_efekt.js?v=5"></script>
 <script src="js/carkcanli.js?v=3"></script>
-<script src="js/arayuz.js?v=140"></script>
+<script src="js/arayuz.js?v=144"></script>
 <script>/* eski önbellek temizliği (bir kez): eski sürüm dar haritayı/eski kodu vermesin; sonra yeni hızlı önbellek kurulur */
 (async function () {
   if (!('serviceWorker' in navigator) || !isSecureContext) return;

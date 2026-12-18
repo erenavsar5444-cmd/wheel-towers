@@ -1,6 +1,6 @@
 // Wheel Towers çevrimdışı: sayfa ve kod önce ağdan (2.5 sn içinde gelmezse önbellekten); resim/ses birebir adresle önbellekten, yoksa ağdan
-const AD = 'wt-mxtg658f', RESIM = 'wt-resim';   // resim/ses önbelleği sürümler arası kalır (adresler ?v= ile birebir, bayat kalmaz)
-const DOSYA = ["./","index.html","manifest.json","js/arayuz.js","js/carkcanli.js","js/cekirdek.js","js/hd.js","js/piksel.js","js/ses.js","js/yetenek_efekt.js"];
+const AD = 'wt-mxtiuvfo', RESIM = 'wt-resim';   // resim/ses önbelleği sürümler arası kalır (adresler ?v= ile birebir, bayat kalmaz)
+const DOSYA = ["./","index.html","manifest.json","js/arayuz.js","js/carkcanli.js","js/cekirdek.js","js/hd.js","js/piksel.js","js/ses.js","js/vfx_hd.js","js/yetenek_efekt.js"];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(AD).then(c => Promise.all(DOSYA.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => {}))))); });
 // yeni sürüm devreye girince eski kod önbelleklerini sil (resim önbelleği kalır)
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => { const eski = k.filter(x => x !== AD && x !== RESIM); return Promise.all(eski.map(x => caches.delete(x))).then(() => self.clients.claim()); })));   // açık oyunu zorla yenileme YOK (oynarken birden yenileniyordu); kod zaten her açılışta ağdan güncel gelir

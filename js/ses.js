@@ -3,6 +3,7 @@
 // parçalar arası geçiş (menü / dükkân / savaş / boss), tehlike ve duraklatma filtresi.
 (function (kok) {
   'use strict';
+  let analiz = null, anVeri = null, kaynakT0 = 0, kaynakAd = null;
   let ac = null, ana = null, efS = null, muzS = null, muzMix = null, muzFil = null, duck = null, yanki = null, yankiG = null;
   let acik = localStorage.getItem('ck_ses') !== '0', muzikAcik = localStorage.getItem('ck_muzik') !== '0';
   const ayar = { genel: +(localStorage.getItem('ck_genel') ?? 0.8), muzik: +(localStorage.getItem('ck_muzSes') ?? 0.7), efekt: +(localStorage.getItem('ck_efSes') ?? 0.8) };
@@ -24,6 +25,7 @@
     // müzik: parça karışımı → ducking → filtre → müzik seviyesi
     muzMix = ac.createGain(); duck = ac.createGain(); muzFil = ac.createBiquadFilter(); muzFil.type = 'lowpass'; muzFil.frequency.value = 20000; muzFil.Q.value = 0.7;
     muzS = ac.createGain(); muzMix.connect(duck); duck.connect(muzFil); muzFil.connect(muzS); muzS.connect(ana);
+    analiz = ac.createAnalyser(); analiz.fftSize = 1024; analiz.smoothingTimeConstant = 0.55; muzFil.connect(analiz); anVeri = new Uint8Array(analiz.frequencyBinCount);   // menü palyaçosu için ritim
     const muzY = ac.createGain(); muzY.gain.value = 0.12; muzFil.connect(muzY); muzY.connect(yanki);
     seviye();
     cikis = efS;
@@ -274,7 +276,7 @@
     kayitDur(); const t = ac.currentTime, s = ac.createBufferSource(), g = ac.createGain();
     s.buffer = buf; s.loop = true; const bas = 0.026; s.loopStart = bas; s.loopEnd = Math.min(buf.duration, bas + KAYIT_SURE[ad]);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.6, t + 0.8); s.connect(g); g.connect(duck); s.start(t, bas);
-    kaynak = s; kaynakG = g; return true;
+    kaynak = s; kaynakG = g; kaynakT0 = t; kaynakAd = ad; return true;
   }
   function muzikBasla() {
     if (muzZam) return;
@@ -312,5 +314,9 @@
   function ayarla(tur, v) { ayar[tur] = Math.max(0, Math.min(1, v)); localStorage.setItem({ genel: 'ck_genel', muzik: 'ck_muzSes', efekt: 'ck_efSes' }[tur], ayar[tur]); seviye(); }
   // tarayıcı sesi ancak ilk dokunuştan sonra açar
   ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => hazirla(), { once: true }));
-  kok.SES = { cal, sesAc, muzikAc, parca: parcaSec, tehlike, duraklat, ayarla, ayar, get acik() { return acik; }, get muzikAcik() { return muzikAcik; } };
+  // müzik ritmi: bas enerjisi (0..1) ve vuruş evresi (kaç vuruş geçti; kayıtlı döngü çalıyorsa ona kilitli)
+  const BPM = { savas: 150, boss: 164, dukkan: 138, menu: 96 };
+  function enerji() { if (!analiz || !muzikAcik || !acik) return 0; analiz.getByteFrequencyData(anVeri); let s = 0; const n = Math.max(2, Math.round(160 / (ac.sampleRate / analiz.fftSize))); for (let i = 1; i <= n; i++) s += anVeri[i]; return Math.min(1, s / n / 210); }
+  function vurus(ad) { const b = BPM[ad || parca] || 150; if (ac && ac.state === 'running' && muzikAcik && acik && kaynak && kaynakAd === (ad || parca)) return (ac.currentTime - kaynakT0) * b / 60; return performance.now() / 1000 * b / 60; }
+  kok.SES = { cal, enerji, vurus, sesAc, muzikAc, parca: parcaSec, tehlike, duraklat, ayarla, ayar, get acik() { return acik; }, get muzikAcik() { return muzikAcik; } };
 })(window);
