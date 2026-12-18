@@ -630,7 +630,11 @@ var OLCEK = 1;
       g.drawImage(img, sx, sy, sw, sh, -(b - a) / 2 * w, 0, (b - a) * w, boy * (1 - B.k)); g.restore();
     });
   }
-  function dusmanCiz(e, simdi) {
+  function dusmanCiz(e, simdi) {   // yatayda: palyaçonun ağzından karanlıktan çıkar gibi yavaşça belirir
+    const bel = window.YATAY && e.s < 36 ? Math.max(0, e.s / 36) : 1;
+    if (bel < 1) { g.save(); g.globalAlpha = bel; dusmanCiz0(e, simdi); g.restore(); } else dusmanCiz0(e, simdi);
+  }
+  function dusmanCiz0(e, simdi) {
     const A = animAl(e.tur), D = CK.DUSMAN[e.tur];
     const olc = D.boss ? 0.9 : e.tur === 'ork' || e.tur === 'kalkan' ? 0.75 : e.tur === 'bolunen' ? 0.92 : 1;
     if (D.sifa) { const p = 0.5 + 0.5 * Math.sin(simdi / 260 + e.id); g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(e.x, e.y - 8, 2, e.x, e.y - 8, 26); gr.addColorStop(0, 'rgba(120,255,150,' + (0.28 + 0.2 * p) + ')'); gr.addColorStop(1, 'rgba(60,200,90,0)'); g.fillStyle = gr; g.beginPath(); g.arc(e.x, e.y - 8, 26, 0, Math.PI * 2); g.fill(); g.restore(); if (Math.random() < 0.25) atesEkle(e.x + rs() * 10, e.y - 6, rs() * 6, -30, 0.6, 2, PAL_YESIL, true); }
