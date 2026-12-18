@@ -40,7 +40,7 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 42;
+  const SURUM = 43;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].filter(a => !(window.YATAY && window.HD && ['zemin', 'toprak', 'kapi', 'sur'].includes(a))).forEach(a => yukle(a, `img/${a}.png`));
@@ -1069,7 +1069,15 @@ var OLCEK = 1;
   let sonTus = '';
   function tusCiz() {
     const el = $('tusAlan'); let h = '';
-    if (o.faz === 'savas') {
+    const yatayHD = window.YATAY && window.HD, hazirlik = o.faz === 'hazir' || o.faz === 'dukkan';
+    // bilgisayar yatay: büyüler hep solda görünür, "Boşluk" ipucu çarkın üstünde durur
+    if (yatayHD) {
+      let ip = $('carkIpucu'); if (!ip) { ip = document.createElement('div'); ip.id = 'carkIpucu'; $('carkKutu').prepend(ip); }
+      const ipH = hazirlik ? (matchMedia("(pointer: coarse)").matches ? `<div class="baslaIpucu"><b>ÇARKA DOKUN</b> · dalgayı başlat</div>` : `<div class="baslaIpucu"><kbd>BOŞLUK</kbd> <b>BAŞLAT</b></div>`) : '';
+      if (ip.innerHTML !== ipH) ip.innerHTML = ipH;
+    }
+    document.body.classList.toggle('yatayYet', !!(yatayHD && hazirlik));
+    if (o.faz === 'savas' || (yatayHD && hazirlik)) {
       h = `<div id="yetler"></div>`;   // çevirme tuşu yok: çarka dokun ya da Boşluk (basılı tut, bırak)
     } else if (window.HD && (o.faz === 'hazir' || o.faz === 'dukkan')) h = matchMedia("(pointer: coarse)").matches ? `<div class="baslaIpucu"><b>ÇARKA DOKUN</b> · dalgayı başlat</div>` : `<div class="baslaIpucu"><kbd>BOŞLUK</kbd> ya da <b>ÇARKA TIKLA</b> · dalgayı başlat</div>`;
     else if (o.faz === 'hazir') h = `<button class="ana yuvTus" id="bBasla" title="Dalgayı başlat (Enter)"><b>▶</b></button>`;
@@ -1094,7 +1102,7 @@ var OLCEK = 1;
     bar[yuva] = ad; barKaydet(); kitapSec = null; sonYet = ''; yetCiz();
   }
   function yetDurum(ad) {
-    const st = o.st, sn = t => Math.ceil(t) + ' sn';
+    const st = o.st, sn = t => Math.ceil(t) + ' sn'; if (!st || o.faz !== 'savas') return '';
     return ad === 'kilit' && st.kilit > 0 ? st.kilit + ' hak'
       : ad === 'cifte' && st.cifteT > 0 ? sn(st.cifteT)
       : ad === 'firtina' && st.firtinaT > 0 ? sn(st.firtinaT)
@@ -1146,7 +1154,7 @@ var OLCEK = 1;
     });
   }
   function yetCiz() {
-    const el = $('yetler'); if (!el || o.faz !== 'savas') return;
+    const el = $('yetler'); if (!el || (o.faz !== 'savas' && !(window.YATAY && window.HD && (o.faz === 'hazir' || o.faz === 'dukkan')))) return;
     if (window.HD) return yetCizHD(el);
     let h = `<div class="gucBar"><i style="width:${o.guc}%"></i><span>GÜÇ ${Math.floor(o.guc)}</span></div><div class="yetSatir">`;
     Object.keys(CK.YETENEK).forEach((ad, i) => {
