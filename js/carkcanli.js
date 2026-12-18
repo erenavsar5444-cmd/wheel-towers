@@ -25,7 +25,7 @@
         g.fillStyle = gr; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a - gen) * L, y + Math.sin(a - gen) * L); g.lineTo(x + Math.cos(a + gen) * L, y + Math.sin(a + gen) * L); g.closePath(); g.fill();
       });
       // ampuller: soldan sağa geçen dalga + rastgele kırpışma
-      const r0 = D * 0.026;
+      const r0 = D * 0.026 * Math.min(1, D / 900);   // küçük kutuda ışıklar üst üste binip beyaz leke olmasın
       LAMBA.forEach((l, i) => {
         const dalga = 0.5 + 0.5 * Math.sin(t / 260 - l[0] * 14), kirp = Math.sin(t / 90 + i * 12.9) > 0.93 ? 0.6 : 0;
         const [x, y] = P(l[0], l[1]), a = Math.min(1, 0.3 + 0.6 * dalga + kirp); parla(x, y, r0 * (1 + 0.7 * dalga + kirp), l[2], a * 0.75); parla(x, y, r0 * 0.3, 'rgb(255,250,235)', a);

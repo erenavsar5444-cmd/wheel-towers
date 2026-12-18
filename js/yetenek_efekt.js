@@ -125,7 +125,7 @@
           g.strokeStyle = c; g.globalAlpha = 1 - k; g.lineWidth = w; g.beginPath(); z.p.forEach(([x, y], j) => j ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
         }
         g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-        if (!z.ince && k < 0.25) { g.fillStyle = `rgba(220,240,255,${0.18 * (1 - k * 4)})`; g.fillRect(0, 0, 384, 700); }
+        if (!z.ince && k < 0.25) { g.fillStyle = `rgba(220,240,255,${0.18 * (1 - k * 4)})`; g.fillRect(0, 0, 700, 700); }
       } else if (z.tip === 'ok') {
         const sap = Math.min(1, k * 8), al = k > 0.8 ? (1 - k) * 5 : 1;
         g.globalAlpha = al; g.strokeStyle = '#3a2a18'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(z.x, z.y); g.lineTo(z.x + Math.sin(z.a) * 9, z.y - 9 * sap); g.stroke();

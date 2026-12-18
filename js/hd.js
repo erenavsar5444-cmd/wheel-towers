@@ -25,7 +25,7 @@
   const KIVILCIM = [];  // meşale kıvılcımları
   // zemin resmindeki parlak turuncu (meşale) ve parlak mavi (kristal) lekeleri bul
   window.hdIsikBul = function (img, W, H) {
-    ISIK.length = 0;
+    ISIK.length = 0; const tr = window.YATAY && img.naturalHeight > img.naturalWidth, IW = tr ? H : W, IH = tr ? W : H;   // dikey resim yatay haritada çevrilerek çizilir
     try {
       const c = document.createElement('canvas'), w = 192, h = Math.round(192 * img.naturalHeight / img.naturalWidth);
       c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
@@ -46,23 +46,23 @@
             if (kx >= 0 && ky >= 0 && kx < w && ky < h && !gor[k] && isaret[k] === tur) { gor[k] = 1; yig.push(k); }
           }
         }
-        if (n >= 2) ISIK.push({ x: (sx / n + 0.5) * W / w, y: (sy / n + 0.5) * H / h, tur: tur === 1 ? 'mesale' : 'kristal', r: Math.min(1.6, 0.8 + n / 14), faz: Math.random() * 100 });
+        if (n >= 2) { const px = (sx / n + 0.5) * IW / w, py = (sy / n + 0.5) * IH / h; ISIK.push({ x: tr ? py : px, y: tr ? px : py, tur: tur === 1 ? 'mesale' : 'kristal', r: Math.min(1.6, 0.8 + n / 14), faz: Math.random() * 100 }); }
       }
     } catch (e) {}
   };
   // ---- atmosfer: karanlık gece + ışık delikleri, sürüklenen sis, ateş böcekleri, uçuşan kül ----
   let KC = null, kg = null;
-  const SIS = Array.from({ length: 7 }, (_, i) => ({ x: Math.random() * 384, y: Math.random() * 600, r: 70 + Math.random() * 60, v: 4 + Math.random() * 6, f: Math.random() * 9 }));
-  const BOCEK = Array.from({ length: 28 }, () => ({ x: Math.random() * 384, y: Math.random() * 560, f: Math.random() * 99, h: 0.4 + Math.random() * 0.8 }));
-  const KUL = Array.from({ length: 22 }, () => ({ x: Math.random() * 384, y: Math.random() * 640, v: 6 + Math.random() * 10, f: Math.random() * 99 }));
+  const SIS = Array.from({ length: 7 }, (_, i) => ({ x: Math.random() * (window.YATAY ? 654 : 384), y: Math.random() * 600, r: 70 + Math.random() * 60, v: 4 + Math.random() * 6, f: Math.random() * 9 }));
+  const BOCEK = Array.from({ length: 28 }, () => ({ x: Math.random() * (window.YATAY ? 654 : 384), y: Math.random() * (window.YATAY ? 384 : 560), f: Math.random() * 99, h: 0.4 + Math.random() * 0.8 }));
+  const KUL = Array.from({ length: 22 }, () => ({ x: Math.random() * (window.YATAY ? 654 : 384), y: Math.random() * 640, v: 6 + Math.random() * 10, f: Math.random() * 99 }));
   let onceki = 0;
   function atmosfer(g, t, o) {
-    const H = window.HH_HD || 654, dt = Math.min(0.05, (t - onceki) / 1000 || 0.016); onceki = t;
-    if (!KC) { KC = document.createElement('canvas'); KC.width = 384; KC.height = H; kg = KC.getContext('2d'); }
+    const H = window.HH_HD || 654, WW = window.HW_HD || 384, dt = Math.min(0.05, (t - onceki) / 1000 || 0.016); onceki = t;
+    if (!KC) { KC = document.createElement('canvas'); KC.width = WW; KC.height = H; kg = KC.getContext('2d'); }
     // 1) karanlık katman, ışık kaynaklarında delik
-    kg.globalCompositeOperation = 'source-over'; kg.clearRect(0, 0, 384, H);
+    kg.globalCompositeOperation = 'source-over'; kg.clearRect(0, 0, WW, H);
     const ay = 0.10 + 0.04 * Math.sin(t * 0.0004);   // bulutların ay ışığını örtüp açması
-    kg.fillStyle = `rgba(3,4,14,${ay})`; kg.fillRect(0, 0, 384, H);
+    kg.fillStyle = `rgba(3,4,14,${ay})`; kg.fillRect(0, 0, WW, H);
     kg.globalCompositeOperation = 'destination-out';
     const delik = (x, y, r, k) => { const gr = kg.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(0,0,0,${k})`); gr.addColorStop(0.5, `rgba(0,0,0,${k * 0.6})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); kg.fillStyle = gr; kg.fillRect(x - r, y - r, r * 2, r * 2); };
     for (const L of ISIK) {
@@ -70,15 +70,15 @@
       else delik(L.x, L.y, 28 * L.r * (0.85 + 0.15 * Math.sin(t * 0.003 + L.faz)), 0.7);
     }
     // gezinen ay ışığı lekesi (bulut aralığından)
-    delik(192 + Math.sin(t * 0.00011) * 150, 300 + Math.cos(t * 0.00008) * 220, 120, 0.35);
+    delik(WW / 2 + Math.sin(t * 0.00011) * WW * 0.4, H / 2 + Math.cos(t * 0.00008) * H * 0.35, 120, 0.35);
     if (o && o.kuleler && window.CK) o.kuleler.forEach((k, yi) => { if (k) { const [x, y] = CK.YUVA[yi]; delik(x, y - 16, 34, 0.55); } });
     if (o && o.st && o.st.alan) for (const A of o.st.alan) delik(A.x, A.y, A.r * 1.4, 0.9);
     for (const b of BOCEK) delik(b.bx || b.x, b.by || b.y, 9, 0.5 * b.p || 0);
-    g.drawImage(KC, 0, 0, 384, H);
+    g.drawImage(KC, 0, 0, WW, H);
     // 2) sürüklenen sis
     g.save();
     for (const s of SIS) {
-      s.x += s.v * dt; if (s.x - s.r > 384) { s.x = -s.r; s.y = Math.random() * 600; }
+      s.x += s.v * dt; if (s.x - s.r > WW) { s.x = -s.r; s.y = Math.random() * H; }
       const a = 0.07 + 0.03 * Math.sin(t * 0.0007 + s.f), gr = g.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r);
       gr.addColorStop(0, `rgba(150,170,200,${a})`); gr.addColorStop(1, 'rgba(150,170,200,0)');
       g.fillStyle = gr; g.beginPath(); g.ellipse(s.x, s.y, s.r * 1.6, s.r * 0.7, 0, 0, 6.283); g.fill();
@@ -95,32 +95,32 @@
     // 4) uçuşan kül / kıvılcım
     for (const k of KUL) {
       k.f += dt; k.y -= k.v * dt; k.x += Math.sin(k.f * 1.3) * 6 * dt + 3 * dt;
-      if (k.y < -5) { k.y = H + 5; k.x = Math.random() * 384; }
+      if (k.y < -5) { k.y = H + 5; k.x = Math.random() * WW; }
       const p = 0.5 + 0.5 * Math.sin(k.f * 3);
       g.fillStyle = `rgba(255,${120 + 60 * p | 0},60,${0.35 + 0.4 * p})`; g.fillRect(k.x, k.y, 1, 1);
     }
     g.restore();
   }
   // ---- lunapark canlılığı: atlıkarınca ışıkları, balonlar, ışıldaklar, havai fişek, konfeti ----
-  const BALON = [], FISEK = [], KONF = Array.from({ length: 26 }, () => ({ x: Math.random() * 384, y: Math.random() * 640, f: Math.random() * 99, c: ['#ff3d5a', '#ffd23a', '#3ad8ff', '#7aff6a', '#d06aff'][Math.random() * 5 | 0] }));
+  const BALON = [], FISEK = [], KONF = Array.from({ length: 26 }, () => ({ x: Math.random() * (window.YATAY ? 654 : 384), y: Math.random() * 640, f: Math.random() * 99, c: ['#ff3d5a', '#ffd23a', '#3ad8ff', '#7aff6a', '#d06aff'][Math.random() * 5 | 0] }));
   let canliOnce = 0;
   function lunaCanli(g, t) {
-    const H = window.HH_HD || 654, dt = Math.min(0.05, (t - canliOnce) / 1000 || 0.016); canliOnce = t;
+    const H = window.HH_HD || 654, WW = window.HW_HD || 384, dt = Math.min(0.05, (t - canliOnce) / 1000 || 0.016); canliOnce = t;
     g.save();
     // ışıldaklar: kapıdan gökyüzüne iki hüzme
     g.globalCompositeOperation = 'lighter';
     for (const [k, hz] of [[-1, 0.00037], [1, 0.00029]]) {
-      const a = -Math.PI / 2 + Math.sin(t * hz + k) * 0.55, x0 = 192 + k * 70, y0 = H - 40, L = 640;
+      const a = -Math.PI / 2 + Math.sin(t * hz + k) * 0.55, x0 = window.YATAY ? WW - 50 : 192 + k * 70, y0 = window.YATAY ? H / 2 + k * 60 : H - 40, L = 640;
       const gr = g.createLinearGradient(x0, y0, x0 + Math.cos(a) * L, y0 + Math.sin(a) * L); gr.addColorStop(0, 'rgba(255,240,200,.16)'); gr.addColorStop(1, 'rgba(255,240,200,0)');
       g.fillStyle = gr; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + Math.cos(a - 0.07) * L, y0 + Math.sin(a - 0.07) * L); g.lineTo(x0 + Math.cos(a + 0.07) * L, y0 + Math.sin(a + 0.07) * L); g.closePath(); g.fill();
     }
-    const meydan = (document.documentElement.dataset.act || 'gece') === 'gece';   // çadıra bağlı ışıklar yalnız Ana Meydan haritasında
+    const meydan = (document.documentElement.dataset.act || 'gece') === 'gece' && !window.YATAY;   // çadıra bağlı ışıklar yalnız Ana Meydan haritasında
     // atlıkarınca: dönen ampul halkası
     if (false) { const cx = 193, cy = 262, rx = 38, ry = 14, n = 18, ad = t / 140;
       for (let i = 0; i < n; i++) { const a = i / n * 6.283 + t / 900, x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry, on = (i + (ad | 0)) % 3 === 0;
         const gr = g.createRadialGradient(x, y, 0, x, y, on ? 7 : 4); gr.addColorStop(0, on ? 'rgba(255,245,200,.95)' : 'rgba(255,170,80,.45)'); gr.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gr; g.fillRect(x - 7, y - 7, 14, 14); } }
     // havai fişek: arada bir gökyüzünde patlar
-    if (Math.random() < dt * 0.35) { const x = 40 + Math.random() * 304, y = 30 + Math.random() * 90, c = ['255,80,110', '255,210,70', '90,220,255', '150,255,120', '210,120,255'][Math.random() * 5 | 0];
+    if (Math.random() < dt * 0.35) { const x = 40 + Math.random() * (WW - 80), y = 30 + Math.random() * 90, c = ['255,80,110', '255,210,70', '90,220,255', '150,255,120', '210,120,255'][Math.random() * 5 | 0];
       for (let i = 0; i < 34; i++) { const a = i / 34 * 6.283, v = 30 + Math.random() * 25; FISEK.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, c }); } }
     for (const p of FISEK) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 22 * dt; p.vx *= 0.985; const q = 1 - p.t / 1.4;
       g.fillStyle = `rgba(${p.c},${Math.max(0, q)})`; g.beginPath(); g.arc(p.x, p.y, 1.4, 0, 6.283); g.fill(); }
@@ -142,14 +142,14 @@
     }
     g.globalCompositeOperation = 'source-over';
     // balonlar: aşağıdan yükselir, sallanır
-    if (BALON.length < 5 && Math.random() < dt * 0.5) BALON.push({ x: 20 + Math.random() * 344, y: H + 20, v: 14 + Math.random() * 10, f: Math.random() * 9, c: ['#ff3d5a', '#ffd23a', '#3ab8ff', '#5ae06a', '#c86aff'][Math.random() * 5 | 0] });
+    if (BALON.length < 5 && Math.random() < dt * 0.5) BALON.push({ x: 20 + Math.random() * (WW - 40), y: H + 20, v: 14 + Math.random() * 10, f: Math.random() * 9, c: ['#ff3d5a', '#ffd23a', '#3ab8ff', '#5ae06a', '#c86aff'][Math.random() * 5 | 0] });
     for (const b of BALON) { b.y -= b.v * dt; b.f += dt; const x = b.x + Math.sin(b.f * 1.3) * 6;
       g.strokeStyle = 'rgba(230,230,230,.5)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(x, b.y + 8); g.quadraticCurveTo(x + Math.sin(b.f * 2) * 4, b.y + 16, x, b.y + 24); g.stroke();
       const gr = g.createRadialGradient(x - 2, b.y - 3, 0.5, x, b.y, 8); gr.addColorStop(0, '#ffffffcc'); gr.addColorStop(0.3, b.c); gr.addColorStop(1, '#00000088');
       g.fillStyle = gr; g.beginPath(); g.ellipse(x, b.y, 6, 7.5, 0, 0, 6.283); g.fill(); }
     for (let i = BALON.length - 1; i >= 0; i--) if (BALON[i].y < -30) BALON.splice(i, 1);
     // konfeti
-    for (const k of KONF) { k.f += dt; k.y += 12 * dt; k.x += Math.sin(k.f * 2) * 10 * dt; if (k.y > H + 4) { k.y = -4; k.x = Math.random() * 384; }
+    for (const k of KONF) { k.f += dt; k.y += 12 * dt; k.x += Math.sin(k.f * 2) * 10 * dt; if (k.y > H + 4) { k.y = -4; k.x = Math.random() * WW; }
       g.save(); g.translate(k.x, k.y); g.rotate(k.f * 3); g.fillStyle = k.c; g.globalAlpha = 0.75; g.fillRect(-1.5, -0.8, 3, 1.6 * Math.abs(Math.sin(k.f * 4)) + 0.4); g.restore(); }
     g.restore();
   }
