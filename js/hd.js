@@ -105,9 +105,38 @@
   // ---- lunapark canlılığı: atlıkarınca ışıkları, balonlar, ışıldaklar, havai fişek, konfeti ----
   const BALON = [], FISEK = [], KONF = Array.from({ length: 26 }, () => ({ x: Math.random() * (window.YATAY ? 1280 : 384), y: Math.random() * 640, f: Math.random() * 99, c: ['#ff3d5a', '#ffd23a', '#3ad8ff', '#7aff6a', '#d06aff'][Math.random() * 5 | 0] }));
   let canliOnce = 0;
+  // ---- Perili Konak canlılığı: yarasa sürüleri, süzülen hayaletler, yerde kayan yeşil sis, titreyen ruh fenerleri ----
+  const YARASA = [], HAYALET = [], PSIS = Array.from({ length: 9 }, (_, i) => ({ x: Math.random() * 1280, y: 40 + i * 40 + Math.random() * 20, r: 70 + Math.random() * 60, v: 6 + Math.random() * 8, f: Math.random() * 9 }));
+  function periliCanli(g, t, dt, H, WW) {
+    // yeşil sis bulutları yavaşça kayar
+    for (const s of PSIS) { s.x += s.v * dt; if (s.x - s.r > WW) s.x = -s.r; const a = 0.07 + 0.04 * Math.sin(t / 1700 + s.f);
+      const gr = g.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r); gr.addColorStop(0, `rgba(120,255,170,${a})`); gr.addColorStop(1, 'rgba(80,200,140,0)');
+      g.fillStyle = gr; g.save(); g.translate(s.x, s.y); g.scale(1, 0.45); g.translate(-s.x, -s.y); g.fillRect(s.x - s.r, s.y - s.r, s.r * 2, s.r * 2); g.restore(); }
+    // yarasa sürüsü arada bir ekranı geçer
+    if (YARASA.length < 4 && Math.random() < dt * 0.25) { const yon = Math.random() < 0.5 ? 1 : -1, y0 = 20 + Math.random() * (H * 0.5);
+      for (let i = 0; i < 5 + (Math.random() * 6 | 0); i++) YARASA.push({ x: yon > 0 ? -20 - Math.random() * 120 : WW + 20 + Math.random() * 120, y: y0 + (Math.random() - 0.5) * 60, v: yon * (70 + Math.random() * 50), f: Math.random() * 9, b: 0.7 + Math.random() * 0.6 }); }
+    g.fillStyle = '#0c0614';
+    for (const b of YARASA) { b.x += b.v * dt; b.f += dt * 14; b.y += Math.sin(b.f * 0.3) * 18 * dt; const k = Math.sin(b.f) * 0.8, s = 4.5 * b.b;
+      g.save(); g.translate(b.x, b.y); g.scale(Math.sign(b.v), 1); g.beginPath(); g.moveTo(0, 0);
+      g.quadraticCurveTo(-s, -s * k - 1, -s * 2.1, -s * k * 1.3); g.quadraticCurveTo(-s * 1.2, -s * k * 0.4 + 1, -s * 0.5, s * 0.5); g.lineTo(0, 0.6);
+      g.lineTo(s * 0.5, s * 0.5); g.quadraticCurveTo(s * 1.2, -s * k * 0.4 + 1, s * 2.1, -s * k * 1.3); g.quadraticCurveTo(s, -s * k - 1, 0, 0); g.fill();
+      g.beginPath(); g.arc(0, 0.4, s * 0.38, 0, 6.283); g.fill(); g.restore(); }
+    for (let i = YARASA.length - 1; i >= 0; i--) if (YARASA[i].x < -200 || YARASA[i].x > WW + 200) YARASA.splice(i, 1);
+    // hayaletler: mezarlardan süzülüp yükselir, kaybolur
+    if (HAYALET.length < 3 && Math.random() < dt * 0.3) HAYALET.push({ x: 30 + Math.random() * (WW - 60), y: H * (0.35 + Math.random() * 0.6), t: 0, o: 5 + Math.random() * 3, f: Math.random() * 9 });
+    g.globalCompositeOperation = 'lighter';
+    for (const h of HAYALET) { h.t += dt; const q = Math.sin(Math.min(1, h.t / h.o) * Math.PI), x = h.x + Math.sin(h.t * 1.3 + h.f) * 10, y = h.y - h.t * 9;
+      const gr = g.createRadialGradient(x, y, 0, x, y, 22); gr.addColorStop(0, `rgba(170,255,210,${0.22 * q})`); gr.addColorStop(1, 'rgba(120,255,190,0)'); g.fillStyle = gr; g.fillRect(x - 22, y - 22, 44, 44);
+      g.fillStyle = `rgba(215,255,235,${0.5 * q})`; g.beginPath(); g.arc(x, y - 4, 5, Math.PI, 0); const d = Math.sin(h.t * 6) * 1.5;
+      g.lineTo(x + 5, y + 5); g.lineTo(x + 2.5, y + 3 + d); g.lineTo(x, y + 6); g.lineTo(x - 2.5, y + 3 - d); g.lineTo(x - 5, y + 5); g.closePath(); g.fill();
+      g.fillStyle = `rgba(20,40,30,${0.7 * q})`; g.fillRect(x - 2.6, y - 5, 1.4, 2); g.fillRect(x + 1.2, y - 5, 1.4, 2); }
+    for (let i = HAYALET.length - 1; i >= 0; i--) if (HAYALET[i].t > HAYALET[i].o) HAYALET.splice(i, 1);
+    g.globalCompositeOperation = 'source-over';
+  }
   function lunaCanli(g, t) {
     const EK = window.EK_HD || 0; g.save(); g.translate(-EK, 0);
     const H = window.HH_HD || 654, WW = window.HW_HD || 384, dt = Math.min(0.05, (t - canliOnce) / 1000 || 0.016); canliOnce = t;
+    if (window.YATAY && document.documentElement.dataset.act === 'sonbahar' && window.PERILI_HARITA) { periliCanli(g, t, dt, H, WW); g.restore(); return; }
     g.save();
     // ışıldaklar: kapıdan gökyüzüne iki hüzme
     g.globalCompositeOperation = 'lighter';

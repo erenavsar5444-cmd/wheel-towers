@@ -40,13 +40,14 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 54;
+  const SURUM = 55;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].filter(a => !(window.YATAY && window.HD && ['zemin', 'toprak', 'kapi', 'sur'].includes(a))).forEach(a => yukle(a, `img/${a}.png`));
   if (window.HD) { yukle('cark_jant', 'img/hd/cark_jant.png'); yukle('cark_gobek', 'img/hd/cark_gobek.png'); yukle('cark_kabin', 'img/hd/cark_kabin.png'); yukle('cark_doku', 'img/hd/cark_doku.jpg'); yukle('cark_bant', 'img/hd/cark_bant.png'); yukle('cark_sabit', 'img/hd/cark_sabit.png'); yukle('zumrut', 'img/hd/zumrut.png'); }
   if (window.HD) ['kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi'].forEach(a => yukle(a, 'img/hd/' + a + '.png'));
   if (window.HD) ['govde', 'kafa', 'kolSol', 'kolSag'].forEach(p => yukle('pal_' + p, 'img/hd/menu/palyaco_' + p + '.png'));
+  if (window.HD) yukle('pal3d', 'img/hd/menu/palyaco3d.webp?v=1');
   if (window.HD) { yukle('kale_on', 'img/hd/kale_on.png'); yukle('balista', 'img/hd/balista.png'); if (window.YATAY) yukle('zemin_yatay', 'img/hd/yatay_gece.jpg'); else { const z = yukle('zemin_hd', 'img/hd/zemin.png'); z.onload = () => window.hdIsikBul(z, 384, HH); } }
   ['ok', 'tas'].forEach(a => yukle('m_' + a, `img/mermi/${a}.png`));
   yukle('altin', 'img/ikon/altin.png'); yukle('bos', 'img/ikon/bos.png');
@@ -318,9 +319,14 @@ var OLCEK = 1;
     s.setProperty('--actIsik', ACT_ISIK[t][0]); s.setProperty('--actIsik2', ACT_ISIK[t][1]);
     document.documentElement.dataset.act = t;
   }
+  const YATAY_ACT = { sonbahar: true };   // kendi yatay haritası çizilmiş Act'ler (img/hd/act/yatay_<tema>.jpg)
   const HDZ = () => window.YATAY ? RES.zemin_yatay : RES.zemin_hd;   // bu modun asıl harita resmi
   function actZemin() {
-    if (window.YATAY) { const z = RES.zemin_yatay; actArayuz(actTema()[0]); if (isikTema !== 'yatay' && hazir(z) && window.hdIsikBul) { isikTema = 'yatay'; window.hdIsikBul(z, TW, HH); } return z; }   // yatay harita: şimdilik bütün Act'ler aynı zemin
+    if (window.YATAY) {   // yatay harita: Act'in kendi haritası çizildiyse o, yoksa Ana Meydan
+      const t = actTema()[0]; actArayuz(t); let z = RES.zemin_yatay, zt = 'yatay';
+      if (YATAY_ACT[t]) { const ad = 'zemin_y_' + t; if (!RES[ad]) yukle(ad, 'img/hd/act/yatay_' + t + '.jpg'); if (hazir(RES[ad])) { z = RES[ad]; zt = 'yatay_' + t; } }
+      window.PERILI_HARITA = zt === 'yatay_sonbahar';
+      if (isikTema !== zt && hazir(z) && window.hdIsikBul) { isikTema = zt; window.hdIsikBul(z, TW, HH); } return z; }
     const t = actTema()[0]; actArayuz(t);
     const ad = 'zemin_' + t; if (t !== 'gece' && !RES[ad]) yukle(ad, 'img/hd/zemin_' + t + '.png');
     const z = t === 'gece' || !hazir(RES[ad]) ? RES.zemin_hd : RES[ad], zt = z === RES.zemin_hd ? 'gece' : t;
@@ -630,7 +636,7 @@ var OLCEK = 1;
     g.restore();
   }
   function yolCiz() { g.beginPath(); CK.YOL.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); }
-  const KAIDE_BOYALI = { gece: true, yatay: true };   // kule kaideleri harita resmine boyanmış Act'ler
+  const KAIDE_BOYALI = { gece: true, yatay: true, yatay_sonbahar: true };   // kule kaideleri harita resmine boyanmış Act'ler
   const OYUN_TEMPO = 0.75;   // bütün oyun saati yavaşlatıldı (düşman da kule de) → denge aynı, oyun daha sakin
   // bacak düzeni: kalça yüksekliği (resmin üstünden oran), bacak dilimleri [x0, x1, faz], adım boyu (yol birimi), salınım açısı
   const BACAK = {   // lunapark canavarları: soytarı cüce, atlıkarınca atı, sirk pehlivanı, dev palyaço, hayalet sunucu
@@ -1342,8 +1348,24 @@ var OLCEK = 1;
   // ---- ana menü sahnesinde müziğe göre dans eden palyaço (kukla: gövde + kafa + iki kol) ----
   const MENU_ARKA = [2048, 1152], PAL_YER = [1510, 884], PAL_BOY = 330;   // arka plan resmindeki sahne zemini ve palyaço boyu (resim pikseli)
   let palE = 0.5;
+  // 3B palyaço: Blender'da iskeletle dans ettirilmiş 72 kare (a: dans, b: kollar havada, c: dönüş); 1 dans döngüsü = 2 vuruş
+  const PAL3D = {"fw": 229, "fh": 317, "sut": 12, "n": 24, "ax": 107.0, "ay": 291.0, "boy": 292.4};
+  function palyaco3d(c, fx, fy, boy, b, E) {
+    const im = RES.pal3d; if (!PAL3D || !hazir(im)) return false;
+    const M = PAL3D, bol = Math.floor(b / 8) % 4, ib = b % 8; let v = 0, ayna = 1, t = (b % 2) / 2;
+    if (bol === 1) v = 1;
+    else if (bol === 2) ayna = -1;
+    else if (bol === 3) { if (ib < 4) { v = 2; t = (b % 4) / 4; } else { v = 1; ayna = -1; } }
+    const i = Math.floor(t * M.n) % M.n, k = v * M.n + i, sc = boy / M.boy, vur = Math.max(0, 1 - (b % 1) / 0.22) * E;
+    c.save(); c.globalCompositeOperation = 'lighter'; const gr = c.createRadialGradient(fx, fy - boy * 0.5, 0, fx, fy - boy * 0.5, boy);
+    gr.addColorStop(0, `rgba(255,220,150,${0.08 + palE * 0.16 + vur * 0.05})`); gr.addColorStop(1, 'rgba(255,180,90,0)'); c.fillStyle = gr; c.fillRect(fx - boy, fy - boy * 1.5, boy * 2, boy * 1.7); c.restore();
+    c.fillStyle = 'rgba(0,0,0,0.42)'; c.beginPath(); c.ellipse(fx, fy, boy * 0.3, boy * 0.05, 0, 0, 7); c.fill();
+    c.save(); c.translate(fx, fy); c.scale(ayna * sc * (1 + vur * 0.025), sc * (1 - vur * 0.02));
+    c.drawImage(im, (k % M.sut) * M.fw, Math.floor(k / M.sut) * M.fh, M.fw, M.fh, -M.ax, -M.ay, M.fw, M.fh);
+    c.restore(); return true;
+  }
   function palyacoCiz(cv) {
-    if (!cv) return; const P = ['govde', 'kafa', 'kolSol', 'kolSag'].map(p => RES['pal_' + p]); if (!P.every(hazir)) return;
+    if (!cv) return; const P = ['govde', 'kafa', 'kolSol', 'kolSag'].map(p => RES['pal_' + p]); if (!hazir(RES.pal3d) && !P.every(hazir)) return;
     const dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     // arka plan "cover, 60% 50%" ile yerleşir: resim koordinatını ekrana çevir
@@ -1351,6 +1373,7 @@ var OLCEK = 1;
     const fx = ox + PAL_YER[0] * k, fy = oy + PAL_YER[1] * k, boy = PAL_BOY * k, s = boy / 480;   // parça resimleri 384×512, ayaklar y=480
     const b = window.SES && SES.vurus ? SES.vurus('savas') : performance.now() / 400, en = window.SES && SES.enerji ? SES.enerji() : 0;
     palE += ((en > 0.02 ? en : 0.55) - palE) * 0.15; const E = 0.4 + palE * 0.9;
+    if (palyaco3d(c, fx, fy, boy, b, E)) return;
     const bol = Math.floor(b / 8) % 4, ph = b % 1, PI = Math.PI;
     const hop = Math.pow(Math.abs(Math.sin(PI * b)), 1.4) * E * (bol === 1 ? 1.6 : 1);
     const ezil = ph < 0.16 ? 1 - ph / 0.16 : 0;
