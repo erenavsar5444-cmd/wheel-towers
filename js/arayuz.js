@@ -40,7 +40,7 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 49;
+  const SURUM = 50;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].filter(a => !(window.YATAY && window.HD && ['zemin', 'toprak', 'kapi', 'sur'].includes(a))).forEach(a => yukle(a, `img/${a}.png`));
@@ -246,6 +246,15 @@ var OLCEK = 1;
     try { localStorage.setItem('ck_kayitlar', JSON.stringify(l.slice(0, 12))); } catch (e) { return false; }
     return true;
   }
+  // ÇIKIŞ: oyun sürüyorsa otomatik kaydet, pencereyi kapat; tarayıcı izin vermezse nasıl kapatılacağını söyle
+  function cikis() {
+    let kay = false; try { if (!baslikAcik && o && o.faz !== 'bitti' && o.faz !== 'kazandi') kay = kayitYaz('Otomatik kayıt', true); } catch (e) { }
+    window.close();
+    setTimeout(() => { if (document.getElementById('cikBilgi')) return; const k = document.createElement('div'); k.className = 'hmBilgi'; k.id = 'cikBilgi';
+      k.innerHTML = '<b>ÇIKIŞ</b>' + (kay ? '<p>Oyunun kaydedildi.</p>' : '') + '<p>Tarayıcı bu pencereyi kendisi kapatmaya izin vermedi: sekmeyi ya da pencereyi <b>✕</b> ile veya <b>Alt+F4</b> ile kapatabilirsin.</p><button>TAMAM</button>';
+      k.querySelector('button').onclick = () => k.remove(); ($('ortu') || document.body).appendChild(k); }, 400);
+  }
+  const cikisOnay = b => { if (b.dataset.onay) return cikis(); b.dataset.onay = 1; const sp = b.querySelector('span') || b, sm = b.querySelector('small'); sp.textContent = 'EMİN MİSİN?'; if (sm) sm.textContent = 'Kapatmak için tekrar bas'; else sp.textContent = 'EMİN MİSİN? TEKRAR BAS'; setTimeout(() => { if (b.isConnected) { delete b.dataset.onay; sp.textContent = 'ÇIKIŞ'; if (sm) sm.textContent = 'Oyunu kapat'; } }, 3000); };
   function kayitYukle(k) {
     o = JSON.parse(k.veri); o.rng = CK.rngYap(Date.now() % 1e9);
     if (o.canMax < CK.AYAR.can) { o.can += CK.AYAR.can - o.canMax; o.canMax = CK.AYAR.can; }   // eski kayıtlar yeni kale canına yükselsin olum = k.olum || 0; kayitlar = {}; kayitlar[o.dalga] = k.veri;
@@ -1278,7 +1287,7 @@ var OLCEK = 1;
         <div class="satir ortala"><button id="mSes">${window.SES && SES.acik ? 'Ses: AÇIK' : 'Ses: KAPALI'}</button><button id="mMuz">${window.SES && SES.muzikAcik ? 'Müzik: AÇIK' : 'Müzik: KAPALI'}</button><button id="mHiz">Hız: ×${hiz}</button>${tamDestek ? `<button id="mTam">${document.fullscreenElement || document.webkitFullscreenElement ? "Tam ekrandan çık" : "Tam ekran"}</button>` : ""}</div>
         <div class="surguler">${[['genel', 'GENEL'], ['muzik', 'MÜZİK'], ['efekt', 'EFEKT']].map(([k, a]) => `<label>${a}<input type="range" min="0" max="100" step="5" data-ses="${k}" value="${Math.round((window.SES ? SES.ayar[k] : 0.8) * 100)}"><b>${Math.round((window.SES ? SES.ayar[k] : 0.8) * 100)}</b></label>`).join('')}</div>
         <div class="satir kaydetS"><input id="kAd" maxlength="18" onfocus="this.select()" placeholder="Kayıt adı" value="${kayitListe().find(k => !k.oto) ? kayitListe().find(k => !k.oto).ad.replace(/"/g, "") : "Kayıt 1"}"><button id="mKaydet" class="ana">KAYDET</button></div><div class="ipucu" id="kDurum">${o.faz === "savas" ? "Bu dalganın başı kaydedilir." : ""}</div>
-        <button id="mNasil" class="genis">Nasıl oynanır?</button><button id="mBas" class="genis">Ana menüye dön</button>
+        <button id="mNasil" class="genis">Nasıl oynanır?</button><button id="mBas" class="genis">Ana menüye dön</button>${window.HD ? '<button id="mCik" class="genis cikTus">ÇIKIŞ</button>' : ''}
         <div class="ipucu">ESC ya da P: devam</div></div>`;
       $('bDevam').onclick = () => { durdu = false; ciz(); };
       $('mKaydet').onclick = () => { const ad = ($('kAd').value || '').trim() || 'Kayıt'; if (kayitYaz(ad)) { $('kDurum').innerHTML = '<span style="color:#57c785">✓ “' + ad.replace(/</g, '&lt;') + '” kaydedildi</span>'; ses('kur'); } else $('kDurum').textContent = 'Kaydedilemedi.'; };
@@ -1289,11 +1298,13 @@ var OLCEK = 1;
       if ($('mTam')) $('mTam').onclick = () => { $('bTam').onclick(); setTimeout(ciz, 300); };
       $('mNasil').onclick = () => { durdu = false; ogretici = true; ciz(); };
       $('mBas').onclick = () => { durdu = false; yeniOyun(); baslikAcik = true; ciz(); };
+      if ($('mCik')) $('mCik').onclick = () => cikisOnay($('mCik'));
     } else if (kayitEkran) {
       el.className = 'acik baslikOrtu'; const l = kayitListe();
-      el.innerHTML = `<div class="pencere menu kayitP"><h2>KAYITLAR</h2><div class="kayitL">${l.length ? l.map((k, i) => `<div class="kayitS${k.oto ? ' oto' : ''}"><div class="kBilgi"><b>${k.ad.replace(/</g, '&lt;')}</b><span>Dalga ${k.dalga} · ♥${k.can} · ${k.altin} altın</span><small>${tarihYaz(k.t)}</small></div><button class="ana" data-yukle="${i}">YÜKLE</button><button data-sil="${i}" title="Kaydı sil">✕</button></div>`).join('') : '<div class="ipucu">Henüz kayıt yok.</div>'}</div><button id="kGeri" class="genis">← Geri</button></div>`;
+      el.innerHTML = `<div class="pencere menu kayitP"><h2>KAYITLAR</h2><div class="kayitL">${l.length ? l.map((k, i) => `<div class="kayitS${k.oto ? ' oto' : ''}"><div class="kBilgi"><b>${k.ad.replace(/</g, '&lt;')}</b><span>Dalga ${k.dalga} · ♥${k.can} · ${k.altin} altın</span><small>${tarihYaz(k.t)}</small></div><button class="ana" data-yukle="${i}">YÜKLE</button><button data-sil="${i}" class="kSil" title="Kaydı sil">SİL</button></div>`).join('') : '<div class="ipucu">Henüz kayıt yok.</div>'}</div>${l.length > 1 ? '<button id="kHepsi" class="genis kSil">TÜM KAYITLARI SİL</button>' : ''}<button id="kGeri" class="genis">← Geri</button></div>`;
       el.querySelectorAll('[data-yukle]').forEach(b => b.onclick = () => kayitYukle(kayitListe()[+b.dataset.yukle]));
-      el.querySelectorAll('[data-sil]').forEach(b => b.onclick = () => { if (b.dataset.onay) { const l2 = kayitListe(); l2.splice(+b.dataset.sil, 1); localStorage.setItem('ck_kayitlar', JSON.stringify(l2)); ciz(); } else { b.dataset.onay = 1; b.textContent = 'Emin?'; } });
+      el.querySelectorAll('[data-sil]').forEach(b => b.onclick = () => { if (b.dataset.onay) { const l2 = kayitListe(); l2.splice(+b.dataset.sil, 1); localStorage.setItem('ck_kayitlar', JSON.stringify(l2)); ciz(); } else { b.dataset.onay = 1; b.textContent = 'EMİN?'; } });
+      if ($('kHepsi')) $('kHepsi').onclick = () => { const b = $('kHepsi'); if (b.dataset.onay) { localStorage.removeItem('ck_kayitlar'); kayitEkran = false; ciz(); } else { b.dataset.onay = 1; b.textContent = 'EMİN MİSİN? HEPSİ SİLİNECEK — TEKRAR BAS'; } };
       $('kGeri').onclick = () => { kayitEkran = false; ciz(); };
     } else if (baslikAcik) {
       if (window.HD) { hdMenuCiz(el); return; }
@@ -1333,6 +1344,7 @@ var OLCEK = 1;
           <button class="hmTus${son ? '' : ' hmAna'}" id="bOyna"><span>YENİ OYUN</span><small>Act I'den başla</small></button>
           ${kl.length ? `<button class="hmTus" id="bKayitlar"><span>KAYITLAR</span><small>${kl.length} kayıt</small></button>` : ''}
           <button class="hmTus" id="bNasil"><span>NASIL OYNANIR</span><small>Çark, makineler, yetenekler</small></button>
+          <button class="hmTus hmCik" id="bCikis"><span>ÇIKIŞ</span><small>Oyunu kapat</small></button>
         </nav>
       </div>
       <div class="hmKart"><div class="hmKartB">EN İYİ KOŞU</div><div class="hmKartD">${enIyi ? enIyiYazi('DALGA ') : '—'}</div><div class="hmKartA">${enIyi ? (enIyi >= 20 ? 'Sonsuz mod açık' : '20. dalgayı geç, Sonsuz modu aç') : 'İlk koşun seni bekliyor'}</div></div>
@@ -1350,6 +1362,7 @@ var OLCEK = 1;
       nav.querySelector('.hmGeri').onclick = () => { tikla(); el.dataset.hdMenu = ''; hdMenuCiz(el); };
       const son = nav.querySelector(`[data-z="${localStorage.getItem('ck_zorluk') || 'normal'}"]`); if (son) son.focus(); };
     $('bNasil').onclick = () => { baslikAcik = false; ogretici = true; ciz(); };
+    $('bCikis').onclick = () => cikisOnay($('bCikis'));
     if ($('bDevamK')) $('bDevamK').onclick = () => { tikla(); kayitYukle(kayitListe()[0]); };
     if ($('bKayitlar')) $('bKayitlar').onclick = () => { kayitEkran = true; ciz(); };
     $('hmSes').onclick = () => { SES.sesAc(!SES.acik); sesTus(); ciz(); };
@@ -1426,6 +1439,7 @@ var OLCEK = 1;
   const YET_TUS = ['Digit1', 'Digit2', 'Digit3', 'KeyQ', 'KeyW', 'KeyE', 'Digit4', 'Digit5', 'Digit6', 'KeyA', 'KeyS', 'KeyD'], YET_AD = ['1', '2', '3', 'Q', 'W', 'E', '4', '5', '6', 'A', 'S', 'D'];
   document.addEventListener('keydown', ev => {
     if (ev.repeat || (ev.target && ev.target.tagName === 'INPUT' && ev.target.type !== 'range')) return;
+    if (ev.code === 'Escape' && baslikAcik && window.HD && !kayitEkran && $('bCikis')) { cikisOnay($('bCikis')); return; }   // ana menüde ESC: çıkış (iki kez)
     if (ev.code === 'Escape' || ev.code === 'KeyP') { if (!baslikAcik && !ogretici && o.faz !== 'bitti' && o.faz !== 'kazandi' && o.faz !== 'emanet' && o.faz !== 'act') { durdu = !durdu; ciz(); } return; }
     if (durdu) return;
     if (ev.code === 'Space') { ev.preventDefault(); if (o.faz === 'savas') bas(); else hdBaslat(); }
