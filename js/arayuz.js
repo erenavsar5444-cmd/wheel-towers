@@ -39,7 +39,7 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 36;
+  const SURUM = 37;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].forEach(a => yukle(a, `img/${a}.png`));
@@ -649,14 +649,19 @@ var OLCEK = 1;
       if (HDS) {   // tek kare: yürürken seker ve hafifçe sallanır; uçanlar süzülür
         const ucan = HDS.b === 'ejder', B = BACAK[HDS.b];
         // yüz: o anki gerçek gidiş yönüne bakar, dönüşte yumuşakça (yarım saniyede) çevrilir
-        { const dx = CK.yolNokta(e.s + 5)[0] - CK.yolNokta(Math.max(0, e.s - 5))[0]; if (Math.abs(dx) > 1.2) e._hy = Math.sign(dx); else if (e._hy == null) e._hy = e.yon || 1;
-          e._fx = e._fx == null ? e._hy : e._fx + (e._hy - e._fx) * 0.16; }
+        // kafa yolu takip eder: yolun o anki eğimine göre gövde yatar (yukarı çıkarken kafa yukarı, inerken aşağı), virajda yumuşakça döner
+        { const p1 = CK.yolNokta(e.s + 7), p0 = CK.yolNokta(Math.max(0, e.s - 7)), dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.hypot(dx, dy) || 1;
+          if (Math.abs(dx) / L > 0.3) e._hy = Math.sign(dx);
+          else { const q = CK.yolNokta(e.s + 70)[0] - p1[0]; if (Math.abs(q) > 6) e._hy = Math.sign(q); else if (e._hy == null) e._hy = e.yon || 1; }   // dikey yolda bir sonraki dönüşe bakar
+          e._fx = e._fx == null ? e._hy : e._fx + (e._hy - e._fx) * 0.16;
+          const egim = ucan ? dy / L * 0.25 : dy / L * 0.62;
+          e._eg = e._eg == null ? egim : e._eg + (egim - e._eg) * 0.14; }
         // adım fazı katedilen yola bağlı: ayak kaymaz, yavaşlayınca adımlar da yavaşlar
         const ph = B ? e.s / B.adim * Math.PI * 2 + e.id * 1.7 : simdi / 105 + e.id * 1.7;
         const zip = ucan ? 4 + Math.sin(ph * 0.45) * 3 : Math.abs(Math.cos(ph)) * (B ? 0.8 : 2.6), egik = ucan ? Math.sin(ph * 0.45) * 0.03 : Math.sin(ph) * 0.035;
         boy = HDS.h; w = boy * HDS.i.naturalWidth / HDS.i.naturalHeight;
         const fx = Math.abs(e._fx) < 0.12 ? 0.12 * Math.sign(e._fx || 1) : e._fx;
-        g.save(); g.translate(e.x, e.y - zip); g.scale(fx, 1); g.rotate(egik);
+        g.save(); g.translate(e.x, e.y - zip); g.scale(fx, 1); g.translate(0, -boy * 0.45); g.rotate(egik + (e._eg || 0)); g.translate(0, boy * 0.45);
         filtre(); g.imageSmoothingEnabled = true;
         if (B) bacakliCiz(HDS.i, B, w, boy, ph); else g.drawImage(HDS.i, -w / 2, -boy, w, boy);
         g.restore(); g.imageSmoothingEnabled = false;

@@ -787,11 +787,11 @@
   @keyframes gren { 0% { transform:translate(0,0); } 25% { transform:translate(-7%,4%); } 50% { transform:translate(5%,-6%); } 75% { transform:translate(-3%,8%); } 100% { transform:translate(0,0); } }
   
   /* ===== YATAY HARİTA (bilgisayar/tablet): harita üstte boydan boya, altında dalga paneli | çark | büyüler ===== */
-  html.hd.yatay body #ekran, html.hd.yatay body.savasta #ekran, html.hd.yatay body.actFaz #ekran { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) !important; grid-template-rows:46px minmax(0, min(calc((var(--H,100vh) - 110px) * 0.56), calc((var(--W,100vw) - 28px) * 384 / 680))) minmax(0,1fr) !important; gap:10px 14px !important; padding:10px 14px 12px !important; transition:none !important; }
+  html.hd.yatay body #ekran, html.hd.yatay body.savasta #ekran, html.hd.yatay body.actFaz #ekran { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) !important; grid-template-rows:46px min(calc((var(--W,100vw) - 34px) * 384 / 1280), calc((var(--H,100vh) - 110px) * 0.62)) minmax(0,1fr) !important; gap:10px 14px !important; padding:10px 14px 12px !important; transition:none !important; }
   html.hd.yatay body #ekran #ust { grid-column:1 / -1 !important; grid-row:1 !important; }
   html.hd.yatay body #ekran #harita { grid-column:1 / -1 !important; grid-row:2 !important; justify-self:stretch !important; align-self:stretch !important; height:100% !important; width:auto !important; max-width:none !important; aspect-ratio:auto !important; position:relative !important; container-type:size; }
   /* tuval 1280×384: ortada 680'lik oyun alanı, iki yanda manzara. Yüksekliğe göre sığar; dar ekranda oyun alanı genişliğe sığsın diye küçülür */
-  html.hd.yatay body #ekran #harita #tuval { position:absolute !important; top:50% !important; left:50% !important; transform:translate(-50%,-50%); height:min(max(100cqh, 100cqw * 384 / 1280), 110cqh, 100cqw * 384 / 680) !important; width:auto !important; max-width:none !important; aspect-ratio:1280/384 !important; border-radius:0 !important; }
+  html.hd.yatay body #ekran #harita #tuval { position:absolute !important; top:50% !important; left:50% !important; transform:translate(-50%,-50%); height:min(max(100cqh, 100cqw * 384 / 1280), 112cqh) !important; width:auto !important; max-width:none !important; aspect-ratio:1280/384 !important; border-radius:0 !important; }
   html.hd.yatay body #ekran #carkKutu { grid-column:2 !important; grid-row:3 !important; align-self:stretch !important; justify-self:center !important; height:auto !important; aspect-ratio:auto !important; width:calc((var(--H,100vh) - 110px) * 0.44 + 40px) !important; max-width:44vw; padding:4px !important; gap:2px !important; justify-content:flex-start !important; }
   html.hd.yatay body #ekran #carkKutu #carkYazi { min-height:40px !important; margin:2px 0 0 !important; font-size:22px !important; }
   html.hd.yatay body #ekran #carkKutu #carkYazi img { width:40px !important; height:40px !important; }
@@ -802,6 +802,19 @@
   html.hd.yatay body.savasta #ekran #tusAlan .yetBar > .kitapTus { min-height:0 !important; }
   html.hd.yatay body.savasta #ekran #tusAlan .yet.slot img { width:min(56px, 4vw) !important; height:min(56px, 4vw) !important; }
   html.hd.yatay body.savasta #ekran #tusAlan .buffSatir { grid-template-columns:repeat(4,minmax(0,1fr)) !important; margin-top:8px !important; gap:6px !important; }
+  /* yatay: büyüler tek satır (5 yuva + kitap), kaydırma yok; kitap haritanın üstünde ortada sabit pencere */
+  html.hd.yatay body.savasta #ekran #tusAlan .yetBar > .barYuva, html.hd.yatay body.savasta #ekran #tusAlan .yetBar > .kitapTus { grid-column:auto !important; grid-row:auto !important; min-height:0 !important; height:auto !important; }
+  html.hd.yatay body.savasta #ekran #tusAlan .yet.slot { min-height:0 !important; height:100% !important; aspect-ratio:1 !important; width:100% !important; padding:2px !important; }
+  html.hd.yatay body.savasta #ekran #tusAlan .yetBar > .kitapTus img { width:100% !important; height:auto !important; max-height:60px; object-fit:contain; }
+  html.hd.yatay body #ekran #tusAlan, html.hd.yatay body #ekran #panel { overflow:hidden !important; }
+  html.hd.yatay body #ekran #tusAlan { display:flex !important; flex-direction:column; justify-content:center; }
+  html.hd.yatay .kitap { position:fixed !important; left:50% !important; right:auto !important; top:calc(46px + 12px) !important; bottom:auto !important; transform:translateX(-50%); width:min(760px, 92vw) !important; z-index:90 !important; filter:drop-shadow(0 18px 40px #000c); }
+  html.hd.yatay, html.hd.yatay body { overflow:hidden !important; overscroll-behavior:none; touch-action:manipulation; }
+  html.hd.yatay body #ekran #panel { padding:14px 20px !important; }
+  html.hd.yatay body #ekran #panel .dgrid .kart { padding:4px !important; min-height:0 !important; }
+  html.hd.yatay body #ekran #panel .dgrid .yuvarlak { width:min(56px, 7cqh) !important; height:min(56px, 7cqh) !important; }
+  html.hd.yatay body #ekran #panel .dgrid .yuvarlak img { max-width:100%; max-height:100%; }
+  html.hd.yatay body #ekran #panel .dukAlt button { min-height:38px !important; padding:4px 8px !important; }
   /* ===== PİKSEL MODU (js/piksel.js html.piksel ekler): A'dan Z'ye piksel ===== */
   html.piksel, html.piksel * { font-family:"Pixelify Sans", monospace !important; image-rendering:pixelated !important; }
   html.piksel *, html.piksel *::before, html.piksel *::after { border-radius:0 !important; image-rendering:pixelated !important; }
@@ -849,7 +862,7 @@
 <script src="js/hd.js?v=18"></script>
 <script src="js/yetenek_efekt.js?v=4"></script>
 <script src="js/carkcanli.js?v=3"></script>
-<script src="js/arayuz.js?v=124"></script>
+<script src="js/arayuz.js?v=125"></script>
 <script>if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
