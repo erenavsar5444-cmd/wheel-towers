@@ -821,6 +821,7 @@
   html.hd.yatay #carkIpucu { position:absolute; top:6px; left:50%; transform:translateX(-50%); z-index:6; white-space:nowrap; pointer-events:none; }
   html.hd.yatay #carkIpucu:empty { display:none; }
   html.hd.yatay #carkIpucu .baslaIpucu { font-size:15px; padding:5px 14px; }
+  html.hd.yatay #ust::after { display:none !important; }   /* haritanın üstüne sarkan kırmızı-beyaz şerit kaldırıldı */
   html.hd.yatay, html.hd.yatay body { overflow:hidden !important; overscroll-behavior:none; touch-action:manipulation; }
   html.hd.yatay body #ekran #panel { padding:14px 20px !important; }
   html.hd.yatay body #ekran #panel .dgrid .kart { padding:4px !important; min-height:0 !important; }
@@ -894,7 +895,7 @@
 <script src="js/hd.js?v=18"></script>
 <script src="js/yetenek_efekt.js?v=4"></script>
 <script src="js/carkcanli.js?v=3"></script>
-<script src="js/arayuz.js?v=133"></script>
+<script src="js/arayuz.js?v=134"></script>
 <script>/* eski önbellek temizliği (bir kez): eski sürüm dar haritayı/eski kodu vermesin; sonra yeni hızlı önbellek kurulur */
 (async function () {
   if (!('serviceWorker' in navigator) || !isSecureContext) return;
