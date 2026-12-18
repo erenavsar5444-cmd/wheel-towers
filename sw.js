@@ -1,5 +1,5 @@
-// Wheel Towers çevrimdışı: sayfa ve kod önce ağdan (hep güncel); resim/ses birebir adresle önbellekten, yoksa ağdan
-const AD = 'wt-mxsn4mlp', RESIM = 'wt-resim';   // resim/ses önbelleği sürümler arası kalır (adresler ?v= ile birebir, bayat kalmaz)
+// Wheel Towers çevrimdışı: sayfa ve kod önce ağdan (2.5 sn içinde gelmezse önbellekten); resim/ses birebir adresle önbellekten, yoksa ağdan
+const AD = 'wt-mxsw9sv5', RESIM = 'wt-resim';   // resim/ses önbelleği sürümler arası kalır (adresler ?v= ile birebir, bayat kalmaz)
 const DOSYA = ["./","index.html","manifest.json","js/arayuz.js","js/carkcanli.js","js/cekirdek.js","js/hd.js","js/piksel.js","js/ses.js","js/yetenek_efekt.js"];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(AD).then(c => Promise.all(DOSYA.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => {}))))); });
 // yeni sürüm devreye girince eski kod önbelleklerini sil (resim önbelleği kalır)
@@ -10,7 +10,15 @@ self.addEventListener('fetch', e => {
   const sakla = r => { if (r && r.ok) { const k = r.clone(); caches.open(kod ? AD : RESIM).then(c => c.put(e.request, k)); } return r; };
   const yedek = () => caches.match(e.request, { ignoreSearch: true });
   if (kod) {
-    e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(sakla).catch(() => caches.match(e.request).then(r => r || yedek()).then(r => r || (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
+    // yavaş internette bekletme: önbellekte varsa en çok 2.5 sn ağı bekle, sonra önbellektekini ver (ağdan gelen yine saklanır, sonraki açılışta güncel)
+    const ag = fetch(e.request, { cache: 'no-cache' }).then(sakla);
+    const onb = () => caches.match(e.request).then(r => r || yedek()).then(r => r || (e.request.mode === 'navigate' ? caches.match('index.html') : null));
+    e.respondWith(new Promise(coz => {
+      let bitti = false; const ver = r => { if (!bitti && r) { bitti = true; coz(r); } };
+      ag.then(r => { if (r && r.ok) ver(r); else onb().then(c => ver(c || r)); }).catch(() => onb().then(c => ver(c || Response.error())));
+      setTimeout(() => onb().then(ver), 2500);
+    }));
+    e.waitUntil(ag.catch(() => {}));
     return;
   }
   e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(sakla).catch(() => yedek().then(r => r || Response.error()))));
