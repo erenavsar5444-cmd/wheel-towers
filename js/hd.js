@@ -52,11 +52,12 @@
   };
   // ---- atmosfer: karanlık gece + ışık delikleri, sürüklenen sis, ateş böcekleri, uçuşan kül ----
   let KC = null, kg = null;
-  const SIS = Array.from({ length: 7 }, (_, i) => ({ x: Math.random() * (window.YATAY ? 654 : 384), y: Math.random() * 600, r: 70 + Math.random() * 60, v: 4 + Math.random() * 6, f: Math.random() * 9 }));
-  const BOCEK = Array.from({ length: 28 }, () => ({ x: Math.random() * (window.YATAY ? 654 : 384), y: Math.random() * (window.YATAY ? 384 : 560), f: Math.random() * 99, h: 0.4 + Math.random() * 0.8 }));
-  const KUL = Array.from({ length: 22 }, () => ({ x: Math.random() * (window.YATAY ? 654 : 384), y: Math.random() * 640, v: 6 + Math.random() * 10, f: Math.random() * 99 }));
+  const SIS = Array.from({ length: 7 }, (_, i) => ({ x: Math.random() * (window.YATAY ? 1280 : 384), y: Math.random() * 600, r: 70 + Math.random() * 60, v: 4 + Math.random() * 6, f: Math.random() * 9 }));
+  const BOCEK = Array.from({ length: 28 }, () => ({ x: Math.random() * (window.YATAY ? 1280 : 384), y: Math.random() * (window.YATAY ? 384 : 560), f: Math.random() * 99, h: 0.4 + Math.random() * 0.8 }));
+  const KUL = Array.from({ length: 22 }, () => ({ x: Math.random() * (window.YATAY ? 1280 : 384), y: Math.random() * 640, v: 6 + Math.random() * 10, f: Math.random() * 99 }));
   let onceki = 0;
   function atmosfer(g, t, o) {
+    const EK = window.EK_HD || 0; g.save(); g.translate(-EK, 0);   // yatay: tuvalin tamamı (iki yandaki manzara dahil)
     const H = window.HH_HD || 654, WW = window.HW_HD || 384, dt = Math.min(0.05, (t - onceki) / 1000 || 0.016); onceki = t;
     if (!KC) { KC = document.createElement('canvas'); KC.width = WW; KC.height = H; kg = KC.getContext('2d'); }
     // 1) karanlık katman, ışık kaynaklarında delik
@@ -71,8 +72,8 @@
     }
     // gezinen ay ışığı lekesi (bulut aralığından)
     delik(WW / 2 + Math.sin(t * 0.00011) * WW * 0.4, H / 2 + Math.cos(t * 0.00008) * H * 0.35, 120, 0.35);
-    if (o && o.kuleler && window.CK) o.kuleler.forEach((k, yi) => { if (k) { const [x, y] = CK.YUVA[yi]; delik(x, y - 16, 34, 0.55); } });
-    if (o && o.st && o.st.alan) for (const A of o.st.alan) delik(A.x, A.y, A.r * 1.4, 0.9);
+    if (o && o.kuleler && window.CK) o.kuleler.forEach((k, yi) => { if (k) { const [x, y] = CK.YUVA[yi]; delik(x + EK, y - 16, 34, 0.55); } });
+    if (o && o.st && o.st.alan) for (const A of o.st.alan) delik(A.x + EK, A.y, A.r * 1.4, 0.9);
     for (const b of BOCEK) delik(b.bx || b.x, b.by || b.y, 9, 0.5 * b.p || 0);
     g.drawImage(KC, 0, 0, WW, H);
     // 2) sürüklenen sis
@@ -99,12 +100,13 @@
       const p = 0.5 + 0.5 * Math.sin(k.f * 3);
       g.fillStyle = `rgba(255,${120 + 60 * p | 0},60,${0.35 + 0.4 * p})`; g.fillRect(k.x, k.y, 1, 1);
     }
-    g.restore();
+    g.restore(); g.restore();
   }
   // ---- lunapark canlılığı: atlıkarınca ışıkları, balonlar, ışıldaklar, havai fişek, konfeti ----
-  const BALON = [], FISEK = [], KONF = Array.from({ length: 26 }, () => ({ x: Math.random() * (window.YATAY ? 654 : 384), y: Math.random() * 640, f: Math.random() * 99, c: ['#ff3d5a', '#ffd23a', '#3ad8ff', '#7aff6a', '#d06aff'][Math.random() * 5 | 0] }));
+  const BALON = [], FISEK = [], KONF = Array.from({ length: 26 }, () => ({ x: Math.random() * (window.YATAY ? 1280 : 384), y: Math.random() * 640, f: Math.random() * 99, c: ['#ff3d5a', '#ffd23a', '#3ad8ff', '#7aff6a', '#d06aff'][Math.random() * 5 | 0] }));
   let canliOnce = 0;
   function lunaCanli(g, t) {
+    const EK = window.EK_HD || 0; g.save(); g.translate(-EK, 0);
     const H = window.HH_HD || 654, WW = window.HW_HD || 384, dt = Math.min(0.05, (t - canliOnce) / 1000 || 0.016); canliOnce = t;
     g.save();
     // ışıldaklar: kapıdan gökyüzüne iki hüzme
@@ -151,7 +153,7 @@
     // konfeti
     for (const k of KONF) { k.f += dt; k.y += 12 * dt; k.x += Math.sin(k.f * 2) * 10 * dt; if (k.y > H + 4) { k.y = -4; k.x = Math.random() * WW; }
       g.save(); g.translate(k.x, k.y); g.rotate(k.f * 3); g.fillStyle = k.c; g.globalAlpha = 0.75; g.fillRect(-1.5, -0.8, 3, 1.6 * Math.abs(Math.sin(k.f * 4)) + 0.4); g.restore(); }
-    g.restore();
+    g.restore(); g.restore();
   }
   // her karede zeminin üstüne ışık efektleri
   window.hdEfekt = function (g, t, o) {
