@@ -6,7 +6,8 @@ var OLCEK = 1;
   const tuval = $('tuval'), g = tuval.getContext('2d');
   const carkT = $('cark'), cg = carkT.getContext('2d');
   const IMG = window.HD ? 'img/hd/' : 'img/';   // HD: kule, yetenek ve büyü simgelerinin ince pikselli sürümleri
-  const OL = window.HD ? 2 : 1, HW = window.YATAY ? 680 : 384, HH = window.YATAY ? 384 : (window.HD ? 654 : 594), EK = window.YATAY ? 300 : 0, TW = HW + 2 * EK; window.HW_HD = TW; window.HH_HD = HH; window.EK_HD = EK;   // EK: yatay haritada oyun alanının iki yanındaki manzara (ekranı doldurur) const KAPI = () => CK.YOL[CK.YOL.length - 1];   // HD: bilgisayarda 2x tuval + altta büyük kale
+  const OL = window.HD ? 2 : 1, HW = window.YATAY ? 680 : 384, HH = window.YATAY ? 384 : (window.HD ? 654 : 594), EK = window.YATAY ? 300 : 0, TW = HW + 2 * EK; window.HW_HD = TW; window.HH_HD = HH; window.EK_HD = EK;   // EK: yatay haritada oyun alanının iki yanındaki manzara (ekranı doldurur)
+  const KAPI = () => CK.YOL[CK.YOL.length - 1];   // yolun sonu: kale kapısı (büyü okları buradan çıkar)   // HD: bilgisayarda 2x tuval + altta büyük kale
   if (window.HD) { const tv = document.getElementById('tuval'); tv.width = TW * OL; tv.height = HH * OL; carkT.width = carkT.height = 960; }
   g.imageSmoothingEnabled = false;
   if (window.HD) {   // bilgisayar: yetenek/başlat alanı çarktan ayrı bir ızgara hücresi; yerleşim A (yan sütun) ya da B (alt çubuk)
@@ -39,7 +40,7 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 41;
+  const SURUM = 42;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].filter(a => !(window.YATAY && window.HD && ['zemin', 'toprak', 'kapi', 'sur'].includes(a))).forEach(a => yukle(a, `img/${a}.png`));
