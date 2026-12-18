@@ -1,7 +1,7 @@
 // Wheel Towers — PİKSEL MODU (bilgisayar/HD): oyunun A'dan Z'ye piksel görünmesi.
 // Tuvaller her karede ~BLOK css piksellik ızgaraya indirilir; arayüz resimleri ekrandaki boyutuna göre pikselleştirilir.
 (function () {
-  const kapali = /[?&]piksel=0/.test(location.search) || localStorage.getItem('ck_piksel') === '0';
+  const kapali = !(/[?&]piksel=1/.test(location.search) || localStorage.getItem('ck_piksel') === '1');
   if (kapali) return;
   const acik = () => !!window.HD;
   const sinif = () => { if (acik()) document.documentElement.classList.add('piksel'); };
