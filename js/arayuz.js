@@ -39,7 +39,7 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 37;
+  const SURUM = 38;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].forEach(a => yukle(a, `img/${a}.png`));
@@ -1111,11 +1111,12 @@ var OLCEK = 1;
       const AL = ALAN_YET(), yarim = Math.ceil(AL.length / 2);
       AL.forEach((ad, j) => {
         if (j === 0) h += `<div class="sayfa"><div class="kitapBaslik">Büyü Kitabı</div><div class="sayfaIc">`;
-        if (j === yarim) h += `</div></div><div class="sayfa"><div class="kitapBaslik alt">${kitapSec ? CK.YETENEK[kitapSec].ad + ' → bir yuvaya tıkla' : 'büyüyü seç ya da yuvaya sürükle'}</div><div class="sayfaIc">`;
+        if (j === yarim) h += `</div></div><div class="sayfa"><div class="kitapBaslik">Alan Büyüleri</div><div class="sayfaIc">`;
         const Y = CK.YETENEK[ad], ac = CK.yetenekAcik(o, ad), yer = bar.indexOf(ad);
         h += `<button class="kitapYet${kitapSec === ad ? ' sec' : ''}${ac ? '' : ' kilitli'}" draggable="true" data-kitap="${ad}" title="${Y.ad} (${Y.guc} güç): ${Y.acik}"><img src="${IMG}y_${ad}.png?v=${SURUM}" alt="" draggable="false"><b>${Y.ad}</b><small>${ac ? Y.guc + ' güç' : Y.acilis + '. dalga'}${yer >= 0 ? ' · [' + (yer + 1) + ']' : ''}</small></button>`;
       });
-      h += '</div></div></div></div>';
+      h += '</div></div></div>';
+      h += `<div class="kitapIpucu${kitapSec ? ' sec' : ''}">${kitapSec ? '<b>' + CK.YETENEK[kitapSec].ad + '</b> seçildi → şimdi alttaki <b>1–5</b> yuvalarından birine tıkla' : 'Büyüye tıkla, sonra alttaki <b>1–5</b> yuvasından birine tıkla · ya da sürükleyip bırak'}</div></div>`;
     }
     let kap = el.querySelector('.yetIc');
     if (!kap) { el.innerHTML = '<div class="gucBar"><i></i><span></span></div><div class="yetIc"></div>'; kap = el.querySelector('.yetIc'); }
