@@ -39,7 +39,7 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 40;
+  const SURUM = 41;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].filter(a => !(window.YATAY && window.HD && ['zemin', 'toprak', 'kapi', 'sur'].includes(a))).forEach(a => yukle(a, `img/${a}.png`));
@@ -48,6 +48,9 @@ var OLCEK = 1;
   if (window.HD) { yukle('kale_on', 'img/hd/kale_on.png'); yukle('balista', 'img/hd/balista.png'); if (window.YATAY) yukle('zemin_yatay', 'img/hd/yatay_gece.jpg'); else { const z = yukle('zemin_hd', 'img/hd/zemin.png'); z.onload = () => window.hdIsikBul(z, 384, HH); } }
   ['ok', 'tas'].forEach(a => yukle('m_' + a, `img/mermi/${a}.png`));
   yukle('altin', 'img/ikon/altin.png'); yukle('bos', 'img/ikon/bos.png');
+  // büyü simgeleri ve kitap savaş başında ilk kez görünür: yükleme ekranında önceden indir (yavaş bağlantıda savaş ortasında gelip takılmasın)
+  [...Object.keys(CK.YETENEK), 'kilit'].forEach(ad => yukle('yi_' + ad, IMG + 'y_' + ad + '.png'));
+  if (window.HD) { const kt = new Image(); kt.src = 'img/hd/kitap.png'; RES.kitap_tus = kt; const kb = new Image(); kb.src = 'img/hd/kitap.png?v=2'; RES.kitap_arka = kb; }
   const ANIM = {};
   ['goblin', 'kurt', 'ork', 'trol', 'lich', 'ejder'].forEach(t => {
     fetch(`img/anim/${t}/bilgi.json`).then(r => r.json()).then(b => { ANIM[t] = { n: b.walk.n, ...b._, img: yukle('w_' + t, `img/anim/${t}/walk.png`) }; }).catch(() => {});
@@ -1451,7 +1454,22 @@ var OLCEK = 1;
   document.addEventListener('mousemove', ev => { if (!tt.className) return; const w = tt.offsetWidth, h = tt.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 16; if (x + w > innerWidth - 4) x = ev.clientX - w - 10; if (y + h > innerHeight - 4) y = ev.clientY - h - 10; tt.style.transform = `translate(${x}px,${y}px)`; });
   document.addEventListener('mouseout', ev => { if (!ev.relatedTarget || !ev.relatedTarget.closest || !ev.relatedTarget.closest('[data-tt]')) tt.className = ''; });
   // yükleme ekranı: görseller bitince açılır
-  { const yk = $('yukle'), t0 = performance.now(); const bak = () => { const l = Object.values(RES), n = l.filter(i => i.complete).length, q = l.length ? n / l.length : 1; yk.querySelector('i').style.width = Math.round(q * 100) + '%'; yk.querySelector('span').textContent = 'LUNAPARK HAZIRLANIYOR ' + Math.round(q * 100) + '%'; if (q >= 1 && performance.now() - t0 > 500) { yk.classList.add('bitti'); setTimeout(() => yk.remove(), 400); } else setTimeout(bak, 60); }; bak(); }
+  { const yk = $('yukle'), t0 = performance.now(); const bak = () => { const l = Object.values(RES), n = l.filter(i => i.complete).length, q = l.length ? n / l.length : 1; yk.querySelector('i').style.width = Math.round(q * 100) + '%'; yk.querySelector('span').textContent = 'LUNAPARK HAZIRLANIYOR ' + Math.round(q * 100) + '%'; if (q >= 1 && performance.now() - t0 > 500) { isit().then(() => { yk.classList.add('bitti'); setTimeout(() => yk.remove(), 400); }); } else setTimeout(bak, 60); }; bak(); }
+  // ısınma: tarayıcı resmi/süzgeci ilk çizildiği an çözüp ekran kartına yükler → savaş başında 100-200 ms takılma.
+  // yükleme ekranı kalkmadan hepsini bir kez görünmez çizerek bu işi önceden yaptır.
+  async function isit() {
+    try {
+      const l = Object.values(RES).filter(hazir);
+      await Promise.all(l.map(i => i.decode ? i.decode().catch(() => {}) : 0));
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.004;
+      l.forEach(i => { try { g.drawImage(i, 0, 0, 3, 3); } catch (e) { } });
+      const ornek = l.find(i => /d_goblin|kule_ok/.test(i.src)) || l[0];
+      if (ornek) ['brightness(3.2) saturate(0)', 'hue-rotate(160deg) saturate(1.6) brightness(1.15)', 'sepia(1) saturate(4) hue-rotate(-20deg)', ...Object.values(TFILTRE)].forEach(f => { g.filter = f; try { g.drawImage(ornek, 0, 0, 3, 3); } catch (e) { } });
+      g.filter = 'none'; g.globalCompositeOperation = 'lighter'; g.fillStyle = '#fff'; g.fillRect(0, 0, 2, 2);
+      g.restore();
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    } catch (e) { }
+  }
   yeniOyun();
   requestAnimationFrame(dongu);
   window.__ck = { o: () => o, ciz };
