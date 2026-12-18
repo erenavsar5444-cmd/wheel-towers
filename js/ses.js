@@ -101,17 +101,19 @@
   const ARALIK = { tik: 25, uzer: 40, ok: 45, alev: 90, buz: 90, top: 70, simsek: 60, olum: 40, altin: 50, kaya: 60, guc: 120, dusus: 120, afis: 300, kalp: 300 };
   // x: haritadaki konum (0–384) → stereo; perde her seferinde biraz oynar
   // gerçek enstrüman efektleri (img/ses/ef_*.mp3); yüklenmeyen efekt eski sentezle çalar
-  const EF = {}, EF_AD = ['durdu', 'bos', 'altin', 'jackpot', 'zincir', 'yetenek', 'meteor', 'kaya', 'dusus', 'gok', 'kur', 'dalga', 'boss', 'zafer', 'yenilgi', 'olum', 'kacis'];
-  const EF_SES = { olum: 0.55, kur: 0.7, altin: 0.75, durdu: 0.8, zincir: 0.75, kacis: 0.8 };
-  function efYukle() { EF_AD.forEach(ad => { const y = 'img/ses/ef_' + ad + '.mp3', d = window.__D && window.__D[y];
-    fetch(d || y + '?v=1').then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(buf => { EF[ad] = buf; }).catch(() => {}); }); }
+  // lunapark efektleri (img/ses/ef_*.mp3, araclar/ses_tasarim.py): tahta çark mandalı, balon, palyaço kornası, sirk düdüğü, kaliope...
+  // sık çalanların birkaç çeşidi var, her seferinde rastgele biri; yüklenmeyen efekt eski sentezle çalar
+  const EF = {}, EF_COK = { tik: 3, ok: 3, olum: 3, altin: 3, alev: 2, buz: 2, top: 2, simsek: 2 }, EF_AD = Object.keys(SES);
+  const EF_SES = { tik: 0.32, uzer: 0.22, tikla: 0.38, ok: 0.42, alev: 0.5, buz: 0.5, top: 0.6, simsek: 0.48, olum: 0.55, altin: 0.42, kalp: 0.8, kur: 0.7, durdu: 0.75, zincir: 0.7, bos: 0.7, kacis: 0.8, kaya: 0.7, guc: 0.5 };
+  function efYukle() { EF_AD.forEach(ad => { for (let i = 1; i <= (EF_COK[ad] || 1); i++) { const y = 'img/ses/ef_' + ad + (i > 1 ? '_' + i : '') + '.mp3', d = window.__D && window.__D[y];
+    fetch(d || y + '?v=2').then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(buf => { (EF[ad] = EF[ad] || []).push(buf); }).catch(() => {}); } }); }
   function cal(ad, x) {
     if (!acik || !SES[ad] || !hazirla()) return;
     const n = performance.now(); if (son[ad] && n - son[ad] < (ARALIK[ad] || 0)) return; son[ad] = n;
     try {
       if (x != null && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-0.75, Math.min(0.75, (x / 384) * 1.5 - 0.75)); p.connect(efS); cikis = p; } else cikis = efS;
-      perde = /^(tik|uzer|tikla|zafer|yenilgi|jackpot|zincir|dalga|kur|durdu)$/.test(ad) ? 1 : 0.93 + Math.random() * 0.14;
-      if (EF[ad]) { const k = ac.createBufferSource(), g = ac.createGain(); k.buffer = EF[ad]; k.playbackRate.value = perde; g.gain.value = EF_SES[ad] || 0.9; k.connect(g); g.connect(cikis); k.start(); }   // gerçek enstrüman örneği
+      perde = /^(zafer|yenilgi|jackpot|zincir|dalga|durdu|boss)$/.test(ad) ? 1 : 0.94 + Math.random() * 0.12;
+      if (EF[ad]) { const k = ac.createBufferSource(), g = ac.createGain(); k.buffer = EF[ad][Math.floor(Math.random() * EF[ad].length)]; k.playbackRate.value = perde; g.gain.value = EF_SES[ad] || 0.9; k.connect(g); g.connect(cikis); k.start(); }   // gerçek enstrüman örneği
       else SES[ad]();
     } catch (e) { /* ses hatası oyunu durdurmasın */ }
     cikis = efS; perde = 1;
