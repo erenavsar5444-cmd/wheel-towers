@@ -95,7 +95,13 @@
   const sonsuzMu = w => w > SON_DALGA;
   const bossTur = w => BOSS[w] || (sonsuzMu(w) && w % 5 === 0 ? SONSUZ.bossDon[(w / 5 - 5) % SONSUZ.bossDon.length] : null);
   // dalganın zorluğu: say = düşman sayısı çarpanı, hp = normal düşman canı çarpanı, boss = boss canı çarpanı
-  function dalgaKat(w) {
+  // yatay haritada yol kıvrımları kulelere çok yakın (bir kule 2-3 yol parçasına birden vurur) → canavarlar daha dayanıklı (bot simiyle ayarlandı)
+  // zorluk seviyesi (o.zorluk): [başlangıç çarpanı, dalga başına artış]. İyi bot 20. dalgaya: kolay ~%72, normal ~%48, zor ~%18 (sim, 50 oyun)
+  const ZORLUK = { kolay: [1.15, 0.01], normal: [1.3, 0.02], zor: [1.5, 0.03] };
+  const yatayK = (w, o) => { if (!YATAY) return 1; const z = ZORLUK[(o && o.zorluk) || _env.CK_ZOR || 'normal'] || ZORLUK.normal;
+    const a = _env.CK_YZ0 ? [+_env.CK_YZ0, +(_env.CK_YZW || 0)] : z; return a[0] + a[1] * (Math.min(w, SON_DALGA) - 1); };
+  function dalgaKat(w, o) { const d = dalgaKat0(w), k = yatayK(w, o); d.hp *= k; d.boss *= k; return d; }
+  function dalgaKat0(w) {
     if (!sonsuzMu(w)) { const k = dk(w); return { say: Math.sqrt(k), hp: Math.sqrt(k), boss: k, hiz: 1, zirh: 0 }; }
     const n = w - SON_DALGA, k = SONSUZ.k0 * Math.pow(SONSUZ.kArt, n), say = Math.min(Math.sqrt(k), SONSUZ.sayMax);
     return { say, hp: k / say, boss: SONSUZ.boss0 * Math.pow(SONSUZ.kArt, n), hiz: Math.min(SONSUZ.hizMax, 1 + SONSUZ.hiz * n), zirh: Math.floor(n / SONSUZ.zirh) };
@@ -227,7 +233,7 @@
   function dalgaListe(o) {
     const w = o.dalga, r = rngYap(o.tohum * 31 + w * 977);
     const B = bossTur(w), bs = sonsuzMu(w) ? 1 + Math.floor((w - SON_DALGA) / 20) : 1;   // 40+. dalgadan sonra boss sayısı artar
-    let butce = (AYAR.butce0 + AYAR.butceW * (w - 1)) * dalgaKat(w).say;   // zorluğun yarısı sayıya, yarısı cana
+    let butce = (AYAR.butce0 + AYAR.butceW * (w - 1)) * dalgaKat(w, o).say;   // zorluğun yarısı sayıya, yarısı cana
     const turler = ['goblin']; if (w >= 3) turler.push('kurt'); if (w >= 4) turler.push('ork');
     const l = [];
     if (B) butce *= 0.55;
@@ -250,7 +256,7 @@
     const st = {
       // dalga belli bir sürede gelir: büyük dalga = sıkışık kalabalık (yoğunluk artar, sadece uzamaz)
       t: 0, sira: liste.map((tur, i) => ({ tur, zaman: i * Math.max(0.16, Math.min(1.1, (AYAR.sure0 + AYAR.sureW * o.dalga) / liste.length)) })),
-      dusman: [], hpK, kat: dalgaKat(o.dalga), direnc: dalgaDirenc(o), olen: 0, kacan: 0, canKaybi: 0, altin: 0, bitti: false,
+      dusman: [], hpK, kat: dalgaKat(o.dalga, o), direnc: dalgaDirenc(o), olen: 0, kacan: 0, canKaybi: 0, altin: 0, bitti: false,
       // çark durumu: aci = tur cinsinden [0,1); 'don' dönüyor, 'fren' duruyor, 'bekle' sonuç gösteriliyor
       cark: { aci: o.carkAci != null ? o.carkAci : o.rng(), durum: 'hazir', sure: 0, hedef: 0, bas: 0, t: 0, sureTop: 1, sonuc: null },
       olaylar: [],   // ekran için: atış, ölüm, kaçış
@@ -618,7 +624,7 @@
   function dukkanBitir(o) { if (o.faz !== 'dukkan') return false; o.faz = 'hazir'; o.st = null; return true; }
 
   const API = {
-    rngYap, yeniOyun, dalgaListe, dalgaKat, dalgaDirenc, bossTur, sonsuzMu, sonsuzaDevam, SONSUZ, dalgaBasla, adim, cevir, cevirTahmin, gucMesafe, yetenekKullan, yetenekAcik, yolaEnYakin, YETENEK, GUC_MAX, aciDilim, zincirBoyu, emanetSec, actSec, ACT_ODUL, AO, actNo, menzilK, ustaK, buyuK, dilimMax, kaleOnar, onarFiyati,
+    rngYap, yeniOyun, dalgaListe, dalgaKat, ZORLUK, dalgaDirenc, bossTur, sonsuzMu, sonsuzaDevam, SONSUZ, dalgaBasla, adim, cevir, cevirTahmin, gucMesafe, yetenekKullan, yetenekAcik, yolaEnYakin, YETENEK, GUC_MAX, aciDilim, zincirBoyu, emanetSec, actSec, ACT_ODUL, AO, actNo, menzilK, ustaK, buyuK, dilimMax, kaleOnar, onarFiyati,
     dilimAl, dilimDegistir, dilimSil, dukkanYenile, kuleKur, kuleYukselt, kuleSat, dukkanBitir, kurFiyati, yukseltFiyati, silFiyati, satFiyati,
     yolNokta, YOL, YOL_HAM, YOL_TOP, YUVA, KULE, KULE_SEV, HK, KULE_FIYAT, DILIM, DILIM_FIYAT, DILIM_MAX, DUSMAN, BOSS, SON_DALGA, AYAR, EMANET, menzilde,
   };

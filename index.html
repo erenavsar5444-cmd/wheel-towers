@@ -526,6 +526,12 @@
   @keyframes hmGel { from { opacity:0; transform:translate(-30px,-50%); } }
   .hmLogo { width:420px; max-height:34vh; object-fit:contain; filter:drop-shadow(0 0 26px #ff3a2a55) drop-shadow(0 8px 10px #000); margin-left:-14px; }
   .hmAlt { color:#d9c39a; letter-spacing:.2em; font-size:12px; white-space:nowrap; margin:4px 0 22px 4px; text-shadow:0 2px 4px #000; opacity:.9; }
+  .zorUst { display:none; }
+  html.hd.yatay .zorUst { display:inline-flex; align-items:center; margin-left:14px; }
+  html.hd.yatay #uZor { font-size:15px; letter-spacing:.14em; padding:3px 10px; border-radius:6px; border:1px solid #ffffff33; background:#00000055; }
+  html.hd.yatay #uZor.z_kolay { color:#8fe07a; } html.hd.yatay #uZor.z_normal { color:#f2c14e; } html.hd.yatay #uZor.z_zor { color:#ff6a5a; border-color:#ff6a5a88; }
+  html.hd .hmZorB { font-size:15px; letter-spacing:.3em; color:#ffd27a; margin:0 0 4px 6px; text-shadow:0 2px 6px #000; }
+  html.hd .hmTus.hmGeri span { font-size:16px; opacity:.85; }
   .hmTuslar { display:flex; flex-direction:column; gap:8px; width:340px; }
   html.hd .hmTus { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; padding:10px 22px 10px 26px !important; text-align:left; background:linear-gradient(90deg,#1c0b10e6,#1c0b1066 80%,transparent) !important; border:0 !important; border-left:2px solid #c9a24a88 !important; border-radius:0 !important; box-shadow:none !important; color:#f1e6d2; transition:transform .18s, background .18s, border-color .18s, padding .18s; }
   html.hd .hmTus span { font-size:21px; letter-spacing:.16em; text-shadow:0 2px 6px #000; }
@@ -868,7 +874,7 @@
     <div class="kutu" id="ust">
       <span>DALGA <b id="uDalga">1</b><span id="uDalgaSon">/20</span></span>
       <span class="can"><i class="kalp"></i> <b id="uCan">10</b></span>
-      <span class="hak" title="Hak: ölünce bir dalga geri dönersin, 3. ölümde baştan">HAK <b id="uHak">♥♥♥</b></span>
+      <span class="hak" title="Hak: ölünce bir dalga geri dönersin, 3. ölümde baştan">HAK <b id="uHak">♥♥♥</b></span><span class="zorUst" title="Zorluk seviyesi"><b id="uZor"></b></span>
       <span class="altinS"><img src="img/ikon/altin.png" alt=""> <b id="uAltin">0</b></span>
       <span class="ipucu">EN İYİ <span id="uEnIyi">-</span></span>
       <button id="bSes" title="Sesler">SES</button><button id="bMuzik" title="Müzik">♪</button>
@@ -890,12 +896,12 @@
 <script>/* yükleme ekranı: her açılışta bir ipucu */ (function(){ const L=['Çarkı çevir, gelen makineleri yuvalara kur.','Kuleler yuvaya bir kez kurulur — yeni oyuna kadar yerinden oynamaz, yeri iyi seç.','Büyü kitabını <b>B</b> ile aç, büyüleri 1–5 yuvalarına diz.','Boss dalgalarından önce gücünü biriktir: meteor tek başına bir sürüyü siler.','Yavaşlatan buz makinesi, ateşle birlikte en güçlü ikilidir.','Canavarlar dev palyaçonun ağzından çıkar — ilk virajı iyi koru.']; const e=document.querySelector('#yukle .yIpucu'); if(e) e.innerHTML='<b>İPUCU</b> · '+L[Math.floor(Math.random()*L.length)]; })();</script>
 <script src="js/ses.js?v=26"></script>
 <script>/* bilgisayar/tablet: harita yatay (yol soldan sağa), harita üstte */ window.YATAY = (((innerWidth >= 900 && innerHeight >= 560) || Math.min(screen.width, screen.height) >= 600) && !/[?&]hd=0/.test(location.search) || /[?&]hd=1/.test(location.search)) && !/[?&]yatay=0/.test(location.search); if (window.YATAY) document.documentElement.classList.add('yatay');</script>
-<script src="js/cekirdek.js?v=34"></script>
+<script src="js/cekirdek.js?v=35"></script>
 <script src="js/piksel.js?v=6"></script>
 <script src="js/hd.js?v=18"></script>
 <script src="js/yetenek_efekt.js?v=4"></script>
 <script src="js/carkcanli.js?v=3"></script>
-<script src="js/arayuz.js?v=134"></script>
+<script src="js/arayuz.js?v=135"></script>
 <script>/* eski önbellek temizliği (bir kez): eski sürüm dar haritayı/eski kodu vermesin; sonra yeni hızlı önbellek kurulur */
 (async function () {
   if (!('serviceWorker' in navigator) || !isSecureContext) return;

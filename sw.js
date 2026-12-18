@@ -1,5 +1,5 @@
 // Wheel Towers çevrimdışı: sayfa ve kod önce ağdan (2.5 sn içinde gelmezse önbellekten); resim/ses birebir adresle önbellekten, yoksa ağdan
-const AD = 'wt-mxsw9sv5', RESIM = 'wt-resim';   // resim/ses önbelleği sürümler arası kalır (adresler ?v= ile birebir, bayat kalmaz)
+const AD = 'wt-mxsy1q0b', RESIM = 'wt-resim';   // resim/ses önbelleği sürümler arası kalır (adresler ?v= ile birebir, bayat kalmaz)
 const DOSYA = ["./","index.html","manifest.json","js/arayuz.js","js/carkcanli.js","js/cekirdek.js","js/hd.js","js/piksel.js","js/ses.js","js/yetenek_efekt.js"];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(AD).then(c => Promise.all(DOSYA.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => {}))))); });
 // yeni sürüm devreye girince eski kod önbelleklerini sil (resim önbelleği kalır)

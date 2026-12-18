@@ -40,7 +40,7 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 44;
+  const SURUM = 45;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].filter(a => !(window.YATAY && window.HD && ['zemin', 'toprak', 'kapi', 'sur'].includes(a))).forEach(a => yukle(a, `img/${a}.png`));
@@ -225,6 +225,7 @@ var OLCEK = 1;
   const ekE = n => n % 10 ? { 1: 'e', 2: 'ye', 3: 'e', 4: 'e', 5: 'e', 6: 'ya', 7: 'ye', 8: 'e', 9: 'a' }[n % 10] : ({ 10: 'a', 20: 'ye', 30: 'a', 40: 'a', 50: 'ye', 60: 'a', 70: 'e', 80: 'e', 90: 'a' }[n % 100] || 'e');
   const ekDe = n => n % 10 ? { 1: 'de', 2: 'de', 3: 'te', 4: 'te', 5: 'te', 6: 'da', 7: 'de', 8: 'de', 9: 'da' }[n % 10] : ({ 10: 'da', 20: 'de', 30: 'da', 40: 'ta', 50: 'de', 60: 'ta', 70: 'te', 80: 'de', 90: 'da' }[n % 100] || 'de');
   const HAK = 3; let olum = 0, kayitlar = {};
+  const ZORAD = { kolay: 'KOLAY', normal: 'NORMAL', zor: 'ZOR' };
   function kayitAl() { const k = Object.assign({}, o, { rng: null, st: null, sonuc: null }); kayitlar[o.dalga] = JSON.stringify(k); }
   function geriDon() {
     const w = o.dalga, hedef = kayitlar[w - 1] ? w - 1 : w; if (!kayitlar[hedef]) return yeniOyun();
@@ -1071,6 +1072,7 @@ var OLCEK = 1;
   function ustCiz() {
     $('uDalga').textContent = o.dalga; $('uDalgaSon').textContent = '/' + CK.actNo(o.dalga) * 10; $('uCan').textContent = o.can; altinGoster();
     $('uEnIyi').textContent = enIyiYazi('Dalga ') || '-';
+    if ($('uZor')) { const z = (o && o.zorluk) || 'normal'; $('uZor').textContent = ZORAD[z]; $('uZor').className = 'z_' + z; }
     $('uHak').textContent = '♥'.repeat(Math.max(0, HAK - olum)) + '♡'.repeat(Math.min(HAK, olum));
   }
   let sonTus = '';
@@ -1332,7 +1334,17 @@ var OLCEK = 1;
       <div class="hmKart"><div class="hmKartB">EN İYİ KOŞU</div><div class="hmKartD">${enIyi ? enIyiYazi('DALGA ') : '—'}</div><div class="hmKartA">${enIyi ? (enIyi >= 20 ? 'Sonsuz mod açık' : '20. dalgayı geç, Sonsuz modu aç') : 'İlk koşun seni bekliyor'}</div></div>
       <div class="hmAltBar"><button id="hmSes" title="Sesler">${window.SES && SES.acik ? '🔊' : '🔈'} SES</button><button id="hmMuz" title="Müzik">♪ ${window.SES && SES.muzikAcik ? 'AÇIK' : 'KAPALI'}</button>${tamDestek ? '<button id="hmTam" title="Tam ekran">⛶ TAM EKRAN</button>' : ''}${kurulu() ? '' : '<button id="hmKur" class="hmKurTus" title="Uygulama olarak kur: adres çubuğu olmadan tam ekran açılır">📲 KUR</button>'}<span>v1.0 · ${window.HD ? "HD" : "MOBİL"} · ${innerWidth}×${innerHeight}</span></div>`;
     const tikla = () => ses('kur');
-    $('bOyna').onclick = () => { tikla(); gecis(() => { baslikAcik = false; ciz(); }); };
+    $('bOyna').onclick = () => { tikla();   // önce zorluk seçimi
+      const nav = el.querySelector('.hmTuslar'); el.dataset.hdMenu = '';
+      nav.innerHTML = `<div class="hmZorB">ZORLUK SEÇ</div>
+        <button class="hmTus hmZor" data-z="kolay"><span>KOLAY</span><small>Rahat oyna, lunaparkı tanı</small></button>
+        <button class="hmTus hmZor hmAna" data-z="normal"><span>NORMAL</span><small>Önerilen: her dalga bir sınav</small></button>
+        <button class="hmTus hmZor" data-z="zor"><span>ZOR</span><small>Canavarlar çok daha dayanıklı</small></button>
+        <button class="hmTus hmGeri"><span>‹ GERİ</span></button>`;
+      nav.querySelectorAll('.hmZor').forEach(b => b.onclick = () => { tikla(); const z = b.dataset.z; localStorage.setItem('ck_zorluk', z);
+        yeniOyun(); o.zorluk = z; gecis(() => { baslikAcik = false; ciz(); afis(ZORAD[z], 'ZORLUK', z === 'zor' ? '#ff6a5a' : z === 'kolay' ? '#7cc35a' : '#f2c14e', 1600); }); });
+      nav.querySelector('.hmGeri').onclick = () => { tikla(); el.dataset.hdMenu = ''; hdMenuCiz(el); };
+      const son = nav.querySelector(`[data-z="${localStorage.getItem('ck_zorluk') || 'normal'}"]`); if (son) son.focus(); };
     $('bNasil').onclick = () => { baslikAcik = false; ogretici = true; ciz(); };
     if ($('bDevamK')) $('bDevamK').onclick = () => { tikla(); kayitYukle(kayitListe()[0]); };
     if ($('bKayitlar')) $('bKayitlar').onclick = () => { kayitEkran = true; ciz(); };
