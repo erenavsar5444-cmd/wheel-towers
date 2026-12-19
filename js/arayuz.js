@@ -40,7 +40,7 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 58;
+  const SURUM = 59;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].filter(a => !(window.YATAY && window.HD && ['zemin', 'toprak', 'kapi', 'sur'].includes(a))).forEach(a => yukle(a, `img/${a}.png`));
@@ -1365,7 +1365,7 @@ var OLCEK = 1;
     c.restore(); return true;
   }
   // sahnede dönen 3B atlı karınca (Blender: 8 at, 1 döngü = bir at aralığı dönüş = 2 vuruş)
-  const ATLI = {"fw": 370, "fh": 329, "sut": 6, "n": 24, "ax": 185.0, "ay": 325.6, "boy": 321.5}, ATLI_YER = [1505, 912], ATLI_BOY = 540;
+  const ATLI = {"fw": 370, "fh": 329, "sut": 6, "n": 24, "ax": 185.0, "ay": 325.6, "boy": 321.5}, ATLI_YER = [1488, 912], ATLI_BOY = 425;   // sahne açıklığının ortası, taban sahne zemininde
   function sahneTuval(cv) {
     const dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
@@ -1373,10 +1373,16 @@ var OLCEK = 1;
   }
   function atliCiz(cv) {
     const im = RES.atli; if (!cv || !ATLI || !hazir(im)) return; const { c, k, ox, oy } = sahneTuval(cv), M = ATLI;
-    const b = window.SES && SES.vurus ? SES.vurus('savas') : performance.now() / 400, i = M.n - 1 - Math.floor(((b % 2) / 2) * M.n) % M.n;   // ters oynat: atlar başları önde ilerlesin
+    // 1 at aralığı = 4 vuruş (sakin dönüş). Kareler ters oynatılıp yatay aynalanır: yukarıdan bakınca saat yönünün tersine döner,
+    // öndeki atlar başları önde sağa ilerler (gerçek atlı karınca gibi). Ara kareler yumuşak geçişle karışır, döngü başı sıçramaz.
+    const b = window.SES && SES.vurus ? SES.vurus('savas') : performance.now() / 400, p = (M.n - ((((b % 4) + 4) % 4) / 4) * M.n) % M.n;
+    const i0 = Math.floor(p) % M.n, i1 = (i0 + 1) % M.n, fr = p - Math.floor(p);
     const sc = ATLI_BOY * k / M.boy, x = ox + ATLI_YER[0] * k, y = oy + ATLI_YER[1] * k;
-    c.fillStyle = 'rgba(0,0,0,0.38)'; c.beginPath(); c.ellipse(x, y - M.boy * sc * 0.07, M.boy * sc * 0.54, M.boy * sc * 0.1, 0, 0, 7); c.fill();
-    c.drawImage(im, (i % M.sut) * M.fw, Math.floor(i / M.sut) * M.fh, M.fw, M.fh, x - M.ax * sc, y - M.ay * sc, M.fw * sc, M.fh * sc);
+    c.fillStyle = 'rgba(0,0,0,0.42)'; c.beginPath(); c.ellipse(x, y - M.boy * sc * 0.06, M.boy * sc * 0.56, M.boy * sc * 0.1, 0, 0, 7); c.fill();
+    c.save(); c.translate(x, y); c.scale(-sc, sc);
+    const kare = (i, a) => { c.globalAlpha = a; c.drawImage(im, (i % M.sut) * M.fw, Math.floor(i / M.sut) * M.fh, M.fw, M.fh, -M.ax, -M.ay, M.fw, M.fh); };
+    kare(i0, 1); if (fr > 0.02) kare(i1, fr);
+    c.restore();
   }
   function palyacoCiz(cv) {
     if (!cv) return; const P = ['govde', 'kafa', 'kolSol', 'kolSag'].map(p => RES['pal_' + p]); if (!hazir(RES.pal3d) && !P.every(hazir)) return;
