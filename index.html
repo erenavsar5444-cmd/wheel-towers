@@ -923,6 +923,7 @@
 <div id="ortu"></div>
 <div id="dondur"><div class="tel"></div><b>Telefonu yatay çevir</b><button id="bDikey">Dikey devam et</button></div><div id="tt"></div><div id="gecis"></div>
 <div id="yukle"><img class="yLogoImg" src="img/hd/logo.png?v=35" alt="Wheel Towers"><div class="yBar"><i></i></div><span>LUNAPARK HAZIRLANIYOR</span><small class="yIpucu"></small></div>
+<script src="js/dil.js?v=1"></script>
 <script>/* yükleme ekranı: her açılışta bir ipucu */ (function(){ const L=['Çarkı çevir, gelen makineleri yuvalara kur.','Kuleler yuvaya bir kez kurulur — yeni oyuna kadar yerinden oynamaz, yeri iyi seç.','Büyü kitabını <b>B</b> ile aç, büyüleri 1–5 yuvalarına diz.','Boss dalgalarından önce gücünü biriktir: meteor tek başına bir sürüyü siler.','Yavaşlatan buz makinesi, ateşle birlikte en güçlü ikilidir.','Canavarlar dev palyaçonun ağzından çıkar — ilk virajı iyi koru.']; const e=document.querySelector('#yukle .yIpucu'); if(e) e.innerHTML='<b>İPUCU</b> · '+L[Math.floor(Math.random()*L.length)]; })();</script>
 <script src="js/ses.js?v=29"></script>
 <script>/* bilgisayar/tablet: harita yatay (yol soldan sağa), harita üstte */ window.YATAY = (((innerWidth >= 900 && innerHeight >= 560) || Math.min(screen.width, screen.height) >= 600) && !/[?&]hd=0/.test(location.search) || /[?&]hd=1/.test(location.search)) && !/[?&]yatay=0/.test(location.search); if (window.YATAY) document.documentElement.classList.add('yatay');</script>
@@ -932,7 +933,7 @@
 <script src="js/vfx_hd.js?v=4"></script>
 <script src="js/yetenek_efekt.js?v=5"></script>
 <script src="js/carkcanli.js?v=3"></script>
-<script src="js/arayuz.js?v=156"></script>
+<script src="js/arayuz.js?v=157"></script>
 <script>/* eski önbellek temizliği (bir kez): eski sürüm dar haritayı/eski kodu vermesin; sonra yeni hızlı önbellek kurulur */
 (async function () {
   if (!('serviceWorker' in navigator) || !isSecureContext) return;
