@@ -40,14 +40,13 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 59;
+  const SURUM = 60;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].filter(a => !(window.YATAY && window.HD && ['zemin', 'toprak', 'kapi', 'sur'].includes(a))).forEach(a => yukle(a, `img/${a}.png`));
   if (window.HD) { yukle('cark_jant', 'img/hd/cark_jant.png'); yukle('cark_gobek', 'img/hd/cark_gobek.png'); yukle('cark_kabin', 'img/hd/cark_kabin.png'); yukle('cark_doku', 'img/hd/cark_doku.jpg'); yukle('cark_bant', 'img/hd/cark_bant.png'); yukle('cark_sabit', 'img/hd/cark_sabit.png'); yukle('zumrut', 'img/hd/zumrut.png'); }
   if (window.HD) ['kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi'].forEach(a => yukle(a, 'img/hd/' + a + '.png'));
   if (window.HD) ['govde', 'kafa', 'kolSol', 'kolSag'].forEach(p => yukle('pal_' + p, 'img/hd/menu/palyaco_' + p + '.png'));
-  if (window.HD) { yukle('pal3d', 'img/hd/menu/palyaco3d.webp'); yukle('atli', 'img/hd/menu/atli.webp'); }
   if (window.HD) { yukle('kale_on', 'img/hd/kale_on.png'); yukle('balista', 'img/hd/balista.png'); if (window.YATAY) yukle('zemin_yatay', 'img/hd/yatay_gece.jpg'); else { const z = yukle('zemin_hd', 'img/hd/zemin.png'); z.onload = () => window.hdIsikBul(z, 384, HH); } }
   ['ok', 'tas'].forEach(a => yukle('m_' + a, `img/mermi/${a}.png`));
   yukle('altin', 'img/ikon/altin.png'); yukle('bos', 'img/ikon/bos.png');
@@ -1349,8 +1348,29 @@ var OLCEK = 1;
   const MENU_ARKA = [2048, 1152], PAL_YER = [868, 996], PAL_BOY = 330;   // arka plan resmindeki sahne zemini ve palyaço boyu (resim pikseli)
   let palE = 0.5;
   // 3B palyaço: Blender'da iskeletle dans ettirilmiş 48 kare (a: dans, b: kollar havada); 1 dans döngüsü = 2 vuruş
+  // menü videoları (bilgisayar): saydam VP9 video, yüksek çözünürlük; tarayıcı kendisi akıcı oynatır. Video açılamazsa eski kare sayfaları kullanılır.
+  function menuVideo(yol, yedek) { const v = document.createElement('video'); v.onerror = () => yukle(yedek[0], yedek[1]); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('muted', ''); const d = window.__D && window.__D[yol]; if (d) v.src = d;   // paket: gömülü veri
+    else fetch(yol + '?v=' + SURUM).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { v.src = URL.createObjectURL(b); }).catch(() => v.onerror());   // tamamı inince oynar: akış sırasında takılmaz
+    return v; }
+  const MVID = window.HD ? { pal: menuVideo('img/hd/menu/palyaco_v.webm', ['pal3d', 'img/hd/menu/palyaco3d.webp']), atli: menuVideo('img/hd/menu/atli_v.webm', ['atli', 'img/hd/menu/atli.webp']) } : {};
+  window.__MVID = MVID;
+  const vHazir = v => { if (!v) return false; if (v.paused) v.play().catch(() => {}); return v.readyState >= 2 && v.videoWidth > 0; };
+  const menuVideoDur = () => { for (const k in MVID) MVID[k].pause(); };
+  // palyaço videosu: 16 vuruş (8 vuruş dans, 8 vuruş kollar havada, geçişler yumuşak), 30 kare/sn, müziğin vuruşuna kilitli
+  const PALV = {"fw": 334, "fh": 448, "ax": 157.0, "ay": 420.7, "boy": 424.0};
   const PAL3D = {"fw": 232, "fh": 311, "sut": 12, "n": 24, "ax": 109.0, "ay": 291.0, "boy": 292.4};
   function palyaco3d(c, fx, fy, boy, b, E) {
+    const pv = MVID.pal;
+    if (PALV && vHazir(pv)) {
+      const hd = (((b % 16) + 16) % 16) * 0.4, d = ((hd - pv.currentTime + 9.6) % 6.4) - 3.2;   // vuruşla videonun farkı (sn)
+      if (Math.abs(d) > 0.3) pv.currentTime = hd; else { const hz = 1 + Math.max(-0.06, Math.min(0.06, d * 0.6)); if (Math.abs(pv.playbackRate - hz) > 0.01) pv.playbackRate = hz; }
+      const sc = boy / PALV.boy, vur = Math.max(0, 1 - (b % 1) / 0.22) * E;
+      c.save(); c.globalCompositeOperation = 'lighter'; const gr = c.createRadialGradient(fx, fy - boy * 0.5, 0, fx, fy - boy * 0.5, boy);
+      gr.addColorStop(0, `rgba(255,220,150,${0.08 + palE * 0.16 + vur * 0.05})`); gr.addColorStop(1, 'rgba(255,180,90,0)'); c.fillStyle = gr; c.fillRect(fx - boy, fy - boy * 1.5, boy * 2, boy * 1.7); c.restore();
+      c.fillStyle = 'rgba(0,0,0,0.42)'; c.beginPath(); c.ellipse(fx, fy, boy * 0.3, boy * 0.05, 0, 0, 7); c.fill();
+      c.save(); c.translate(fx, fy); c.scale(sc * (1 + vur * 0.02), sc * (1 - vur * 0.015)); c.imageSmoothingQuality = 'high';
+      c.drawImage(pv, -PALV.ax, -PALV.ay, PALV.fw, PALV.fh); c.restore(); return true;
+    }
     const im = RES.pal3d; if (!PAL3D || !hazir(im)) return false;
     const M = PAL3D, bol = Math.floor(b / 8) % 4, ib = b % 8; let v = 0, ayna = 1, t = (b % 2) / 2;
     if (bol === 1) v = 1;
@@ -1365,6 +1385,7 @@ var OLCEK = 1;
     c.restore(); return true;
   }
   // sahnede dönen 3B atlı karınca (Blender: 8 at, 1 döngü = bir at aralığı dönüş = 2 vuruş)
+  const ATLIV = {"fw": 614, "fh": 544, "ax": 307.0, "ay": 540.4, "boy": 535.8};
   const ATLI = {"fw": 370, "fh": 329, "sut": 6, "n": 24, "ax": 185.0, "ay": 325.6, "boy": 321.5}, ATLI_YER = [1488, 912], ATLI_BOY = 425;   // sahne açıklığının ortası, taban sahne zemininde
   function sahneTuval(cv) {
     const dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
@@ -1372,6 +1393,12 @@ var OLCEK = 1;
     const k = Math.max(W / MENU_ARKA[0], H / MENU_ARKA[1]); return { c, k, ox: (W - MENU_ARKA[0] * k) * 0.6, oy: (H - MENU_ARKA[1] * k) * 0.5 };
   }
   function atliCiz(cv) {
+    const av = MVID.atli;
+    if (cv && ATLIV && vHazir(av)) {   // video: 1 at aralığı = 1.6 sn (4 vuruş), kareler önceden ters sırada; yatay aynalı çizilir
+      const { c, k, ox, oy } = sahneTuval(cv), M = ATLIV, sc = ATLI_BOY * k / M.boy, x = ox + ATLI_YER[0] * k, y = oy + ATLI_YER[1] * k;
+      c.fillStyle = 'rgba(0,0,0,0.42)'; c.beginPath(); c.ellipse(x, y - M.boy * sc * 0.06, M.boy * sc * 0.56, M.boy * sc * 0.1, 0, 0, 7); c.fill();
+      c.save(); c.translate(x, y); c.scale(-sc, sc); c.imageSmoothingQuality = 'high'; c.drawImage(av, -M.ax, -M.ay, M.fw, M.fh); c.restore(); return;
+    }
     const im = RES.atli; if (!cv || !ATLI || !hazir(im)) return; const { c, k, ox, oy } = sahneTuval(cv), M = ATLI;
     // 1 at aralığı = 4 vuruş (sakin dönüş). Kareler ters oynatılıp yatay aynalanır: yukarıdan bakınca saat yönünün tersine döner,
     // öndeki atlar başları önde sağa ilerler (gerçek atlı karınca gibi). Ara kareler yumuşak geçişle karışır, döngü başı sıçramaz.
@@ -1461,7 +1488,7 @@ var OLCEK = 1;
     el.onmousemove = e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; };
     cancelAnimationFrame(hdMenuAnim);
     const kare = () => {
-      if (!el.classList.contains('hdMenu') || !el.isConnected) return;
+      if (!el.classList.contains('hdMenu') || !el.isConnected) { menuVideoDur(); return; }
       const W = kv.clientWidth, H = kv.clientHeight; if (kv.width !== W || kv.height !== H) { kv.width = W; kv.height = H; }
       sx += (mx - sx) * 0.04; sy += (my - sy) * 0.04;
       sahne.style.setProperty('--px', sx.toFixed(4)); sahne.style.setProperty('--py', sy.toFixed(4));
