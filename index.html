@@ -554,7 +554,8 @@
   html.hd .hmAltBar button { background:#0c0608aa !important; border:1px solid #c9a24a55 !important; border-radius:4px; box-shadow:none !important; font-size:12px !important; padding:6px 12px !important; color:#d9c39a; letter-spacing:.12em; }
   html.hd .hmAltBar button:hover { border-color:#f5c451 !important; color:#fff1d6; }
   /* ---- render menü: dans eden palyaço, ampullü tabela tuşlar, altın yazılar ---- */
-  .hmPalyaco { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .hmPalyaco, .hmPalyaco2 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .hmArka.hmUst { background:none !important; pointer-events:none; }
   html.hd .hmTuslar { width:360px; gap:4px; }
   html.hd .hmTus { align-items:center !important; justify-content:center; min-height:82px; padding:23px 44px 9px !important; gap:0 !important; text-align:center; border:none !important; border-radius:0 !important;
     background:url(img/hd/menu/plaka.png?v=1) center/100% 100% no-repeat !important; box-shadow:none !important; filter:drop-shadow(0 6px 10px #000c) brightness(.92); transition:transform .18s, filter .18s; }
@@ -930,7 +931,7 @@
 <script src="js/vfx_hd.js?v=3"></script>
 <script src="js/yetenek_efekt.js?v=5"></script>
 <script src="js/carkcanli.js?v=3"></script>
-<script src="js/arayuz.js?v=146"></script>
+<script src="js/arayuz.js?v=147"></script>
 <script>/* eski önbellek temizliği (bir kez): eski sürüm dar haritayı/eski kodu vermesin; sonra yeni hızlı önbellek kurulur */
 (async function () {
   if (!('serviceWorker' in navigator) || !isSecureContext) return;

@@ -40,14 +40,14 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 56;
+  const SURUM = 57;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].filter(a => !(window.YATAY && window.HD && ['zemin', 'toprak', 'kapi', 'sur'].includes(a))).forEach(a => yukle(a, `img/${a}.png`));
   if (window.HD) { yukle('cark_jant', 'img/hd/cark_jant.png'); yukle('cark_gobek', 'img/hd/cark_gobek.png'); yukle('cark_kabin', 'img/hd/cark_kabin.png'); yukle('cark_doku', 'img/hd/cark_doku.jpg'); yukle('cark_bant', 'img/hd/cark_bant.png'); yukle('cark_sabit', 'img/hd/cark_sabit.png'); yukle('zumrut', 'img/hd/zumrut.png'); }
   if (window.HD) ['kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi'].forEach(a => yukle(a, 'img/hd/' + a + '.png'));
   if (window.HD) ['govde', 'kafa', 'kolSol', 'kolSag'].forEach(p => yukle('pal_' + p, 'img/hd/menu/palyaco_' + p + '.png'));
-  if (window.HD) yukle('pal3d', 'img/hd/menu/palyaco3d.webp');
+  if (window.HD) { yukle('pal3d', 'img/hd/menu/palyaco3d.webp'); yukle('atli', 'img/hd/menu/atli.webp'); }
   if (window.HD) { yukle('kale_on', 'img/hd/kale_on.png'); yukle('balista', 'img/hd/balista.png'); if (window.YATAY) yukle('zemin_yatay', 'img/hd/yatay_gece.jpg'); else { const z = yukle('zemin_hd', 'img/hd/zemin.png'); z.onload = () => window.hdIsikBul(z, 384, HH); } }
   ['ok', 'tas'].forEach(a => yukle('m_' + a, `img/mermi/${a}.png`));
   yukle('altin', 'img/ikon/altin.png'); yukle('bos', 'img/ikon/bos.png');
@@ -1346,10 +1346,10 @@ var OLCEK = 1;
   let hdMenuAnim = 0;
   function kurulu() { return matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true; }
   // ---- ana menü sahnesinde müziğe göre dans eden palyaço (kukla: gövde + kafa + iki kol) ----
-  const MENU_ARKA = [2048, 1152], PAL_YER = [1510, 884], PAL_BOY = 330;   // arka plan resmindeki sahne zemini ve palyaço boyu (resim pikseli)
+  const MENU_ARKA = [2048, 1152], PAL_YER = [868, 996], PAL_BOY = 330;   // arka plan resmindeki sahne zemini ve palyaço boyu (resim pikseli)
   let palE = 0.5;
   // 3B palyaço: Blender'da iskeletle dans ettirilmiş 72 kare (a: dans, b: kollar havada, c: dönüş); 1 dans döngüsü = 2 vuruş
-  const PAL3D = {"fw": 229, "fh": 317, "sut": 12, "n": 24, "ax": 107.0, "ay": 291.0, "boy": 292.4};
+  const PAL3D = {"fw": 274, "fh": 358, "sut": 12, "n": 24, "ax": 144.0, "ay": 322.0, "boy": 292.4};
   function palyaco3d(c, fx, fy, boy, b, E) {
     const im = RES.pal3d; if (!PAL3D || !hazir(im)) return false;
     const M = PAL3D, bol = Math.floor(b / 8) % 4, ib = b % 8; let v = 0, ayna = 1, t = (b % 2) / 2;
@@ -1363,6 +1363,20 @@ var OLCEK = 1;
     c.save(); c.translate(fx, fy); c.scale(ayna * sc * (1 + vur * 0.025), sc * (1 - vur * 0.02));
     c.drawImage(im, (k % M.sut) * M.fw, Math.floor(k / M.sut) * M.fh, M.fw, M.fh, -M.ax, -M.ay, M.fw, M.fh);
     c.restore(); return true;
+  }
+  // sahnede dönen 3B atlı karınca (Blender: 8 at, 1 döngü = bir at aralığı dönüş = 2 vuruş)
+  const ATLI = {"fw": 370, "fh": 329, "sut": 6, "n": 24, "ax": 185.0, "ay": 325.6, "boy": 321.5}, ATLI_YER = [1505, 912], ATLI_BOY = 540;
+  function sahneTuval(cv) {
+    const dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const k = Math.max(W / MENU_ARKA[0], H / MENU_ARKA[1]); return { c, k, ox: (W - MENU_ARKA[0] * k) * 0.6, oy: (H - MENU_ARKA[1] * k) * 0.5 };
+  }
+  function atliCiz(cv) {
+    const im = RES.atli; if (!cv || !ATLI || !hazir(im)) return; const { c, k, ox, oy } = sahneTuval(cv), M = ATLI;
+    const b = window.SES && SES.vurus ? SES.vurus('savas') : performance.now() / 400, i = Math.floor(((b % 2) / 2) * M.n) % M.n;
+    const sc = ATLI_BOY * k / M.boy, x = ox + ATLI_YER[0] * k, y = oy + ATLI_YER[1] * k;
+    c.fillStyle = 'rgba(0,0,0,0.38)'; c.beginPath(); c.ellipse(x, y - M.boy * sc * 0.07, M.boy * sc * 0.54, M.boy * sc * 0.1, 0, 0, 7); c.fill();
+    c.drawImage(im, (i % M.sut) * M.fw, Math.floor(i / M.sut) * M.fh, M.fw, M.fh, x - M.ax * sc, y - M.ay * sc, M.fw * sc, M.fh * sc);
   }
   function palyacoCiz(cv) {
     if (!cv) return; const P = ['govde', 'kafa', 'kolSol', 'kolSag'].map(p => RES['pal_' + p]); if (!hazir(RES.pal3d) && !P.every(hazir)) return;
@@ -1397,7 +1411,7 @@ var OLCEK = 1;
     if (el.dataset.hdMenu === anahtar && el.classList.contains('hdMenu')) return;
     el.dataset.hdMenu = anahtar; el.className = 'acik baslikOrtu hdMenu';
     const son = kl[0];
-    el.innerHTML = `<div class="hmSahne"><div class="hmArka"><canvas class="hmPalyaco"></canvas></div><canvas class="hmKivilcim"></canvas><div class="hmSis"></div><div class="hmIsik"></div><div class="hmVinyet"></div></div>
+    el.innerHTML = `<div class="hmSahne"><div class="hmArka"><canvas class="hmPalyaco"></canvas></div><canvas class="hmKivilcim"></canvas><div class="hmSis"></div><div class="hmIsik"></div><div class="hmVinyet"></div><div class="hmArka hmUst"><canvas class="hmPalyaco2"></canvas></div></div>
       <div class="hmSol">
         <img class="hmLogo" src="img/hd/logo.png?v=${SURUM}" alt="Wheel Towers">
         <div class="hmAlt">ÇARKI ÇEVİR · MAKİNELERİ ATEŞLE · LUNAPARKI KORU</div>
@@ -1436,7 +1450,7 @@ var OLCEK = 1;
         k.querySelector('button').onclick = () => k.remove(); $('ortu').appendChild(k); } };
     el.querySelectorAll('.hmTus').forEach(b => b.onmouseenter = () => ses('uzer'));
     // kıvılcım + fareyle derinlik
-    const pv = el.querySelector('.hmPalyaco'), kv = el.querySelector('.hmKivilcim'), kg = kv.getContext('2d'), sahne = el.querySelector('.hmSahne'), P = [];
+    const pv = el.querySelector('.hmPalyaco'), pv2 = el.querySelector('.hmPalyaco2'), kv = el.querySelector('.hmKivilcim'), kg = kv.getContext('2d'), sahne = el.querySelector('.hmSahne'), P = [];
     let mx = 0, my = 0, sx = 0, sy = 0;
     el.onmousemove = e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; };
     cancelAnimationFrame(hdMenuAnim);
@@ -1455,7 +1469,7 @@ var OLCEK = 1;
         kg.fillStyle = gr; kg.beginPath(); kg.arc(p.x, p.y, p.r * 4, 0, 7); kg.fill();
       }
       kg.globalCompositeOperation = 'source-over';
-      palyacoCiz(pv);
+      atliCiz(pv); palyacoCiz(pv2);
       hdMenuAnim = requestAnimationFrame(kare);
     };
     hdMenuAnim = requestAnimationFrame(kare);
