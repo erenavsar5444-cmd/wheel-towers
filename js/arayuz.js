@@ -40,7 +40,7 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 63;
+  const SURUM = 64;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].filter(a => !(window.YATAY && window.HD && ['zemin', 'toprak', 'kapi', 'sur'].includes(a))).forEach(a => yukle(a, `img/${a}.png`));
@@ -319,13 +319,13 @@ var OLCEK = 1;
     s.setProperty('--actIsik', ACT_ISIK[t][0]); s.setProperty('--actIsik2', ACT_ISIK[t][1]);
     document.documentElement.dataset.act = t;
   }
-  const YATAY_ACT = { sonbahar: true };   // kendi yatay haritası çizilmiş Act'ler (img/hd/act/yatay_<tema>.jpg)
+  const YATAY_ACT = { sonbahar: true, col: true };   // kendi yatay haritası çizilmiş Act'ler (img/hd/act/yatay_<tema>.jpg)
   const HDZ = () => window.YATAY ? RES.zemin_yatay : RES.zemin_hd;   // bu modun asıl harita resmi
   function actZemin() {
     if (window.YATAY) {   // yatay harita: Act'in kendi haritası çizildiyse o, yoksa Ana Meydan
       const t = actTema()[0]; actArayuz(t); let z = RES.zemin_yatay, zt = 'yatay';
       if (YATAY_ACT[t]) { const ad = 'zemin_y_' + t; if (!RES[ad]) yukle(ad, 'img/hd/act/yatay_' + t + '.jpg'); if (hazir(RES[ad])) { z = RES[ad]; zt = 'yatay_' + t; } }
-      window.PERILI_HARITA = zt === 'yatay_sonbahar';
+      window.PERILI_HARITA = zt === 'yatay_sonbahar'; window.BATI_HARITA = zt === 'yatay_col';
       if (isikTema !== zt && hazir(z) && window.hdIsikBul) { isikTema = zt; window.hdIsikBul(z, TW, HH); } return z; }
     const t = actTema()[0]; actArayuz(t);
     const ad = 'zemin_' + t; if (t !== 'gece' && !RES[ad]) yukle(ad, 'img/hd/zemin_' + t + '.png');
@@ -637,7 +637,7 @@ var OLCEK = 1;
     g.restore();
   }
   function yolCiz() { g.beginPath(); CK.YOL.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); }
-  const KAIDE_BOYALI = { gece: true, yatay: true, yatay_sonbahar: true };   // kule kaideleri harita resmine boyanmış Act'ler
+  const KAIDE_BOYALI = { gece: true, yatay: true, yatay_sonbahar: true, yatay_col: true };   // kule kaideleri harita resmine boyanmış Act'ler
   const OYUN_TEMPO = 0.75;   // bütün oyun saati yavaşlatıldı (düşman da kule de) → denge aynı, oyun daha sakin
   // bacak düzeni: kalça yüksekliği (resmin üstünden oran), bacak dilimleri [x0, x1, faz], adım boyu (yol birimi), salınım açısı
   const BACAK = {   // lunapark canavarları: soytarı cüce, atlıkarınca atı, sirk pehlivanı, dev palyaço, hayalet sunucu

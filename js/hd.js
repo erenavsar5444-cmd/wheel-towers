@@ -133,10 +133,35 @@
     for (let i = HAYALET.length - 1; i >= 0; i--) if (HAYALET[i].t > HAYALET[i].o) HAYALET.splice(i, 1);
     g.globalCompositeOperation = 'source-over';
   }
+  // ---- Vahşi Batı Madeni canlılığı: rüzgârla yuvarlanan çalı topları, savrulan toz, altın parıltıları, sıcak hava dalgası ----
+  const CALI = [], TOZ = Array.from({ length: 7 }, (_, i) => ({ x: Math.random() * 1280, y: 30 + i * 52 + Math.random() * 20, r: 80 + Math.random() * 70, v: 18 + Math.random() * 16, f: Math.random() * 9 })), PARILTI = [];
+  function batiCanli(g, t, dt, H, WW) {
+    // turuncu toz perdeleri rüzgârla sağa savrulur
+    for (const s of TOZ) { s.x += s.v * dt; if (s.x - s.r > WW) s.x = -s.r; const a = 0.06 + 0.035 * Math.sin(t / 1300 + s.f);
+      const gr = g.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r); gr.addColorStop(0, `rgba(255,190,120,${a})`); gr.addColorStop(1, 'rgba(230,150,80,0)');
+      g.fillStyle = gr; g.save(); g.translate(s.x, s.y); g.scale(1.6, 0.4); g.translate(-s.x, -s.y); g.fillRect(s.x - s.r, s.y - s.r, s.r * 2, s.r * 2); g.restore(); }
+    // çalı topları: zıplayarak yuvarlanır
+    if (CALI.length < 2 && Math.random() < dt * 0.18) CALI.push({ x: -30, y: 40 + Math.random() * (H - 80), v: 55 + Math.random() * 45, a: 0, r: 7 + Math.random() * 5, f: Math.random() * 9 });
+    for (const c of CALI) { c.x += c.v * dt; c.a += c.v * dt / c.r; c.f += dt; const zip = Math.abs(Math.sin(c.f * 4.2)) * 9, y = c.y - zip;
+      g.fillStyle = 'rgba(0,0,0,0.22)'; g.beginPath(); g.ellipse(c.x, c.y + c.r * 0.8, c.r * (1 - zip / 30), c.r * 0.3, 0, 0, 6.283); g.fill();
+      g.save(); g.translate(c.x, y); g.rotate(c.a); g.strokeStyle = '#8a5a2b'; g.lineWidth = 1.2; g.beginPath();
+      for (let i = 0; i < 9; i++) { const q = i * 0.7; g.moveTo(Math.cos(q) * c.r, Math.sin(q) * c.r); g.quadraticCurveTo(Math.cos(q + 2.1) * c.r * 0.3, Math.sin(q + 2.1) * c.r * 0.3, Math.cos(q + 3.6) * c.r, Math.sin(q + 3.6) * c.r); }
+      g.stroke(); g.strokeStyle = '#c99a5b'; g.lineWidth = 0.7; g.beginPath(); g.arc(0, 0, c.r * 0.85, 0, 6.283); g.stroke(); g.restore(); }
+    for (let i = CALI.length - 1; i >= 0; i--) if (CALI[i].x > WW + 40) CALI.splice(i, 1);
+    // altın parıltıları: rastgele yerlerde kısa yıldız parlamaları
+    if (PARILTI.length < 6 && Math.random() < dt * 3) PARILTI.push({ x: Math.random() * WW, y: Math.random() * H, t: 0, o: 0.5 + Math.random() * 0.4 });
+    g.globalCompositeOperation = 'lighter';
+    for (const p of PARILTI) { p.t += dt; const q = Math.sin(Math.min(1, p.t / p.o) * Math.PI), s = 5 * q;
+      g.fillStyle = `rgba(255,230,140,${0.85 * q})`; g.beginPath(); g.moveTo(p.x, p.y - s * 1.6); g.lineTo(p.x + s * 0.3, p.y); g.lineTo(p.x, p.y + s * 1.6); g.lineTo(p.x - s * 0.3, p.y); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(p.x - s * 1.6, p.y); g.lineTo(p.x, p.y + s * 0.3); g.lineTo(p.x + s * 1.6, p.y); g.lineTo(p.x, p.y - s * 0.3); g.closePath(); g.fill(); }
+    for (let i = PARILTI.length - 1; i >= 0; i--) if (PARILTI[i].t > PARILTI[i].o) PARILTI.splice(i, 1);
+    g.globalCompositeOperation = 'source-over';
+  }
   function lunaCanli(g, t) {
     const EK = window.EK_HD || 0; g.save(); g.translate(-EK, 0);
     const H = window.HH_HD || 654, WW = window.HW_HD || 384, dt = Math.min(0.05, (t - canliOnce) / 1000 || 0.016); canliOnce = t;
     if (window.YATAY && document.documentElement.dataset.act === 'sonbahar' && window.PERILI_HARITA) { periliCanli(g, t, dt, H, WW); g.restore(); return; }
+    if (window.YATAY && document.documentElement.dataset.act === 'col' && window.BATI_HARITA) { batiCanli(g, t, dt, H, WW); g.restore(); return; }
     g.save();
     // ışıldaklar: kapıdan gökyüzüne iki hüzme
     g.globalCompositeOperation = 'lighter';
