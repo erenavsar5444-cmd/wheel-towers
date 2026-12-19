@@ -40,7 +40,7 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 57;
+  const SURUM = 58;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].filter(a => !(window.YATAY && window.HD && ['zemin', 'toprak', 'kapi', 'sur'].includes(a))).forEach(a => yukle(a, `img/${a}.png`));
@@ -1348,14 +1348,14 @@ var OLCEK = 1;
   // ---- ana menü sahnesinde müziğe göre dans eden palyaço (kukla: gövde + kafa + iki kol) ----
   const MENU_ARKA = [2048, 1152], PAL_YER = [868, 996], PAL_BOY = 330;   // arka plan resmindeki sahne zemini ve palyaço boyu (resim pikseli)
   let palE = 0.5;
-  // 3B palyaço: Blender'da iskeletle dans ettirilmiş 72 kare (a: dans, b: kollar havada, c: dönüş); 1 dans döngüsü = 2 vuruş
-  const PAL3D = {"fw": 274, "fh": 358, "sut": 12, "n": 24, "ax": 144.0, "ay": 322.0, "boy": 292.4};
+  // 3B palyaço: Blender'da iskeletle dans ettirilmiş 48 kare (a: dans, b: kollar havada); 1 dans döngüsü = 2 vuruş
+  const PAL3D = {"fw": 232, "fh": 311, "sut": 12, "n": 24, "ax": 109.0, "ay": 291.0, "boy": 292.4};
   function palyaco3d(c, fx, fy, boy, b, E) {
     const im = RES.pal3d; if (!PAL3D || !hazir(im)) return false;
     const M = PAL3D, bol = Math.floor(b / 8) % 4, ib = b % 8; let v = 0, ayna = 1, t = (b % 2) / 2;
     if (bol === 1) v = 1;
     else if (bol === 2) ayna = -1;
-    else if (bol === 3) { if (ib < 4) { v = 2; t = (b % 4) / 4; } else { v = 1; ayna = -1; } }
+    else if (bol === 3) { v = ib < 4 ? 0 : 1; ayna = -1; }
     const i = Math.floor(t * M.n) % M.n, k = v * M.n + i, sc = boy / M.boy, vur = Math.max(0, 1 - (b % 1) / 0.22) * E;
     c.save(); c.globalCompositeOperation = 'lighter'; const gr = c.createRadialGradient(fx, fy - boy * 0.5, 0, fx, fy - boy * 0.5, boy);
     gr.addColorStop(0, `rgba(255,220,150,${0.08 + palE * 0.16 + vur * 0.05})`); gr.addColorStop(1, 'rgba(255,180,90,0)'); c.fillStyle = gr; c.fillRect(fx - boy, fy - boy * 1.5, boy * 2, boy * 1.7); c.restore();
@@ -1373,7 +1373,7 @@ var OLCEK = 1;
   }
   function atliCiz(cv) {
     const im = RES.atli; if (!cv || !ATLI || !hazir(im)) return; const { c, k, ox, oy } = sahneTuval(cv), M = ATLI;
-    const b = window.SES && SES.vurus ? SES.vurus('savas') : performance.now() / 400, i = Math.floor(((b % 2) / 2) * M.n) % M.n;
+    const b = window.SES && SES.vurus ? SES.vurus('savas') : performance.now() / 400, i = M.n - 1 - Math.floor(((b % 2) / 2) * M.n) % M.n;   // ters oynat: atlar başları önde ilerlesin
     const sc = ATLI_BOY * k / M.boy, x = ox + ATLI_YER[0] * k, y = oy + ATLI_YER[1] * k;
     c.fillStyle = 'rgba(0,0,0,0.38)'; c.beginPath(); c.ellipse(x, y - M.boy * sc * 0.07, M.boy * sc * 0.54, M.boy * sc * 0.1, 0, 0, 7); c.fill();
     c.drawImage(im, (i % M.sut) * M.fw, Math.floor(i / M.sut) * M.fh, M.fw, M.fh, x - M.ax * sc, y - M.ay * sc, M.fw * sc, M.fh * sc);
@@ -1450,7 +1450,7 @@ var OLCEK = 1;
         k.querySelector('button').onclick = () => k.remove(); $('ortu').appendChild(k); } };
     el.querySelectorAll('.hmTus').forEach(b => b.onmouseenter = () => ses('uzer'));
     // kıvılcım + fareyle derinlik
-    const pv = el.querySelector('.hmPalyaco'), pv2 = el.querySelector('.hmPalyaco2'), kv = el.querySelector('.hmKivilcim'), kg = kv.getContext('2d'), sahne = el.querySelector('.hmSahne'), P = [];
+    const pv = el.querySelector('.hmPalyaco'), pv2 = el.querySelector('.hmPalyaco2'), kv = el.querySelector('.hmKivilcim'), kg = kv.getContext('2d'), sahne = el.querySelector('.hmSahne'), P = [], FIS = [];
     let mx = 0, my = 0, sx = 0, sy = 0;
     el.onmousemove = e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; };
     cancelAnimationFrame(hdMenuAnim);
@@ -1459,14 +1459,29 @@ var OLCEK = 1;
       const W = kv.clientWidth, H = kv.clientHeight; if (kv.width !== W || kv.height !== H) { kv.width = W; kv.height = H; }
       sx += (mx - sx) * 0.04; sy += (my - sy) * 0.04;
       sahne.style.setProperty('--px', sx.toFixed(4)); sahne.style.setProperty('--py', sy.toFixed(4));
-      if (P.length < 140) P.push({ x: Math.random() * W, y: H + 10, vx: (Math.random() - 0.3) * 0.5, vy: -(0.4 + Math.random() * 1.3), r: 0.8 + Math.random() * 2.2, t: 0, o: 300 + Math.random() * 500, f: Math.random() * 6 });
+      // lunapark ambiyansı: ışıkta süzülen altın tozlar + gökyüzünde ara ara havai fişek
+      if (P.length < 70) P.push({ x: Math.random() * W, y: H * (0.35 + Math.random() * 0.6), vx: (Math.random() - 0.5) * 0.25, vy: -(0.05 + Math.random() * 0.25), r: 0.6 + Math.random() * 1.4, t: 0, o: 400 + Math.random() * 600, f: Math.random() * 6 });
+      if (FIS.length < 3 && Math.random() < 0.02) {
+        const fx = W * (0.36 + Math.random() * 0.56), fy = H * (0.04 + Math.random() * 0.13), renk = [[255, 210, 110], [255, 90, 80], [200, 120, 255], [120, 220, 255], [255, 150, 220]][Math.random() * 5 | 0], n = 34 + (Math.random() * 20 | 0), hz = 1.2 + Math.random() * 1.3;
+        const par = []; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + Math.random() * 0.1; const v = hz * (0.45 + Math.random() * 0.55); par.push({ x: fx, y: fy, vx: Math.cos(a) * v, vy: Math.sin(a) * v }); }
+        FIS.push({ par, renk, t: 0, o: 90 + Math.random() * 30, fx, fy });
+      }
       kg.clearRect(0, 0, W, H); kg.globalCompositeOperation = 'lighter';
+      for (let j = FIS.length - 1; j >= 0; j--) {
+        const F = FIS[j]; F.t++; const k = F.t / F.o; if (k >= 1) { FIS.splice(j, 1); continue; }
+        if (F.t < 8) { const fl = kg.createRadialGradient(F.fx, F.fy, 0, F.fx, F.fy, 60); fl.addColorStop(0, `rgba(${F.renk},${0.35 * (1 - F.t / 8)})`); fl.addColorStop(1, `rgba(${F.renk},0)`); kg.fillStyle = fl; kg.fillRect(F.fx - 60, F.fy - 60, 120, 120); }
+        const al = (1 - k) * (1 - k) * (0.6 + 0.4 * Math.sin(F.t * 0.9));
+        kg.strokeStyle = `rgba(${F.renk},${al})`; kg.lineWidth = 2; kg.beginPath();
+        for (const q of F.par) { q.vx *= 0.975; q.vy = q.vy * 0.975 + 0.018; q.x += q.vx; q.y += q.vy; kg.moveTo(q.x - q.vx * 5, q.y - q.vy * 5); kg.lineTo(q.x, q.y); }
+        kg.stroke(); kg.fillStyle = `rgba(255,250,235,${al * 0.6})`;
+        for (const q of F.par) kg.fillRect(q.x - 1.2, q.y - 1.2, 2.4, 2.4);
+      }
       for (let i = P.length - 1; i >= 0; i--) {
-        const p = P[i]; p.t++; p.x += p.vx + Math.sin((p.t + p.f * 40) / 40) * 0.35 - sx * 0.6; p.y += p.vy;
+        const p = P[i]; p.t++; p.x += p.vx + Math.sin((p.t + p.f * 40) / 60) * 0.18 - sx * 0.3; p.y += p.vy;
         const k = p.t / p.o; if (k >= 1 || p.y < -10) { P.splice(i, 1); continue; }
-        const a = Math.sin(k * Math.PI) * (0.55 + 0.45 * Math.sin(p.t / 7 + p.f));
-        const gr = kg.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4); gr.addColorStop(0, `rgba(255,${190 + (p.f * 10 | 0)},120,${a})`); gr.addColorStop(0.35, `rgba(255,110,40,${a * 0.5})`); gr.addColorStop(1, 'rgba(255,60,20,0)');
-        kg.fillStyle = gr; kg.beginPath(); kg.arc(p.x, p.y, p.r * 4, 0, 7); kg.fill();
+        const a = Math.sin(k * Math.PI) * (0.35 + 0.3 * Math.sin(p.t / 9 + p.f));
+        const gr = kg.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.5); gr.addColorStop(0, `rgba(255,236,180,${a})`); gr.addColorStop(1, 'rgba(255,200,120,0)');
+        kg.fillStyle = gr; kg.beginPath(); kg.arc(p.x, p.y, p.r * 3.5, 0, 7); kg.fill();
       }
       kg.globalCompositeOperation = 'source-over';
       atliCiz(pv); palyacoCiz(pv2);
