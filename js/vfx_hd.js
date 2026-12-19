@@ -5,7 +5,7 @@
   if (!window.HD) { window.VFX = { hazir: () => false }; return; }
   const AD = ['patlama', 'alev', 'duman', 'zehir', 'girdap', 'buz_diken', 'krater', 'kor', 'kiragi', 'meteor', 'ok', 'kar', 'kivilcim', 'sifa', 'barikat'];
   const T = {}; let yuklenen = 0;
-  AD.forEach(ad => { const i = new Image(); i.onload = () => yuklenen++; i.src = 'img/hd/vfx/' + ad + '.png?v=2'; T[ad] = i; });
+  AD.forEach(ad => { const i = new Image(); i.onload = () => yuklenen++; i.src = 'img/hd/vfx/' + ad + '.png?v=3'; T[ad] = i; });
   const ok = ad => T[ad] && T[ad].complete && T[ad].naturalWidth > 0;
   const hazir = () => yuklenen >= AD.length - 1 || (ok('patlama') && ok('alev') && ok('girdap'));
   const R = (a, b) => a + Math.random() * (b - a);
