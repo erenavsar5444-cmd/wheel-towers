@@ -40,13 +40,12 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 68;
+  const SURUM = 69;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].filter(a => !(window.YATAY && window.HD && ['zemin', 'toprak', 'kapi', 'sur'].includes(a))).forEach(a => yukle(a, `img/${a}.png`));
   if (window.HD) { yukle('cark_jant', 'img/hd/cark_jant.png'); yukle('cark_gobek', 'img/hd/cark_gobek.png'); yukle('cark_kabin', 'img/hd/cark_kabin.png'); yukle('cark_doku', 'img/hd/cark_doku.jpg'); yukle('cark_bant', 'img/hd/cark_bant.png'); yukle('cark_sabit', 'img/hd/cark_sabit.png'); yukle('zumrut', 'img/hd/zumrut.png'); }
   if (window.HD) ['kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi'].forEach(a => yukle(a, 'img/hd/' + a + '.png'));
-  if (window.HD) ['govde', 'kafa', 'kolSol', 'kolSag'].forEach(p => yukle('pal_' + p, 'img/hd/menu/palyaco_' + p + '.png'));
   if (window.HD) { yukle('kale_on', 'img/hd/kale_on.png'); yukle('balista', 'img/hd/balista.png'); if (window.YATAY) yukle('zemin_yatay', 'img/hd/yatay_gece.jpg'); else { const z = yukle('zemin_hd', 'img/hd/zemin.png'); z.onload = () => window.hdIsikBul(z, 384, HH); } }
   ['ok', 'tas'].forEach(a => yukle('m_' + a, window.HD ? `img/hd/mermi_${a}.png` : `img/mermi/${a}.png`));   // bilgisayar: render ok ve gülle
   const ALTIN_IMG = window.HD ? 'img/hd/ikon_altin.png' : 'img/ikon/altin.png'; yukle('altin', ALTIN_IMG);
@@ -1354,7 +1353,7 @@ var OLCEK = 1;
   function menuVideo(yol, yedek) { const v = document.createElement('video'); v.onerror = () => yukle(yedek[0], yedek[1]); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('muted', ''); const d = window.__D && window.__D[yol]; if (d) v.src = d;   // paket: gömülü veri
     else fetch(yol + '?v=' + SURUM).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { v.src = URL.createObjectURL(b); }).catch(() => v.onerror());   // tamamı inince oynar: akış sırasında takılmaz
     return v; }
-  const MVID = window.HD ? { pal: menuVideo('img/hd/menu/palyaco_v.webm', ['pal3d', 'img/hd/menu/palyaco3d.webp']), atli: menuVideo('img/hd/menu/atli_v.webm', ['atli', 'img/hd/menu/atli.webp']) } : {};
+  const MVID = {};   // menüden palyaço ve atlı karınca kaldırıldı (kullanıcı isteği); kod yedek olarak duruyor
   window.__MVID = MVID;
   const vHazir = v => { if (!v) return false; if (v.paused) v.play().catch(() => {}); return v.readyState >= 2 && v.videoWidth > 0; };
   const menuVideoDur = () => { for (const k in MVID) MVID[k].pause(); };
@@ -1519,7 +1518,7 @@ var OLCEK = 1;
         kg.fillStyle = gr; kg.beginPath(); kg.arc(p.x, p.y, p.r * 3.5, 0, 7); kg.fill();
       }
       kg.globalCompositeOperation = 'source-over';
-      atliCiz(pv); palyacoCiz(pv2);
+      // palyaço ve atlı karınca kaldırıldı
       hdMenuAnim = requestAnimationFrame(kare);
     };
     hdMenuAnim = requestAnimationFrame(kare);

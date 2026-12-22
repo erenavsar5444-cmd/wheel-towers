@@ -516,12 +516,12 @@
   /* ===== bilgisayar ana menüsü ===== */
   html.hd #ortu.hdMenu { background:#000 !important; display:block !important; overflow:hidden; }
   .hmSahne { position:absolute; inset:0; --px:0; --py:0; }
-  .hmArka { position:absolute; inset:-4%; background:url(img/hd/menu/menu_arka2.jpg?v=1) 60% 50%/cover; transform:translate(calc(var(--px) * -36px), calc(var(--py) * -22px)) scale(1.04); animation:hmNefes 26s ease-in-out infinite alternate; }
+  .hmArka { position:absolute; inset:-4%; background:url(img/hd/menu/menu_arka3.jpg?v=1) 60% 50%/cover; transform:translate(calc(var(--px) * -36px), calc(var(--py) * -22px)) scale(1.04); animation:hmNefes 26s ease-in-out infinite alternate; }
   @keyframes hmNefes { from { scale:1 } to { scale:1.06 } }
   .hmKivilcim { position:absolute; inset:0; width:100%; height:100%; transform:translate(calc(var(--px) * -60px), calc(var(--py) * -30px)); }
   .hmSis { position:absolute; inset:0; background:radial-gradient(ellipse 60% 30% at 30% 92%, #a0a0b822, transparent 70%), radial-gradient(ellipse 50% 25% at 80% 85%, #c0a0a01c, transparent 70%); background-size:180% 100%; animation:sisKay 22s linear infinite alternate; transform:translate(calc(var(--px) * -80px), 0); }
-  .hmIsik { position:absolute; inset:0; background:radial-gradient(circle at 49% 11%, #ff3a2a2a, transparent 22%); mix-blend-mode:screen; animation:mumTitre 3.1s ease-in-out infinite alternate; }
-  .hmVinyet { position:absolute; inset:0; background:linear-gradient(90deg, #070304f2 0%, #070304cc 26%, #07030455 46%, transparent 62%), radial-gradient(ellipse at 60% 50%, transparent 55%, #000a 100%), linear-gradient(0deg, #000c, transparent 22%); }
+  .hmIsik { position:absolute; inset:0; background:radial-gradient(circle at 63% 28%, #ffd27a30, transparent 26%), radial-gradient(circle at 85% 60%, #ffb04a26, transparent 24%); mix-blend-mode:screen; animation:mumTitre 3.1s ease-in-out infinite alternate; }
+  .hmVinyet { position:absolute; inset:0; background:linear-gradient(90deg, #12061ae6 0%, #12061ab0 22%, #12061a40 40%, transparent 54%), radial-gradient(ellipse at 60% 50%, transparent 65%, #0006 100%), linear-gradient(0deg, #0009, transparent 18%); }
   .hmSol { position:absolute; left:6.5%; top:46%; transform:translateY(-50%); width:440px; display:flex; flex-direction:column; align-items:flex-start; animation:hmGel .9s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes hmGel { from { opacity:0; transform:translate(-30px,-50%); } }
   .hmLogo { width:420px; max-height:34vh; object-fit:contain; filter:drop-shadow(0 0 26px #ff3a2a55) drop-shadow(0 8px 10px #000); margin-left:-14px; }
@@ -933,7 +933,7 @@
 <script src="js/vfx_hd.js?v=4"></script>
 <script src="js/yetenek_efekt.js?v=5"></script>
 <script src="js/carkcanli.js?v=3"></script>
-<script src="js/arayuz.js?v=158"></script>
+<script src="js/arayuz.js?v=159"></script>
 <script>/* eski önbellek temizliği (bir kez): eski sürüm dar haritayı/eski kodu vermesin; sonra yeni hızlı önbellek kurulur */
 (async function () {
   if (!('serviceWorker' in navigator) || !isSecureContext) return;
