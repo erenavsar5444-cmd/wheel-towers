@@ -525,6 +525,16 @@
   .hmSol { position:absolute; left:6.5%; top:46%; transform:translateY(-50%); width:440px; display:flex; flex-direction:column; align-items:flex-start; animation:hmGel .9s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes hmGel { from { opacity:0; transform:translate(-30px,-50%); } }
   .hmLogo { width:420px; max-height:34vh; object-fit:contain; filter:drop-shadow(0 0 26px #ff3a2a55) drop-shadow(0 8px 10px #000); margin-left:-14px; }
+  /* pürüzsüz yazı logosu (bilgisayar): piksel resim yerine gerçek yazı, her çözünürlükte keskin */
+  .hmLogoY { display:flex; flex-direction:column; align-items:center; width:auto !important; max-height:none !important; margin:0 0 6px -6px !important; filter:drop-shadow(0 0 28px #ff5a2a66) drop-shadow(0 6px 8px #000c) !important; font-family:"Cinzel Decorative","Cinzel","Palatino Linotype",serif; font-weight:900; line-height:.86; position:relative; padding:18px 26px 14px; }
+  .hmLogoY::before { content:""; position:absolute; inset:-6px 8%; border-radius:50%; background:radial-gradient(circle, #ffcf6a2e 0%, #ff7a3a18 45%, transparent 70%); z-index:-1; }
+  html.hd body .hmLogoY b, .hmLogoY b { display:block; font-weight:900; letter-spacing:.02em; background:linear-gradient(180deg,#fffbe8 0%,#ffe48c 30%,#f2b33a 52%,#c9561e 70%,#ff9a3c 88%,#ffd06a 100%); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-stroke:1.5px #6a1a0a; text-shadow:none !important; }
+  .hmLogoY b:first-child { font-size:86px; }
+  .hmLogoY b:last-child { font-size:74px; margin-top:4px; }
+  .yLogoY { display:none; }
+  html.hd #yukle .yLogoImg { display:none; }
+  html.hd #yukle .yLogoY { display:flex; }
+  html.hd #yukle .yLogoY b:first-child { font-size:92px; } html.hd #yukle .yLogoY b:last-child { font-size:80px; }
   .hmAlt { color:#d9c39a; letter-spacing:.2em; font-size:12px; white-space:nowrap; margin:4px 0 22px 4px; text-shadow:0 2px 4px #000; opacity:.9; }
   .zorUst { display:none; }
   html.hd.yatay .zorUst { display:inline-flex; align-items:center; margin-left:14px; }
@@ -922,7 +932,8 @@
 </div>
 <div id="ortu"></div>
 <div id="dondur"><div class="tel"></div><b>Telefonu yatay çevir</b><button id="bDikey">Dikey devam et</button></div><div id="tt"></div><div id="gecis"></div>
-<div id="yukle"><img class="yLogoImg" src="img/hd/logo.png?v=35" alt="Wheel Towers"><div class="yBar"><i></i></div><span>LUNAPARK HAZIRLANIYOR</span><small class="yIpucu"></small></div>
+<div id="yukle"><img class="yLogoImg" src="img/hd/logo.png?v=35" alt="Wheel Towers"><div class="hmLogoY yLogoY" aria-hidden="true"><b>WHEEL</b><b>TOWERS</b></div><div class="yBar"><i></i></div><span>LUNAPARK HAZIRLANIYOR</span><small class="yIpucu"></small></div>
+<script src="js/menu_veri.js?v=1"></script><script src="js/menu_canli.js?v=1"></script>
 <script src="js/dil.js?v=1"></script>
 <script>/* yükleme ekranı: her açılışta bir ipucu */ (function(){ const L=['Çarkı çevir, gelen makineleri yuvalara kur.','Kuleler yuvaya bir kez kurulur — yeni oyuna kadar yerinden oynamaz, yeri iyi seç.','Büyü kitabını <b>B</b> ile aç, büyüleri 1–5 yuvalarına diz.','Boss dalgalarından önce gücünü biriktir: meteor tek başına bir sürüyü siler.','Yavaşlatan buz makinesi, ateşle birlikte en güçlü ikilidir.','Canavarlar dev palyaçonun ağzından çıkar — ilk virajı iyi koru.']; const e=document.querySelector('#yukle .yIpucu'); if(e) e.innerHTML='<b>İPUCU</b> · '+L[Math.floor(Math.random()*L.length)]; })();</script>
 <script src="js/ses.js?v=29"></script>
@@ -933,7 +944,7 @@
 <script src="js/vfx_hd.js?v=4"></script>
 <script src="js/yetenek_efekt.js?v=5"></script>
 <script src="js/carkcanli.js?v=3"></script>
-<script src="js/arayuz.js?v=159"></script>
+<script src="js/arayuz.js?v=160"></script>
 <script>/* eski önbellek temizliği (bir kez): eski sürüm dar haritayı/eski kodu vermesin; sonra yeni hızlı önbellek kurulur */
 (async function () {
   if (!('serviceWorker' in navigator) || !isSecureContext) return;

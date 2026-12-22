@@ -40,7 +40,7 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 69;
+  const SURUM = 70;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].filter(a => !(window.YATAY && window.HD && ['zemin', 'toprak', 'kapi', 'sur'].includes(a))).forEach(a => yukle(a, `img/${a}.png`));
@@ -1447,7 +1447,7 @@ var OLCEK = 1;
     const son = kl[0];
     el.innerHTML = `<div class="hmSahne"><div class="hmArka"><canvas class="hmPalyaco"></canvas></div><canvas class="hmKivilcim"></canvas><div class="hmSis"></div><div class="hmIsik"></div><div class="hmVinyet"></div><div class="hmArka hmUst"><canvas class="hmPalyaco2"></canvas></div></div>
       <div class="hmSol">
-        <img class="hmLogo" src="img/hd/logo.png?v=${SURUM}" alt="Wheel Towers">
+        <div class="hmLogo hmLogoY" aria-label="Wheel Towers"><b>WHEEL</b><b>TOWERS</b></div>
         <div class="hmAlt">ÇARKI ÇEVİR · MAKİNELERİ ATEŞLE · LUNAPARKI KORU</div>
         <nav class="hmTuslar">
           ${son ? `<button class="hmTus hmAna" id="bDevamK"><span>DEVAM ET</span><small>${String(son.ad).replace(/</g, '&lt;')} · Dalga ${son.dalga}</small></button>` : ''}
@@ -1518,7 +1518,7 @@ var OLCEK = 1;
         kg.fillStyle = gr; kg.beginPath(); kg.arc(p.x, p.y, p.r * 3.5, 0, 7); kg.fill();
       }
       kg.globalCompositeOperation = 'source-over';
-      // palyaço ve atlı karınca kaldırıldı
+      if (window.MenuCanli) MenuCanli.ciz(pv, performance.now() / 1000);   // arka plandaki lunapark canlı: ışıklar, tren, balonlar
       hdMenuAnim = requestAnimationFrame(kare);
     };
     hdMenuAnim = requestAnimationFrame(kare);
