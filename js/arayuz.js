@@ -40,7 +40,7 @@ var OLCEK = 1;
 
   // ---------- görseller ----------
   const RES = {};
-  const SURUM = 67;
+  const SURUM = 68;
   const MAVI_ALEV = false;   // çark çevresindeki mavi alev (kullanıcı istemedi)   // resimleri önbellekten kurtarmak için
   const yukle = (ad, src) => { const i = new Image(); i.src = src + '?v=' + SURUM; RES[ad] = i; return i; };
   ['zemin', 'toprak', 'kapi', 'yuva', 'kule_ok', 'kule_alev', 'kule_buz', 'kule_top', 'kule_simsek', 'b_atesok', 'b_buzok', 'b_kaya', 'b_hepsi', 'cark_halka', 'cark_bant', 'cark_sabit', 'cark_alev', 'sur', 'zumrut'].filter(a => !(window.YATAY && window.HD && ['zemin', 'toprak', 'kapi', 'sur'].includes(a))).forEach(a => yukle(a, `img/${a}.png`));
@@ -319,13 +319,13 @@ var OLCEK = 1;
     s.setProperty('--actIsik', ACT_ISIK[t][0]); s.setProperty('--actIsik2', ACT_ISIK[t][1]);
     document.documentElement.dataset.act = t;
   }
-  const YATAY_ACT = { sonbahar: true, col: true };   // kendi yatay haritası çizilmiş Act'ler (img/hd/act/yatay_<tema>.jpg)
+  const YATAY_ACT = { sonbahar: true, col: true, kristal: true };   // kendi yatay haritası çizilmiş Act'ler (img/hd/act/yatay_<tema>.jpg)
   const HDZ = () => window.YATAY ? RES.zemin_yatay : RES.zemin_hd;   // bu modun asıl harita resmi
   function actZemin() {
     if (window.YATAY) {   // yatay harita: Act'in kendi haritası çizildiyse o, yoksa Ana Meydan
       const t = actTema()[0]; actArayuz(t); let z = RES.zemin_yatay, zt = 'yatay';
       if (YATAY_ACT[t]) { const ad = 'zemin_y_' + t; if (!RES[ad]) yukle(ad, 'img/hd/act/yatay_' + t + '.jpg'); if (hazir(RES[ad])) { z = RES[ad]; zt = 'yatay_' + t; } }
-      window.PERILI_HARITA = zt === 'yatay_sonbahar'; window.BATI_HARITA = zt === 'yatay_col';
+      window.PERILI_HARITA = zt === 'yatay_sonbahar'; window.BATI_HARITA = zt === 'yatay_col'; window.KRISTAL_HARITA = zt === 'yatay_kristal';
       if (isikTema !== zt && hazir(z) && window.hdIsikBul) { isikTema = zt; window.hdIsikBul(z, TW, HH); } return z; }
     const t = actTema()[0]; actArayuz(t);
     const ad = 'zemin_' + t; if (t !== 'gece' && !RES[ad]) yukle(ad, 'img/hd/zemin_' + t + '.png');
@@ -637,7 +637,7 @@ var OLCEK = 1;
     g.restore();
   }
   function yolCiz() { g.beginPath(); CK.YOL.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); }
-  const KAIDE_BOYALI = { gece: true, yatay: true, yatay_sonbahar: true, yatay_col: true };   // kule kaideleri harita resmine boyanmış Act'ler
+  const KAIDE_BOYALI = { gece: true, yatay: true, yatay_sonbahar: true, yatay_col: true, yatay_kristal: true };   // kule kaideleri harita resmine boyanmış Act'ler
   const OYUN_TEMPO = 0.75;   // bütün oyun saati yavaşlatıldı (düşman da kule de) → denge aynı, oyun daha sakin
   // bacak düzeni: kalça yüksekliği (resmin üstünden oran), bacak dilimleri [x0, x1, faz], adım boyu (yol birimi), salınım açısı
   const BACAK = {   // lunapark canavarları: soytarı cüce, atlıkarınca atı, sirk pehlivanı, dev palyaço, hayalet sunucu
@@ -1337,7 +1337,7 @@ var OLCEK = 1;
       el.innerHTML = `<div class="pencere"><h2>ÇARK KULELERİ</h2><div style="text-align:left;line-height:1.5">` +
         `<p><b>1.</b> Canavarlar yoldan lunaparkın giriş kapısına yürür. Kuleler <b>kendi kendine ateş etmez</b>: ÇARK hangi dilimde durursa o kuleler <b>3.5 sn boyunca</b> sürekli ateş eder. Ateş Oku, Buz Oku, Kaya Yağmuru gibi <b>büyü dilimleri</b> kule istemez.</p>` +
         `<p><b>2.</b> Çarkı <b>basılı tut ve bırak</b> (Boşluk ya da dokun). Basılıyken güç halkası dolar-boşalır, <b>beyaz ok</b> çarkın nerede duracağını gösterir. Doğru anda doğru kuleyi ateşle!</p>` +
-        `<p><b>GÜÇ ve YETENEKLER:</b> isabetli atış ve zincir güç doldurur. Meteor, Kilit, Çifte Tur ile başlarsın; Buz Fırtınası, Barikat ve Sur Onarımı ilerledikçe açılır. Kısayollar: <b>1 2 3</b> ve <b>Q W E</b>.</p>` +
+        `<p><b>GÜÇ ve YETENEKLER:</b> isabetli atış ve zincir güç doldurur. Meteor, Kilit, Çifte Tur ile başlarsın; Buz Fırtınası, Barikat ve Sur Onarımı ilerledikçe açılır. Kısayollar: ${window.HD ? "<b>1–5</b> ve <b>A S D F</b>" : "<b>1 2 3</b> ve <b>Q W E</b>"}.</p>` +
         `<p><b>3.</b> Yan yana aynı dilimler <b>ZİNCİR</b> yapar, hasar artar. Dalga arasında kule kur, güçlendir, çarkına dilim ekle ve boş dilimleri sil.</p>` +
         `<p><b>4.</b> Kaçan her düşman can götürür. 20 dalga dayan; 5, 10, 15 ve 20. dalgada BOSS var. Kazanınca <b>SONSUZ MOD</b> açılır: dalgalar bitmez, düşmanlar bazı kulelere dirençli gelir, kuleler ★5'e kadar güçlenir.</p></div><button class="ana dev" id="bOgr">ANLADIM, BAŞLA</button></div>`;
       $('bOgr').onclick = () => { ogretici = false; localStorage.setItem('ck_ogr', 1); ciz(); };

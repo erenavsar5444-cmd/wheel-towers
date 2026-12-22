@@ -157,11 +157,38 @@
     for (let i = PARILTI.length - 1; i >= 0; i--) if (PARILTI[i].t > PARILTI[i].o) PARILTI.splice(i, 1);
     g.globalCompositeOperation = 'source-over';
   }
+  // ---- Aynalı Labirent canlılığı: kristallerde renkli pırıltı, aynalarda kayan gökkuşağı yansıması, süzülen ışık zerreleri ----
+  const KRIS = [[60, 250], [148, 305], [268, 340], [300, 350], [740, 30], [762, 40], [500, 15], [1250, 240], [1030, 75], [1245, 45], [1240, 270], [55, 225]],
+    AYNA = [[922, 8, 44, 70], [578, 2, 70, 40]], ZERRE = [], PIRIL = [];
+  function kristalCanli(g, t, dt, H, WW) {
+    g.globalCompositeOperation = 'lighter';
+    // kristal parlaması: her kristal kendi ritminde yumuşakça nabız atar
+    for (let i = 0; i < KRIS.length; i++) { const [x, y] = KRIS[i], q = 0.5 + 0.5 * Math.sin(t / 700 + i * 1.7), r = 16 + 6 * q, h = (t / 40 + i * 50) % 360;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `hsla(${h},90%,75%,${0.22 * q})`); gr.addColorStop(1, 'hsla(0,0%,0%,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    // aynalarda kayan ışık şeridi
+    for (let i = 0; i < AYNA.length; i++) { const [x, y, w, h] = AYNA[i], p = ((t / 2600 + i * 0.5) % 1.6) - 0.3; if (p < 0 || p > 1) continue;
+      g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); const cx = x + p * (w + 30) - 15;
+      const gr = g.createLinearGradient(cx - 12, 0, cx + 12, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(220,240,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; g.translate(cx, y + h / 2); g.rotate(0.35); g.fillRect(-12, -h, 24, h * 2); g.restore(); }
+    // kristal yıldız pırıltıları
+    if (PIRIL.length < 5 && Math.random() < dt * 2.5) { const [x, y] = KRIS[(Math.random() * KRIS.length) | 0]; PIRIL.push({ x: x + (Math.random() - 0.5) * 24, y: y + (Math.random() - 0.5) * 24, t: 0, o: 0.45 + Math.random() * 0.4, h: Math.random() < 0.5 ? 190 : 290 }); }
+    for (const p of PIRIL) { p.t += dt; const q = Math.sin(Math.min(1, p.t / p.o) * Math.PI), s = 6 * q;
+      g.fillStyle = `hsla(${p.h},100%,85%,${0.9 * q})`; g.beginPath(); g.moveTo(p.x, p.y - s * 1.6); g.lineTo(p.x + s * 0.3, p.y); g.lineTo(p.x, p.y + s * 1.6); g.lineTo(p.x - s * 0.3, p.y); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(p.x - s * 1.6, p.y); g.lineTo(p.x, p.y + s * 0.3); g.lineTo(p.x + s * 1.6, p.y); g.lineTo(p.x, p.y - s * 0.3); g.closePath(); g.fill(); }
+    for (let i = PIRIL.length - 1; i >= 0; i--) if (PIRIL[i].t > PIRIL[i].o) PIRIL.splice(i, 1);
+    // süzülen ışık zerreleri (renk değiştirerek yükselir)
+    if (ZERRE.length < 18 && Math.random() < dt * 4) ZERRE.push({ x: Math.random() * WW, y: H + 5, v: 10 + Math.random() * 14, f: Math.random() * 9, o: 0 });
+    for (const z of ZERRE) { z.y -= z.v * dt; z.o += dt; const x = z.x + Math.sin(z.o * 1.3 + z.f) * 10, a = Math.min(1, z.o / 1.5) * Math.min(1, z.y / 60), h = (z.f * 40 + t / 30) % 360;
+      g.fillStyle = `hsla(${h},90%,75%,${0.55 * a})`; g.beginPath(); g.arc(x, z.y, 1.6, 0, 6.283); g.fill(); g.fillStyle = `hsla(${h},90%,70%,${0.12 * a})`; g.beginPath(); g.arc(x, z.y, 5, 0, 6.283); g.fill(); }
+    for (let i = ZERRE.length - 1; i >= 0; i--) if (ZERRE[i].y < -10) ZERRE.splice(i, 1);
+    g.globalCompositeOperation = 'source-over';
+  }
   function lunaCanli(g, t) {
     const EK = window.EK_HD || 0; g.save(); g.translate(-EK, 0);
     const H = window.HH_HD || 654, WW = window.HW_HD || 384, dt = Math.min(0.05, (t - canliOnce) / 1000 || 0.016); canliOnce = t;
     if (window.YATAY && document.documentElement.dataset.act === 'sonbahar' && window.PERILI_HARITA) { periliCanli(g, t, dt, H, WW); g.restore(); return; }
     if (window.YATAY && document.documentElement.dataset.act === 'col' && window.BATI_HARITA) { batiCanli(g, t, dt, H, WW); g.restore(); return; }
+    if (window.YATAY && document.documentElement.dataset.act === 'kristal' && window.KRISTAL_HARITA) { kristalCanli(g, t, dt, H, WW); g.restore(); return; }
     g.save();
     // ışıldaklar: kapıdan gökyüzüne iki hüzme
     g.globalCompositeOperation = 'lighter';
